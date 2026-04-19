@@ -1,0 +1,54 @@
+# =============================================================================
+# Customer Workspace Configuration — Angry Armada
+# =============================================================================
+
+customer: "Angry Armada"
+base_path: "C:\\Armada"
+
+# -----------------------------------------------------------------------------
+# Destinations
+# -----------------------------------------------------------------------------
+destinations:
+  obsidian:
+    vault: "D:\\ObsidianVault"                   # TODO: update to your actual vault path
+    base: "Customers/Angry-Armada"
+    features: "Projects/{project}/features"
+    architecture: "Projects/{project}/architecture"
+    weekly_reports: "Weekly-Reports"
+    jira_drafts: "Jira-Tickets/drafts"
+    jira_submitted: "Jira-Tickets/submitted"
+    diagrams: "Projects/{project}/diagrams"
+
+  jira:
+    base_url: "https://angry-armada.atlassian.net"  # TODO: update if different
+    default_project: "BMS"
+    project_mapping:
+      brewery-management-system: "BMS"
+
+  diagrams:
+    tool: "excalidraw"
+    path: "Projects/{project}/diagrams"
+
+# -----------------------------------------------------------------------------
+# Projects
+# -----------------------------------------------------------------------------
+projects:
+  brewery-management-system:
+    description: "Brewery Management System — core product for brewery operations"
+    repos:
+      - name: brewery-management-system
+        path: brewery-management-system
+        tech: []                                  # TODO: fill in tech stack
+        type: api                                 # TODO: adjust type
+
+  shared:
+    description: "Shared libraries and reference implementations"
+    repos:
+      - name: cqrs
+        path: cqrs
+        tech: []
+        type: lib
+      - name: authentication-examples
+        path: authentication-examples
+        tech: []
+        type: lib
