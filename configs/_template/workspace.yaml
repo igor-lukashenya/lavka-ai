@@ -1,0 +1,58 @@
+# =============================================================================
+# Customer Workspace Configuration — Template
+# =============================================================================
+# Copy this folder to configs/{customer-name}/ and fill in the values.
+# This file is the single source of truth for:
+#   - Where customer repos live on disk
+#   - How projects group repos together
+#   - Where agent outputs should be routed (Obsidian, Jira, etc.)
+# =============================================================================
+
+customer: "CUSTOMER_NAME"
+base_path: "C:\\CUSTOMER_NAME"        # Root directory containing all repos
+
+# -----------------------------------------------------------------------------
+# Destinations — where agent outputs go
+# -----------------------------------------------------------------------------
+destinations:
+  obsidian:
+    vault: "D:\\ObsidianVault"          # Path to your Obsidian vault root
+    base: "Customers/CUSTOMER_NAME"     # Customer folder inside vault
+    features: "Projects/{project}/features"
+    architecture: "Projects/{project}/architecture"
+    weekly_reports: "Weekly-Reports"
+    jira_drafts: "Jira-Tickets/drafts"
+    jira_submitted: "Jira-Tickets/submitted"
+    diagrams: "Projects/{project}/diagrams"
+
+  jira:
+    base_url: "https://CUSTOMER.atlassian.net"
+    default_project: "PROJ"             # Default Jira project key
+    project_mapping:                    # Override per project
+      # project-name: JIRA_KEY
+
+  diagrams:
+    tool: "excalidraw"                  # excalidraw | mermaid | plantuml
+    path: "Projects/{project}/diagrams"
+
+# -----------------------------------------------------------------------------
+# Projects — logical groupings of repos
+# -----------------------------------------------------------------------------
+# Each project may contain multiple repos (UI, API, shared libs, etc.)
+# Use {project} placeholder in destination paths — it resolves to the key below.
+# -----------------------------------------------------------------------------
+projects:
+  # example-project:
+  #   description: "Short description of the project"
+  #   repos:
+  #     - name: Example-API
+  #       path: Example-API             # Relative to base_path
+  #       tech: [".NET", "C#"]
+  #       type: api                     # api | ui | lib | service | infra
+  #     - name: Example-UI
+  #       path: Example-UI
+  #       tech: ["Angular", "TypeScript"]
+  #       type: ui
+  #   destinations:                     # Optional per-project overrides
+  #     jira:
+  #       default_project: EX

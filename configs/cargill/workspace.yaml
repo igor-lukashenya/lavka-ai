@@ -1,0 +1,134 @@
+# =============================================================================
+# Customer Workspace Configuration — Cargill
+# =============================================================================
+
+customer: "Cargill"
+base_path: "C:\\Cargill"
+
+# -----------------------------------------------------------------------------
+# Destinations
+# -----------------------------------------------------------------------------
+destinations:
+  obsidian:
+    vault: "D:\\ObsidianVault"                   # TODO: update to your actual vault path
+    base: "Customers/Cargill"
+    features: "Projects/{project}/features"
+    architecture: "Projects/{project}/architecture"
+    weekly_reports: "Weekly-Reports"
+    jira_drafts: "Jira-Tickets/drafts"
+    jira_submitted: "Jira-Tickets/submitted"
+    diagrams: "Projects/{project}/diagrams"
+
+  jira:
+    base_url: "https://cargill.atlassian.net"    # TODO: update if different
+    default_project: "NA"
+    project_mapping:
+      galleon: "GAL"
+      nutrient-analysis: "NA"
+      unity: "UNI"
+      cds: "CDS"
+      dairy-enteligen: "DE"
+
+  diagrams:
+    tool: "excalidraw"
+    path: "Projects/{project}/diagrams"
+
+# -----------------------------------------------------------------------------
+# Projects
+# -----------------------------------------------------------------------------
+projects:
+  galleon:
+    description: "Galleon — commodity trading platform"
+    repos:
+      - name: Galleon-API
+        path: Galleon-API
+        tech: [".NET", "C#", "Azure"]
+        type: api
+      - name: Galleon-UI
+        path: Galleon-UI
+        tech: ["Angular", "TypeScript"]
+        type: ui
+
+  nutrient-analysis:
+    description: "Nutrient Analysis — lab sample management and NIR integration"
+    repos:
+      - name: Nutrient-Analysis-API
+        path: Nutrient-Analysis-API
+        tech: [".NET", "C#", "Azure"]
+        type: api
+      - name: Nutrient-Analysis-UI
+        path: Nutrient-Analysis-UI
+        tech: ["Angular", "TypeScript"]
+        type: ui
+      - name: Nutrient-Analysis-NIR-Uploader
+        path: Nutrient-Analysis-NIR-Uploader
+        tech: [".NET", "C#"]
+        type: service
+      - name: Nutrient-Analysis-Windows-Integration
+        path: Nutrient-Analysis-Windows-Integration
+        tech: [".NET", "C#", "MSIX"]
+        type: service
+
+  cds:
+    description: "CDS — core data services and shared libraries"
+    repos:
+      - name: CDS-CQRS
+        path: CDS-CQRS
+        tech: [".NET", "C#"]
+        type: lib
+      - name: CDS-URF
+        path: CDS-URF
+        tech: [".NET", "C#"]
+        type: lib
+      - name: CDS-AzureSearchClient
+        path: CDS-AzureSearchClient
+        tech: [".NET", "C#"]
+        type: lib
+      - name: CDS-UI-Library
+        path: CDS-UI-Library
+        tech: ["Angular", "TypeScript"]
+        type: lib
+      - name: CDS-FPS
+        path: CDS-FPS
+        tech: [".NET", "C#"]
+        type: lib
+      - name: CDS-FD-APIM-Premium
+        path: CDS-FD-APIM-Premium
+        tech: ["Bicep", "Azure"]
+        type: infra
+      - name: CDS-Shared-FrontDoor-Premium
+        path: CDS-Shared-FrontDoor-Premium
+        tech: ["Bicep", "Azure"]
+        type: infra
+
+  unity:
+    description: "Unity — core sample management"
+    repos:
+      - name: Unity
+        path: Unity
+        tech: ["Angular", "TypeScript"]
+        type: ui
+      - name: Unity-CoreSample-API
+        path: Unity-CoreSample-API
+        tech: [".NET", "C#", "Azure"]
+        type: api
+
+  dairy-enteligen:
+    description: "Dairy Enteligen — dairy analytics API"
+    repos:
+      - name: dairy-enteligen-api
+        path: dairy-enteligen-api
+        tech: [".NET", "C#", "Azure"]
+        type: api
+
+  na-integrations:
+    description: "NA Integrations — Windows desktop integration service for Nutrient Analysis"
+    repos:
+      - name: NAIntegrations
+        path: NAIntegrations
+        tech: [".NET", "C#", "MSIX"]
+        type: service
+      - name: NAIntegrations-Unstable
+        path: NAIntegrations-Unstable
+        tech: [".NET", "C#"]
+        type: service
