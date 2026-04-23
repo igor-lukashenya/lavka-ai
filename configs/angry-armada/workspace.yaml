@@ -10,7 +10,7 @@ base_path: "C:\\Armada"
 # -----------------------------------------------------------------------------
 destinations:
   obsidian:
-    vault: "D:\\ObsidianVault"                   # TODO: update to your actual vault path
+    vault: "C:\\Users\\IgorLukashenya\\Documents\\Knowledge Base"
     base: "Customers/Angry-Armada"
     features: "Projects/{project}/features"
     architecture: "Projects/{project}/architecture"
