@@ -1,0 +1,37 @@
+# =============================================================================
+# Project Configuration — NA Integrations
+# =============================================================================
+
+project: "na-integrations"
+description: "NA Integrations - Windows desktop integration service for Nutrient Analysis"
+customer: "Cargill"
+
+base_path: "{project_path}"
+
+repos:
+  - name: NAIntegrations
+    path: NAIntegrations
+    tech: [".NET", "C#", "MSIX"]
+    type: service
+  - name: NAIntegrations-Unstable
+    path: NAIntegrations-Unstable
+    tech: [".NET", "C#"]
+    type: service
+
+shared_dependencies:
+  - cds-shared
+  - nutrient-analysis
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/Nutrient Analysis"
+  jira:
+    base_url: "https://cargill.atlassian.net"
+    project_key: "NA"
+
+task_management:
+  tool: "jira"
+  project_key: "NA"
+  status_prefix: "NA"
+  base_url: "https://cargill.atlassian.net"

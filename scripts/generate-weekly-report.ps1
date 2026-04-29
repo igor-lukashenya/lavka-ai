@@ -1,38 +1,84 @@
 <#
 .SYNOPSIS
-    Generates a weekly report by scanning git logs across all customer repos.
+    Generates a weekly report by scanning git logs across project repos.
 
 .DESCRIPTION
-    Reads workspace.yaml to find all repos, scans git logs for the given week,
-    and produces a markdown weekly report.
+    Uses the Archon settings resolver to find repo paths, scans git logs
+    for the given week, and produces a markdown weekly report.
 
-.PARAMETER ConfigPath
-    Path to the customer workspace.yaml
+.PARAMETER Project
+    Project name (folder under configs/). Uses settings resolver for paths.
+
+.PARAMETER Customer
+    Optional customer filter. Finds all projects with matching customer and aggregates.
 
 .PARAMETER WeekOffset
     Weeks back from current week. 0 = this week, 1 = last week. Default: 0
 
 .PARAMETER Author
-    Optional git author name or email to filter commits
+    Git author name or email to filter commits. If omitted, uses git.author from settings.
 
 .PARAMETER OutputPath
-    Optional output path. If not provided, outputs to console.
+    Output file path. If not provided, outputs to console.
 
 .EXAMPLE
-    .\generate-weekly-report.ps1 -ConfigPath "..\configs\cargill\workspace.yaml" -WeekOffset 0
-    .\generate-weekly-report.ps1 -ConfigPath "..\configs\cargill\workspace.yaml" -WeekOffset 1 -Author "igor"
+    .\generate-weekly-report.ps1 -Project nutrient-analysis
+    .\generate-weekly-report.ps1 -Project nutrient-analysis -WeekOffset 1
+    .\generate-weekly-report.ps1 -Customer Cargill
 #>
 
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$ConfigPath,
-
+    [string]$Project = "",
+    [string]$Customer = "",
     [int]$WeekOffset = 0,
-
     [string]$Author = "",
-
     [string]$OutputPath = ""
 )
+
+$archonRoot = Split-Path -Parent $PSScriptRoot
+$resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+
+# Resolve base path(s)
+$projectPaths = @()
+
+if ($Project) {
+    $basePath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $Project -Property "paths.projects.$Project"
+    $basePath = ($basePath | Out-String).Trim()
+    if ($basePath) { $projectPaths += @{ name = $Project; path = $basePath } }
+
+} elseif ($Customer) {
+    # Find all projects with matching customer
+    $configsDir = Join-Path $archonRoot "configs"
+    $projectDirs = Get-ChildItem -Path $configsDir -Directory | Where-Object { $_.Name -ne "_template" }
+    foreach ($dir in $projectDirs) {
+        $wsFile = Join-Path $dir.FullName "workspace.yaml"
+        if (Test-Path $wsFile) {
+            $wsContent = Get-Content $wsFile -Raw
+            if ($wsContent -match "customer:\s*`"$Customer`"") {
+                $pPath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $dir.Name -Property "paths.projects.$($dir.Name)" 2>$null
+                $pPath = ($pPath | Out-String).Trim()
+                if ($pPath) { $projectPaths += @{ name = $dir.Name; path = $pPath } }
+            }
+        }
+    }
+} else {
+    Write-Error "Specify either -Project or -Customer"
+    Write-Host "  Example: .\generate-weekly-report.ps1 -Project nutrient-analysis" -ForegroundColor Yellow
+    Write-Host "  Example: .\generate-weekly-report.ps1 -Customer Cargill" -ForegroundColor Yellow
+    exit 1
+}
+
+if ($projectPaths.Count -eq 0) {
+    Write-Error "No valid project paths found."
+    exit 1
+}
+
+# Get author from settings if not provided
+if (-not $Author) {
+    $gitAuthor = & powershell -ExecutionPolicy Bypass -File $resolverScript -Property "git.author" 2>$null
+    $gitAuthor = ($gitAuthor | Out-String).Trim()
+    if ($gitAuthor) { $Author = $gitAuthor }
+}
 
 # Calculate week boundaries
 $today = Get-Date
@@ -45,61 +91,92 @@ $endDate = $sunday.AddDays(1).ToString("yyyy-MM-dd")
 $weekNumber = "W{0:D2}" -f [System.Globalization.CultureInfo]::CurrentCulture.Calendar.GetWeekOfYear($monday, [System.Globalization.CalendarWeekRule]::FirstFourDayWeek, [System.DayOfWeek]::Monday)
 $yearWeek = "$($monday.Year)-$weekNumber"
 
-Write-Host "`n📅 Generating weekly report: $yearWeek ($startDate to $($sunday.ToString('yyyy-MM-dd')))`n" -ForegroundColor Cyan
+$reportLabel = if ($Project) { $Project } elseif ($Customer) { $Customer } else { "unknown" }
 
-# Simple YAML parsing for base_path and repo paths
-$configContent = Get-Content $ConfigPath -Raw
-$basePath = ""
-if ($configContent -match 'base_path:\s*"([^"]+)"') {
-    $basePath = $matches[1]
-}
-
-if (-not $basePath -or -not (Test-Path $basePath)) {
-    Write-Error "base_path not found or invalid in config: $basePath"
-    exit 1
-}
-
-# Find all repo directories (repos with .git folder)
-$repoDirs = Get-ChildItem -Path $basePath -Directory | Where-Object {
-    Test-Path (Join-Path $_.FullName ".git")
-}
+Write-Host "" -ForegroundColor Cyan
+Write-Host "  Generating weekly report: $reportLabel $yearWeek" -ForegroundColor Cyan
+Write-Host "  Period: $startDate to $($sunday.ToString('yyyy-MM-dd'))" -ForegroundColor Cyan
+if ($Author) { Write-Host "  Author: $Author" -ForegroundColor Cyan }
+Write-Host ""
 
 $report = @()
-$report += "# Weekly Report: $yearWeek"
-$report += "**Period**: $startDate → $($sunday.ToString('yyyy-MM-dd'))"
+$report += "---"
+$report += "type: weekly-report"
+$report += "project: `"$reportLabel`""
+if ($Customer) { $report += "customer: `"$Customer`"" }
+$report += "week: `"$yearWeek`""
+$report += "period: `"$startDate - $($sunday.ToString('yyyy-MM-dd'))`""
+$report += "generated_by: archon"
+$report += "generated_at: `"$(Get-Date -Format 'yyyy-MM-dd HH:mm')`""
+$report += "status: draft"
+$report += "tags:"
+$report += "  - ai-generated"
+$report += "  - weekly-report"
+$report += "  - $reportLabel"
+$report += "---"
+$report += ""
+$report += "# Weekly Report: $reportLabel - $yearWeek"
+$report += "**Period**: $startDate to $($sunday.ToString('yyyy-MM-dd'))"
 $report += ""
 $report += "## Summary"
 $report += "<!-- TODO: Write 3-5 sentence summary -->"
 $report += ""
-$report += "## By Repository"
-$report += ""
 
-foreach ($repo in $repoDirs) {
-    Push-Location $repo.FullName
+$totalCommits = 0
+$touchedRepos = 0
 
-    $gitArgs = @("log", "--after=$startDate", "--before=$endDate", "--oneline", "--no-merges")
-    if ($Author) { $gitArgs += "--author=$Author" }
+foreach ($proj in $projectPaths) {
+    $bp = $proj.path
 
-    $commits = & git @gitArgs 2>$null
-    $commitCount = if ($commits) { ($commits | Measure-Object).Count } else { 0 }
+    if (-not (Test-Path $bp)) { continue }
 
-    if ($commitCount -gt 0) {
-        $report += "### $($repo.Name) ($commitCount commits)"
-        $report += "| Hash | Message |"
-        $report += "|------|---------|"
-        foreach ($c in $commits) {
-            $hash = $c.Substring(0, [Math]::Min(7, $c.Length))
-            $msg = if ($c.Length -gt 8) { $c.Substring(8) } else { "" }
-            $report += "| $hash | $msg |"
-        }
-        $report += ""
+    $repoDirs = Get-ChildItem -Path $bp -Directory | Where-Object {
+        Test-Path (Join-Path $_.FullName ".git")
     }
 
-    Pop-Location
+    $projHasCommits = $false
+
+    foreach ($repo in $repoDirs) {
+        Push-Location $repo.FullName
+
+        $gitArgs = @("log", "--after=$startDate", "--before=$endDate", "--oneline", "--no-merges")
+        if ($Author) { $gitArgs += "--author=$Author" }
+
+        $commits = & git @gitArgs 2>$null
+        $commitCount = if ($commits) { ($commits | Measure-Object).Count } else { 0 }
+
+        if ($commitCount -gt 0) {
+            if (-not $projHasCommits) {
+                $report += "## $($proj.name)"
+                $report += ""
+                $projHasCommits = $true
+            }
+
+            $touchedRepos++
+            $totalCommits += $commitCount
+
+            $report += "### $($repo.Name) ($commitCount commits)"
+            $report += "| Hash | Message |"
+            $report += "|------|---------|"
+            foreach ($c in $commits) {
+                $hash = $c.Substring(0, [Math]::Min(7, $c.Length))
+                $msg = if ($c.Length -gt 8) { $c.Substring(8) } else { "" }
+                $report += "| $hash | $msg |"
+            }
+            $report += ""
+        }
+
+        Pop-Location
+    }
+}
+
+if ($totalCommits -eq 0) {
+    $report += "*No commits found for this period.*"
+    $report += ""
 }
 
 $report += "## Next Week"
-$report += "- [ ] <!-- TODO -->"
+$report += "- <!-- TODO -->"
 $report += ""
 $report += "## Blockers / Risks"
 $report += "- <!-- TODO -->"
@@ -108,7 +185,11 @@ $output = $report -join "`n"
 
 if ($OutputPath) {
     $output | Out-File -FilePath $OutputPath -Encoding utf8
-    Write-Host "✅ Report saved to: $OutputPath" -ForegroundColor Green
+    Write-Host "  Report saved to: $OutputPath" -ForegroundColor Green
 } else {
     Write-Host $output
 }
+
+Write-Host ""
+Write-Host "  $touchedRepos repos, $totalCommits commits" -ForegroundColor Gray
+Write-Host ""

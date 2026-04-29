@@ -1,0 +1,31 @@
+# =============================================================================
+# Project Configuration — Brewery Management System
+# =============================================================================
+
+project: "brewery-management"
+description: "Brewery Management System - core product for brewery operations"
+customer: "Angry Armada"
+
+base_path: "{project_path}"
+
+repos:
+  - name: brewery-management-system
+    path: brewery-management-system
+    tech: [".NET 9", "C#", "React 19", "TypeScript", "Blazor", "Electron", "PostgreSQL"]
+    type: api
+
+shared_dependencies:
+  - armada-shared
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/Brewery Management System"
+  jira:
+    base_url: "https://angry-armada.atlassian.net"
+    project_key: "BMS"
+
+task_management:
+  tool: "github"
+  project_key: "BMS"
+  status_prefix: "BMS"

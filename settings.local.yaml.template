@@ -1,0 +1,48 @@
+# =============================================================================
+# Archon Local Settings — Machine-Specific Overrides
+# =============================================================================
+# Copy this file to settings.local.yaml and fill in your values.
+# settings.local.yaml is gitignored — safe for personal paths.
+#
+# Quick setup:
+#   1. Copy:   cp settings.local.yaml.template settings.local.yaml
+#   2. Edit:   Fill in paths below for YOUR machine
+#   3. Done:   Agents and scripts will auto-resolve these paths
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Machine-Specific Paths
+# ---------------------------------------------------------------------------
+paths:
+  # Your Obsidian vault root
+  # Windows: "C:\\Users\\YourName\\Documents\\Knowledge Base"
+  # Mac:     "/Users/yourname/Documents/Knowledge Base"
+  obsidian_vault: ""
+
+  # Where each project's repos live on THIS machine
+  # Key must match folder name under configs/
+  # Multiple projects can share the same base path
+  projects:
+    nutrient-analysis: ""        # e.g. "C:\\Cargill"
+    galleon: ""                  # e.g. "C:\\Cargill"  (same base path)
+    cds-shared: ""               # e.g. "C:\\Cargill"
+    unity: ""                    # e.g. "C:\\Cargill"
+    dairy-enteligen: ""          # e.g. "C:\\Cargill"
+    na-integrations: ""          # e.g. "C:\\Cargill"
+    brewery-management: ""       # e.g. "C:\\Armada"
+    armada-shared: ""            # e.g. "C:\\Armada"
+
+# ---------------------------------------------------------------------------
+# Git Settings
+# ---------------------------------------------------------------------------
+git:
+  # Your git author name or email (for filtering weekly reports)
+  author: ""                     # e.g. "igor" or "igor@example.com"
+
+# ---------------------------------------------------------------------------
+# Future: API tokens for task management integration
+# ---------------------------------------------------------------------------
+# tokens:
+#   jira: "your-jira-api-token"
+#   azure_devops: "your-azure-devops-pat"
+#   github: "your-github-pat"

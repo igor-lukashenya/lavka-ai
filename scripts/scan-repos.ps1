@@ -1,43 +1,71 @@
 <#
 .SYNOPSIS
-    Scans a customer workspace and lists all git repositories found.
+    Scans a project workspace and lists all git repositories found.
 
 .DESCRIPTION
-    Discovers all git repositories under a customer base path.
+    Discovers all git repositories under a project base path.
     Useful for validating workspace.yaml or discovering new repos.
 
+.PARAMETER Project
+    Project name (folder under configs/). Uses settings resolver for paths.
+
 .PARAMETER BasePath
-    The root directory of the customer workspace (e.g., C:\Cargill)
+    (Legacy) Direct base path. Use -Project instead.
 
 .EXAMPLE
+    .\scan-repos.ps1 -Project nutrient-analysis
+    .\scan-repos.ps1 -Project brewery-management
     .\scan-repos.ps1 -BasePath "C:\Cargill"
 #>
 
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$BasePath
+    [string]$Project = "",
+    [string]$BasePath = ""
 )
+
+$archonRoot = Split-Path -Parent $PSScriptRoot
+
+if ($Project) {
+    $resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+    $BasePath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $Project -Property "paths.projects.$Project"
+    $BasePath = ($BasePath | Out-String).Trim()
+
+    if (-not $BasePath) {
+        Write-Error "Could not resolve base path for project: $Project"
+        exit 1
+    }
+}
+
+if (-not $BasePath) {
+    Write-Error "Specify either -Project or -BasePath"
+    Write-Host "  Example: .\scan-repos.ps1 -Project nutrient-analysis" -ForegroundColor Yellow
+    Write-Host "  Example: .\scan-repos.ps1 -BasePath C:\Cargill" -ForegroundColor Yellow
+    exit 1
+}
 
 if (-not (Test-Path $BasePath)) {
     Write-Error "Path not found: $BasePath"
     exit 1
 }
 
-Write-Host "`n🔍 Scanning for git repositories under: $BasePath`n" -ForegroundColor Cyan
+$label = if ($Project) { "$Project ($BasePath)" } else { $BasePath }
+Write-Host ""
+Write-Host "  Scanning for git repositories under: $label" -ForegroundColor Cyan
+Write-Host ""
 
 $repos = Get-ChildItem -Path $BasePath -Directory | Where-Object {
     Test-Path (Join-Path $_.FullName ".git")
 }
 
 if ($repos.Count -eq 0) {
-    Write-Host "No git repositories found." -ForegroundColor Yellow
+    Write-Host "  No git repositories found." -ForegroundColor Yellow
     exit 0
 }
 
-Write-Host "Found $($repos.Count) repositories:`n" -ForegroundColor Green
+Write-Host "  Found $($repos.Count) repositories:" -ForegroundColor Green
+Write-Host ""
 
 foreach ($repo in $repos) {
-    $gitDir = Join-Path $repo.FullName ".git"
     $headRef = ""
     $lastCommit = ""
 
@@ -50,17 +78,18 @@ foreach ($repo in $repos) {
         Pop-Location
     }
 
-    Write-Host "  📁 $($repo.Name)" -ForegroundColor White
+    Write-Host "  $($repo.Name)" -ForegroundColor White
     Write-Host "     Branch: $headRef" -ForegroundColor Gray
     Write-Host "     Latest: $lastCommit" -ForegroundColor Gray
     Write-Host ""
 }
 
-# Output as YAML-friendly list
-Write-Host "`n--- workspace.yaml snippet ---`n" -ForegroundColor Cyan
+Write-Host "  --- workspace.yaml snippet ---" -ForegroundColor Cyan
+Write-Host ""
 foreach ($repo in $repos) {
     Write-Host "      - name: $($repo.Name)"
     Write-Host "        path: $($repo.Name)"
     Write-Host "        tech: []"
     Write-Host "        type: # api | ui | lib | service | infra"
 }
+Write-Host ""

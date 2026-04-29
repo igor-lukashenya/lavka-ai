@@ -1,0 +1,31 @@
+# =============================================================================
+# Project Configuration — Dairy Enteligen
+# =============================================================================
+
+project: "dairy-enteligen"
+description: "Dairy Enteligen - dairy analytics API"
+customer: "Cargill"
+
+base_path: "{project_path}"
+
+repos:
+  - name: dairy-enteligen-api
+    path: dairy-enteligen-api
+    tech: [".NET", "C#", "Azure"]
+    type: api
+
+shared_dependencies:
+  - cds-shared
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/DE"
+  jira:
+    base_url: "https://cargill.atlassian.net"
+    project_key: "DE"
+
+task_management:
+  tool: "azure-devops"
+  project_key: "DE"
+  status_prefix: "DE"

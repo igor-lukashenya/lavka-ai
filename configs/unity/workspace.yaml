@@ -1,0 +1,36 @@
+# =============================================================================
+# Project Configuration — Unity
+# =============================================================================
+
+project: "unity"
+description: "Unity - core sample management"
+customer: "Cargill"
+
+base_path: "{project_path}"
+
+repos:
+  - name: Unity
+    path: Unity
+    tech: ["Angular", "TypeScript"]
+    type: ui
+  - name: Unity-CoreSample-API
+    path: Unity-CoreSample-API
+    tech: [".NET", "C#", "Azure"]
+    type: api
+
+shared_dependencies:
+  - cds-shared
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/Nutrient Analysis"
+  jira:
+    base_url: "https://cargill.atlassian.net"
+    project_key: "UNI"
+
+task_management:
+  tool: "jira"
+  project_key: "UNI"
+  status_prefix: "UNI"
+  base_url: "https://cargill.atlassian.net"

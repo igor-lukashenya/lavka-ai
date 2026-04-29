@@ -1,58 +1,44 @@
 # =============================================================================
-# Customer Workspace Configuration — Template
+# Project Configuration — Template
 # =============================================================================
-# Copy this folder to configs/{customer-name}/ and fill in the values.
-# This file is the single source of truth for:
-#   - Where customer repos live on disk
-#   - How projects group repos together
-#   - Where agent outputs should be routed (Obsidian, Jira, etc.)
+# Copy this folder to configs/{project-name}/ and fill in the values.
+# This file defines a single project with its repos and destinations.
+#
+# Minimal config: just project + repos. Everything else is optional.
 # =============================================================================
 
-customer: "CUSTOMER_NAME"
-base_path: "C:\\CUSTOMER_NAME"        # Root directory containing all repos
+project: "PROJECT_NAME"
+description: "Short description of the project"
+customer: ""                                     # Optional: customer/org name
 
-# -----------------------------------------------------------------------------
-# Destinations — where agent outputs go
-# -----------------------------------------------------------------------------
-destinations:
-  obsidian:
-    vault: "D:\\ObsidianVault"          # Path to your Obsidian vault root
-    base: "Customers/CUSTOMER_NAME"     # Customer folder inside vault
-    features: "Projects/{project}/features"
-    architecture: "Projects/{project}/architecture"
-    weekly_reports: "Weekly-Reports"
-    jira_drafts: "Jira-Tickets/drafts"
-    jira_submitted: "Jira-Tickets/submitted"
-    diagrams: "Projects/{project}/diagrams"
+base_path: "{project_path}"                       # Resolved from settings.local.yaml
 
-  jira:
-    base_url: "https://CUSTOMER.atlassian.net"
-    default_project: "PROJ"             # Default Jira project key
-    project_mapping:                    # Override per project
-      # project-name: JIRA_KEY
+repos:
+  # - name: Example-API
+  #   path: Example-API                           # Relative to base_path
+  #   tech: [".NET", "C#"]
+  #   type: api                                   # api | ui | lib | service | infra
+  # - name: Example-UI
+  #   path: Example-UI
+  #   tech: ["Angular", "TypeScript"]
+  #   type: ui
 
-  diagrams:
-    tool: "excalidraw"                  # excalidraw | mermaid | plantuml
-    path: "Projects/{project}/diagrams"
+# Optional: reference other project configs for shared libraries
+# shared_dependencies:
+#   - cds-shared
 
-# -----------------------------------------------------------------------------
-# Projects — logical groupings of repos
-# -----------------------------------------------------------------------------
-# Each project may contain multiple repos (UI, API, shared libs, etc.)
-# Use {project} placeholder in destination paths — it resolves to the key below.
-# -----------------------------------------------------------------------------
-projects:
-  # example-project:
-  #   description: "Short description of the project"
-  #   repos:
-  #     - name: Example-API
-  #       path: Example-API             # Relative to base_path
-  #       tech: [".NET", "C#"]
-  #       type: api                     # api | ui | lib | service | infra
-  #     - name: Example-UI
-  #       path: Example-UI
-  #       tech: ["Angular", "TypeScript"]
-  #       type: ui
-  #   destinations:                     # Optional per-project overrides
-  #     jira:
-  #       default_project: EX
+# Optional: output destinations
+# destinations:
+#   obsidian:
+#     vault: "{vault_path}"
+#     base: "3 Projects/PROJECT_NAME"
+#   jira:
+#     base_url: "https://example.atlassian.net"
+#     project_key: "PROJ"
+
+# Optional: task management integration
+# task_management:
+#   tool: "jira"                    # jira | azure-devops | github | none
+#   project_key: "PROJ"             # For ticket ID pattern matching
+#   status_prefix: "PROJ"           # Prefix for weekly status filenames
+#   base_url: "https://example.atlassian.net"

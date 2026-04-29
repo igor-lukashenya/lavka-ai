@@ -1,0 +1,53 @@
+# =============================================================================
+# Project Configuration — CDS Shared Libraries
+# =============================================================================
+
+project: "cds-shared"
+description: "CDS - core data services and shared libraries used across Cargill projects"
+customer: "Cargill"
+
+base_path: "{project_path}"
+
+repos:
+  - name: CDS-CQRS
+    path: CDS-CQRS
+    tech: [".NET", "C#"]
+    type: lib
+  - name: CDS-URF
+    path: CDS-URF
+    tech: [".NET", "C#"]
+    type: lib
+  - name: CDS-AzureSearchClient
+    path: CDS-AzureSearchClient
+    tech: [".NET", "C#"]
+    type: lib
+  - name: CDS-UI-Library
+    path: CDS-UI-Library
+    tech: ["Angular", "TypeScript"]
+    type: lib
+  - name: CDS-FPS
+    path: CDS-FPS
+    tech: [".NET", "C#"]
+    type: lib
+  - name: CDS-FD-APIM-Premium
+    path: CDS-FD-APIM-Premium
+    tech: ["Bicep", "Azure"]
+    type: infra
+  - name: CDS-Shared-FrontDoor-Premium
+    path: CDS-Shared-FrontDoor-Premium
+    tech: ["Bicep", "Azure"]
+    type: infra
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/Nutrient Analysis"
+  jira:
+    base_url: "https://cargill.atlassian.net"
+    project_key: "CDS"
+
+task_management:
+  tool: "jira"
+  project_key: "CDS"
+  status_prefix: "CDS"
+  base_url: "https://cargill.atlassian.net"

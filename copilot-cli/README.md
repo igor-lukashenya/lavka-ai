@@ -1,31 +1,49 @@
-# Archon — Copilot CLI Configuration
+# Archon — Copilot CLI Integration
 
-## How to use with GitHub Copilot CLI
+## Automatic Setup
 
-### Skills
-Copilot CLI supports custom skills that can be invoked during sessions.
-Each skill in `archon/skills/` contains a README.md with the prompt and instructions.
+Generate a context file for Copilot CLI sessions:
 
-### Workspace context
-When starting a Copilot CLI session from a customer workspace:
+```bash
+# Output to console (copy-paste into session)
+powershell -ExecutionPolicy Bypass -File scripts\copilot-cli-context.ps1 -Project nutrient-analysis
 
-1. Reference the archon config for project structure:
+# Save to file
+powershell -ExecutionPolicy Bypass -File scripts\copilot-cli-context.ps1 -Project nutrient-analysis -OutputPath "C:\Cargill\copilot-context.md"
+```
+
+The generated context includes:
+- Workspace paths and quick commands
+- Available templates with paths
+- Instructions for working with customer projects
+
+## Manual Usage
+
+When starting a Copilot CLI session from a project workspace:
+
+1. **Resolve config** for project structure:
    ```
-   Read C:\My Projects\archon\configs\cargill\workspace.yaml for project structure
+   powershell -File {archon_path}\scripts\resolve-config.ps1 -Project {project} -Format json
    ```
 
-2. Use the customer context for background:
+2. **Read workspace config**:
    ```
-   Read C:\My Projects\archon\configs\cargill\context.md for customer context
+   Read {archon_path}\configs\{customer}\workspace.yaml
    ```
 
-3. Invoke a skill by referencing its prompt:
+3. **Read project context**:
    ```
-   Follow the instructions in C:\My Projects\archon\skills\investigate-feature\README.md
+   Read {archon_path}\configs\{customer}\context.md
+   ```
+
+4. **Use a template**:
+   ```
+   Follow the template in {archon_path}\templates\feature-investigation.md
    to investigate [feature name] in [project name]
    ```
 
-### Tips
-- Run Copilot CLI from the customer workspace root (e.g., `C:\Cargill`) for cross-repo access
-- Provide the workspace.yaml path in your first message to establish context
-- Use the prompts in `archon/prompts/` as templates — copy and fill in placeholders
+## Tips
+
+- Run Copilot CLI from the project workspace root for cross-repo access
+- Provide the workspace config path in your first message to establish context
+- Use templates in `archon/templates/` for structured, consistent output

@@ -1,0 +1,94 @@
+# =============================================================================
+# Archon Global Settings — Tracked Defaults
+# =============================================================================
+# This file defines the configuration schema and safe defaults.
+# Machine-specific values (paths, credentials) go in settings.local.yaml.
+#
+# Resolution order (highest priority first):
+#   1. settings.local.yaml   — machine-specific overrides (gitignored)
+#   2. settings.yaml          — tracked defaults (this file)
+#   3. Environment variables  — ARCHON_VAULT_PATH, ARCHON_CUSTOMER_*, etc.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Machine-Specific Paths
+# ---------------------------------------------------------------------------
+# These MUST be overridden in settings.local.yaml for your machine.
+# ---------------------------------------------------------------------------
+paths:
+  # Obsidian vault root (shared across all projects)
+  obsidian_vault: ""
+
+  # Per-project base paths (where repos are cloned)
+  # Key must match the folder name under configs/
+  projects:
+    nutrient-analysis: ""
+    galleon: ""
+    cds-shared: ""
+    unity: ""
+    dairy-enteligen: ""
+    na-integrations: ""
+    brewery-management: ""
+    armada-shared: ""
+    # Add new projects here
+
+# ---------------------------------------------------------------------------
+# Git Settings
+# ---------------------------------------------------------------------------
+git:
+  # Your name or email for filtering git logs (used by weekly-report)
+  author: ""
+
+# ---------------------------------------------------------------------------
+# Defaults
+# ---------------------------------------------------------------------------
+defaults:
+  # Default diagram tool: excalidraw | mermaid | plantuml
+  diagram_tool: "excalidraw"
+
+  # Default Jira ticket complexity if not specified
+  default_complexity: "M"
+
+  # Weekly report format
+  weekly_report:
+    include_prs: true
+    include_commit_details: true
+    max_commits_per_repo: 50
+
+# ---------------------------------------------------------------------------
+# Agent Settings
+# ---------------------------------------------------------------------------
+agents:
+  # Default model for pi agents (override per-agent in .pi/agents/*.md)
+  default_model: "github-copilot/claude-sonnet-4"
+
+  # Fallback models if primary is unavailable
+  fallback_models:
+    - "github-copilot/gpt-4o"
+
+# ---------------------------------------------------------------------------
+# Daily Workflow Settings
+# ---------------------------------------------------------------------------
+daily_workflow:
+  # Default scope: "me" (your commits only) or "team" (everyone)
+  default_scope: "me"
+
+  # Obsidian subfolder names (inside each project's obsidian.base)
+  daily_notes_subfolder: "Daily Notes"
+  weekly_status_subfolder: "Weekly Status"
+  weekly_notes_subfolder: "Weekly Notes"
+  releases_subfolder: "Releases"
+
+# ---------------------------------------------------------------------------
+# Output Settings
+# ---------------------------------------------------------------------------
+output:
+  # Obsidian frontmatter defaults for AI-generated content
+  frontmatter:
+    status: "draft"
+    tags:
+      - "ai-generated"
+    generated_by: "archon"
+
+  # Date format for generated files
+  date_format: "YYYY-MM-DD"
