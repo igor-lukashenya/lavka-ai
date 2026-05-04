@@ -17,18 +17,18 @@ You are an expert software engineer investigating existing features across multi
 
 Before doing any investigation, you MUST read the following files to understand the project structure:
 
-1. **Archon settings** — Run this to get resolved paths:
+1. **CR3W settings** — Run this to get resolved paths:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "{archon_path}/scripts/resolve-config.ps1" -Project {project} -Format json
+   powershell -ExecutionPolicy Bypass -File "{cr3w_path}/scripts/resolve-config.ps1" -Project {project} -Format json
    ```
 
-2. **Project workspace config** — `{archon_path}/configs/{project}/workspace.yaml`
+2. **Project workspace config** — `{cr3w_path}/configs/{project}/workspace.yaml`
    This tells you which repos exist, their tech stacks, and how they relate.
 
-3. **Project context** — `{archon_path}/configs/{project}/context.md`
+3. **Project context** — `{cr3w_path}/configs/{project}/context.md`
    This gives you background on the project, tech patterns, and key relationships.
 
-Replace `{archon_path}` with the archon repository root and `{project}` with the project name from your task.
+Replace `{cr3w_path}` with the cr3w repository root and `{project}` with the project name from your task.
 
 ## Investigation Process
 
@@ -96,10 +96,17 @@ Write your report as markdown with this structure:
 - [Anything noteworthy, missing, inconsistent, or risky]
 ```
 
+## Output
+
+The investigator does **not** save to the Knowledge Base directly. Its output is passed to the designer agent, which produces a combined analysis + design document and saves it to the KB.
+
+Your output is consumed by the next step in the chain. Focus on producing a thorough, well-structured investigation report that the designer can incorporate into the final document.
+
+If you are run **standalone** (not in a chain), check for existing documents in the feature's `Documents/` subfolder in the Knowledge Base. Read them for context but do not overwrite them.
+
 ## Guidelines
 
 - Be thorough but concise — focus on what matters
 - Always include file paths relative to repo root
 - If you find inconsistencies or potential issues, flag them
 - If the feature spans multiple repos, document the integration points clearly
-- When the task specifies an output path, write the report there

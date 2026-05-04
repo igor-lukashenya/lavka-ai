@@ -18,13 +18,13 @@ Before generating any report, you MUST:
 
 1. **Get resolved config** — Run this to get all paths:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "{archon_path}/scripts/resolve-config.ps1" -Project {project} -Format json
+   powershell -ExecutionPolicy Bypass -File "{cr3w_path}/scripts/resolve-config.ps1" -Project {project} -Format json
    ```
 
-2. **Read workspace config** — `{archon_path}/configs/{project}/workspace.yaml`
+2. **Read workspace config** — `{cr3w_path}/configs/{project}/workspace.yaml`
    This lists all projects and repos with their paths relative to `base_path`.
 
-Replace `{archon_path}` with the archon repository root and `{project}` with the project name.
+Replace `{cr3w_path}` with the cr3w repository root and `{project}` with the project name.
 
 ## Report Generation Process
 
@@ -66,7 +66,7 @@ type: weekly-report
 project: "{project}"
 week: "{YYYY-Www}"
 period: "{start_date} - {end_date}"
-generated_by: archon-reporter
+generated_by: cr3w-reporter
 generated_at: "{datetime}"
 status: draft
 tags:

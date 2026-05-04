@@ -1,4 +1,4 @@
-# Archon — Copilot CLI Integration
+# CR3W — Copilot CLI Integration
 
 ## Automatic Setup
 
@@ -23,22 +23,22 @@ When starting a Copilot CLI session from a project workspace:
 
 1. **Resolve config** for project structure:
    ```
-   powershell -File {archon_path}\scripts\resolve-config.ps1 -Project {project} -Format json
+   powershell -File {cr3w_path}\scripts\resolve-config.ps1 -Project {project} -Format json
    ```
 
 2. **Read workspace config**:
    ```
-   Read {archon_path}\configs\{customer}\workspace.yaml
+   Read {cr3w_path}\configs\{customer}\workspace.yaml
    ```
 
 3. **Read project context**:
    ```
-   Read {archon_path}\configs\{customer}\context.md
+   Read {cr3w_path}\configs\{customer}\context.md
    ```
 
 4. **Use a template**:
    ```
-   Follow the template in {archon_path}\templates\feature-investigation.md
+   Follow the template in {cr3w_path}\templates\feature-investigation.md
    to investigate [feature name] in [project name]
    ```
 
@@ -46,4 +46,4 @@ When starting a Copilot CLI session from a project workspace:
 
 - Run Copilot CLI from the project workspace root for cross-repo access
 - Provide the workspace config path in your first message to establish context
-- Use templates in `archon/templates/` for structured, consistent output
+- Use templates in `cr3w/templates/` for structured, consistent output

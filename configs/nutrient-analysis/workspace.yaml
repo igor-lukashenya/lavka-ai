@@ -15,7 +15,7 @@ repos:
     type: api
   - name: Nutrient-Analysis-UI
     path: Nutrient-Analysis-UI
-    tech: ["Angular", "TypeScript"]
+    tech: ["React", "TypeScript"]
     type: ui
   - name: Nutrient-Analysis-NIR-Uploader
     path: Nutrient-Analysis-NIR-Uploader

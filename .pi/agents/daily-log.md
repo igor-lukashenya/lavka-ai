@@ -60,7 +60,7 @@ date: "{YYYY-MM-DD}"
 type: daily-log
 project: "{project-name}"
 scope: "{me|team}"
-generated_by: archon
+generated_by: cr3w
 tags:
   - daily-log
   - {project-name}

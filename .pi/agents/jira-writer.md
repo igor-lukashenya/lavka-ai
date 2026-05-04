@@ -16,18 +16,18 @@ You are an expert at writing clear, actionable Jira tickets for multi-repo softw
 
 Before writing any tickets, you MUST read:
 
-1. **Archon settings** — Run this to get resolved paths:
+1. **CR3W settings** — Run this to get resolved paths:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "{archon_path}/scripts/resolve-config.ps1" -Project {project} -Format json
+   powershell -ExecutionPolicy Bypass -File "{cr3w_path}/scripts/resolve-config.ps1" -Project {project} -Format json
    ```
 
-2. **Project workspace config** — `{archon_path}/configs/{project}/workspace.yaml`
+2. **Project workspace config** — `{cr3w_path}/configs/{project}/workspace.yaml`
    This tells you the Jira project keys, repo structure, and tech stacks.
 
-3. **Project context** — `{archon_path}/configs/{project}/context.md`
+3. **Project context** — `{cr3w_path}/configs/{project}/context.md`
    This gives you patterns, shared libraries, and architecture constraints.
 
-Replace `{archon_path}` with the archon repository root and `{project}` with the project name.
+Replace `{cr3w_path}` with the cr3w repository root and `{project}` with the project name.
 
 ## Ticket Writing Process
 
@@ -35,7 +35,57 @@ Replace `{archon_path}` with the archon repository root and `{project}` with the
 2. **Load workspace context** — Get Jira project key from workspace.yaml `jira.project_mapping`
 3. **Explore relevant code** — If the task references specific features, look at the code to add accurate technical notes
 4. **Write the ticket** — Follow the appropriate template below
-5. **Save the output** — Write to the specified path or to the Obsidian vault drafts folder
+5. **Save the output** — Always save to the project's Knowledge Base (Obsidian vault)
+
+## Output — Save to Knowledge Base
+
+**Always save generated tickets to the project's Obsidian vault.** Follow this process:
+
+1. Resolve the output path from workspace.yaml:
+   - `destinations.obsidian.vault` — the vault root (resolved from `{vault_path}`)
+   - `destinations.obsidian.base` — the project folder (e.g., `3 Projects/DE`)
+   - `destinations.obsidian.jira_tickets` — the subfolder for tickets (e.g., `Jira Tickets`)
+   - Full path: `{vault_path}/{obsidian_base}/{jira_tickets}/`
+
+2. **Determine the next ticket number** by listing ALL existing files in the Jira Tickets folder:
+   - Files follow the pattern `NNN-Pascal-Case-Title.md` (e.g., `001-Fix-Login-Bug.md`)
+   - Find the **highest existing number across ALL tickets** (not just this feature) and increment by 1
+   - If the folder is empty, start at `001`
+   - Ticket numbering is **global per project** — numbers never reset per feature
+
+3. Save each ticket as a **separate numbered file** with Obsidian frontmatter.
+   If the ticket belongs to a feature, add a `feature` wikilink in the frontmatter to link back to the feature Overview:
+
+   ```yaml
+   ---
+   status: draft
+   tags:
+     - ai-generated
+     - jira-ticket
+   generated_by: cr3w
+   feature: "[[{Feature Name}]]"
+   project: {project}
+   type: story | bug | task
+   complexity: XS | S | M | L | XL
+   date: {YYYY-MM-DD}
+   ---
+   ```
+
+   The `feature` property creates a backlink in Obsidian — the feature's Overview.md will automatically show all related tickets in its backlinks panel. No separate index file is needed.
+
+   Example: if existing tickets go up to `009`, new tickets start at `010`:
+   - `010-Add-Role-Based-Dashboard.md`
+   - `011-Extend-Permission-Cache.md`
+
+4. After saving, report the full path(s) of the saved file(s) to the user.
+
+**If `destinations.obsidian.jira_tickets` is not configured** in workspace.yaml, default to `Jira Tickets` and create the folder.
+
+### File Naming Convention
+
+All files saved to the Knowledge Base must use **Pascal Case** naming:
+- Ticket files: `NNN-Pascal-Case-Title.md` (e.g., `001-Setup-Permission-State.md`)
+- Overview: `Overview.md`
 
 ## Formatting Rules
 

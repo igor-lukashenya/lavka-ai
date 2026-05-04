@@ -1,5 +1,5 @@
 # =============================================================================
-# Archon Global Settings — Tracked Defaults
+# CR3W Global Settings — Tracked Defaults
 # =============================================================================
 # This file defines the configuration schema and safe defaults.
 # Machine-specific values (paths, credentials) go in settings.local.yaml.
@@ -7,7 +7,7 @@
 # Resolution order (highest priority first):
 #   1. settings.local.yaml   — machine-specific overrides (gitignored)
 #   2. settings.yaml          — tracked defaults (this file)
-#   3. Environment variables  — ARCHON_VAULT_PATH, ARCHON_CUSTOMER_*, etc.
+#   3. Environment variables  — CR3W_VAULT_PATH, CR3W_CUSTOMER_*, etc.
 # =============================================================================
 
 # ---------------------------------------------------------------------------
@@ -88,7 +88,7 @@ output:
     status: "draft"
     tags:
       - "ai-generated"
-    generated_by: "archon"
+    generated_by: "cr3w"
 
   # Date format for generated files
   date_format: "YYYY-MM-DD"

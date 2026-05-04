@@ -3,7 +3,7 @@
     Generates a weekly report by scanning git logs across project repos.
 
 .DESCRIPTION
-    Uses the Archon settings resolver to find repo paths, scans git logs
+    Uses the CR3W settings resolver to find repo paths, scans git logs
     for the given week, and produces a markdown weekly report.
 
 .PARAMETER Project
@@ -35,8 +35,8 @@ param(
     [string]$OutputPath = ""
 )
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
-$resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
+$resolverScript = Join-Path (Join-Path $cr3wRoot "scripts") "resolve-config.ps1"
 
 # Resolve base path(s)
 $projectPaths = @()
@@ -48,7 +48,7 @@ if ($Project) {
 
 } elseif ($Customer) {
     # Find all projects with matching customer
-    $configsDir = Join-Path $archonRoot "configs"
+    $configsDir = Join-Path $cr3wRoot "configs"
     $projectDirs = Get-ChildItem -Path $configsDir -Directory | Where-Object { $_.Name -ne "_template" }
     foreach ($dir in $projectDirs) {
         $wsFile = Join-Path $dir.FullName "workspace.yaml"
@@ -106,7 +106,7 @@ $report += "project: `"$reportLabel`""
 if ($Customer) { $report += "customer: `"$Customer`"" }
 $report += "week: `"$yearWeek`""
 $report += "period: `"$startDate - $($sunday.ToString('yyyy-MM-dd'))`""
-$report += "generated_by: archon"
+$report += "generated_by: cr3w"
 $report += "generated_at: `"$(Get-Date -Format 'yyyy-MM-dd HH:mm')`""
 $report += "status: draft"
 $report += "tags:"

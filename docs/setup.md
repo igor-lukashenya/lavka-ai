@@ -1,6 +1,6 @@
 # Setup Guide
 
-How to set up Archon on a new machine.
+How to set up CR3W on a new machine.
 
 ## Prerequisites
 
@@ -12,11 +12,11 @@ How to set up Archon on a new machine.
 ## Step 1: Clone the Repository
 
 ```bash
-git clone <archon-repo-url> "C:\My Projects\archon"
-cd "C:\My Projects\archon"
+git clone <cr3w-repo-url> "C:\My Projects\cr3w"
+cd "C:\My Projects\cr3w"
 ```
 
-The path doesn't matter — Archon detects its own root automatically.
+The path doesn't matter — CR3W detects its own root automatically.
 
 ## Step 2: Create Local Settings
 
@@ -63,7 +63,7 @@ Repo folder names must match the `path` field in the project's `workspace.yaml`.
 ## Step 4: Validate Setup
 
 ```bash
-cd "C:\My Projects\archon"
+cd "C:\My Projects\cr3w"
 powershell -ExecutionPolicy Bypass -File scripts/validate-setup.ps1
 ```
 
@@ -76,10 +76,10 @@ This checks:
 
 ## Step 5: Verify Pi Integration
 
-Start pi in the archon directory:
+Start pi in the cr3w directory:
 
 ```bash
-cd "C:\My Projects\archon"
+cd "C:\My Projects\cr3w"
 pi
 ```
 
@@ -203,6 +203,24 @@ The agent reads your project's `context.md` to tailor checks to your tech stack:
 
 Max 15-20 items per checklist, prioritized: 🔴 Critical → 🟡 Architecture → 🟢 Quality.
 
+## Pre-Release Validation
+
+The `pre-release` chain runs the full release preparation workflow:
+
+```bash
+/run-chain pre-release -- nutrient-analysis, from 1.172.4 to 1.172.5
+```
+
+This runs: review-checklist → dependency-check → release-notes → readiness-report
+
+The readiness report is saved to `{vault}/3 Projects/{project}/Releases/{version}-readiness.md` with a clear Go/No-Go status.
+
+You can also run individual steps:
+```bash
+/run dependency-check "Project: nutrient-analysis"
+/run readiness-report "nutrient-analysis, version 1.172.5"
+```
+
 ## Troubleshooting
 
 ### "No settings.local.yaml found"
@@ -238,7 +256,7 @@ Your provider may not support the model. Edit `.pi/settings.json`:
 
 ### Agents not showing up
 
-Make sure you're running pi from the archon directory. Pi discovers `.pi/agents/` relative to `cwd`.
+Make sure you're running pi from the cr3w directory. Pi discovers `.pi/agents/` relative to `cwd`.
 
 ### Wrong ticket IDs parsed
 

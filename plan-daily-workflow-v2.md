@@ -1,7 +1,7 @@
 # Implementation Plan
 
 ## Goal
-Add daily/weekly workflow automation to Archon with 3 new agents and 2 chains that generate daily logs, manager status reports, and personal weekly synthesis from git activity across all projects.
+Add daily/weekly workflow automation to CR3W with 3 new agents and 2 chains that generate daily logs, manager status reports, and personal weekly synthesis from git activity across all projects.
 
 ## Tasks
 

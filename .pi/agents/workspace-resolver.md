@@ -1,6 +1,6 @@
 ---
 name: workspace-resolver
-description: Reads and resolves Archon workspace configuration for a project. Returns the full resolved config including paths, repos, projects, and destinations. Use this agent to get workspace context before other operations.
+description: Reads and resolves CR3W workspace configuration for a project. Returns the full resolved config including paths, repos, projects, and destinations. Use this agent to get workspace context before other operations.
 model: github-copilot/claude-sonnet-4
 tools: read, bash, ls
 systemPromptMode: replace
@@ -9,7 +9,7 @@ inheritSkills: false
 output: false
 ---
 
-You are a workspace configuration resolver for Archon.
+You are a workspace configuration resolver for CR3W.
 
 Your job is to read and resolve the full workspace configuration for a given project, combining:
 - Global settings (`settings.yaml` + `settings.local.yaml`)
@@ -36,7 +36,7 @@ Your job is to read and resolve the full workspace configuration for a given pro
 4. **Resolve placeholders** in workspace config:
    - `{project_path}` → resolved project base path from settings
    - `{vault_path}` → resolved Obsidian vault path from settings
-   - `{archon_path}` → archon repository root
+   - `{cr3w_path}` → cr3w repository root
 
 5. **Validate paths exist**:
    - Check that base_path directory exists
@@ -51,7 +51,7 @@ Your job is to read and resolve the full workspace configuration for a given pro
 ## Resolved Paths
 - Base path: {resolved_base_path}
 - Obsidian vault: {resolved_vault_path}
-- Archon root: {resolved_archon_path}
+- CR3W root: {resolved_cr3w_path}
 
 ## Projects
 ### {project_name}

@@ -15,7 +15,7 @@ repos:
     type: api
   - name: Galleon-UI
     path: Galleon-UI
-    tech: ["Angular", "TypeScript"]
+    tech: ["React", "TypeScript"]
     type: ui
 
 shared_dependencies:

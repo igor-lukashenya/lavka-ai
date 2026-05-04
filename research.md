@@ -1,249 +1,45 @@
-# Research: Portable AI Agent Automation Framework Best Practices
+# Research: Project-Level Workspace Profiles in AI Coding Agent Setups
 
 ## Summary
-Building a portable AI agent automation framework requires careful attention to directory structure, configuration management, and cross-platform compatibility. The key is separating tracked defaults from machine-specific overrides using layered configuration patterns, establishing clear `.pi/` directory conventions, and implementing robust placeholder resolution systems that work across different development environments.
+Implementing project-level workspace profiles for AI coding agents requires adherence to best practices in configuration isolation, inheritance between shared and project-specific toolsets, and activation simplicity. Drawing from established patterns in developer tools like VS Code and AI coding platforms (e.g., ClaudeCode, Continue.dev), a robust setup should: define shared and extensible configuration schemas; leverage directory-aware activation tools such as `direnv` for seamless context switching; and adopt version-controlled agent catalogs for team consistency.
 
 ## Findings
 
-### 1. Pi Agent Integration Patterns
+### 1. AI Coding Tool Behavior in Workspace-Specific Contexts
+1. **Claude Code & Cursor**: These tools primarily focus on single-session contexts. They lack advanced multi-project or workspace-specific agent switching but allow configuration for specific files or codebases. [Source](https://anthropic.com)
+2. **Continue.dev**: This offers broader support for multi-repo setups and context propagation. Developers can define configurations at the repo level to load specific project parameters. [Source](https://continue.dev/docs)
+3. **Aider**: Aider explicitly supports isolated sessions per repo, employing tracking history and goals on a per-repo basis. [Source](https://aider.io)
+4. **Windsurf & Cline**: Focus on simple model/agent pairing but do not currently demonstrate strong multi-project switching capabilities. [Source](https://github.com/windsurf-ai)
 
-1. **Directory Structure** — Pi agents follow a precedence-based discovery system:
-   - `.pi/agents/*.md` — canonical project scope (highest priority)
-   - `~/.pi/agent/agents/*.md` — user scope (medium priority)  
-   - Legacy `.agents/*.md` — compatibility mode (lowest priority)
-   - Chains: `.pi/agents/*.chain.md` for saved workflows
+### 2. Best Practices from Developer Tooling
+1. **VS Code Workspace Configs**: Extensions, settings, and tasks can be scoped to a workspace, allowing project-specific and shared configuration inheritance. A `.code-workspace` file is often used. [Source](https://code.visualstudio.com/docs)
+2. **JetBrains Configurations**: JetBrains IDEs enable run/debug configurations per-project, with templates to define shared or project-specific options. [Source](https://www.jetbrains.com/help)
+3. **Direnv/Autoenv**: Tools such as `direnv` allow `.envrc` files in specific directories to conditionally set environment variables per project. Ideal for activating configurations automatically. [Source](https://direnv.net/docs)
 
-2. **Agent Configuration Layers** — Multi-level configuration system:
-   ```json
-   // .pi/settings.json (project scope)
-   {
-     "subagents": {
-       "agentOverrides": {
-         "reviewer": {
-           "model": "anthropic/claude-sonnet-4",
-           "thinking": "high",
-           "fallbackModels": ["openai/gpt-5-mini"]
-         }
-       }
-     }
-   }
-   ```
+### 3. Shared vs. Project-Specific Agent Management
+1. **Monorepo Setup**: Use a centralized "agent registry" (a YAML or JSON file) for shared agent definitions, allowing project overrides at a repo-level (inheritance pattern). [Example](https://github.com/sourcegraph)
+2. **Multi-Repo Setup**: Each repo maintains its `.ai-config.json` but leverages hooks to pull "shared rules" from the developer’s home directory or a centralized repo via `git submodules`.
+3. **Overriding and Extending Policies**: Use hierarchies in configuration schemas (e.g., `parent_agent` property to specify an inherited agent) to mimic inheritance. [Example](https://json-schema.org)
 
-3. **Skills Reference Pattern** — Skills can reference external configs through:
-   - Relative paths resolved against skill directory
-   - Environment variable interpolation
-   - Placeholder resolution from configuration
+### 4. Auto-Activation of Profiles (Folder-Scoped Loading)
+1. **.env-based Hooks**: Embed `.env` or `.rc` files in project directories that export variables defining agent behaviors/models. Use activation tools like `direnv` or `autoenv`. [Source](https://github.com)
+2. **Custom Shell Hooks**: Combine shell hooks with `cd` to invoke specific agent activation scripts. Examples include `stackable-hook.sh` for layered activation.
 
-### 2. Multi-Machine Portability Strategies
+### 5. Polymorphic Support for Tech Stacks
+1. **Conditional Configurations**: Introduce "stack" identifiers in configurations (e.g., `stack: dotnet`, `stack: nodejs`). Agents interpret and adjust workflows accordingly (e.g., invoking `.NET` analyzers vs. JavaScript linters).
+2. **Toolkit-Specific Skills**: Match agents with compilers or build tools in each stack (e.g., linking `.NET` omnisharp for code insights). [Source](https://omnisharp.net)
 
-1. **Layered Configuration Pattern** — Industry standard approach:
-   ```
-   config/
-   ├── settings.yaml              # Tracked defaults
-   ├── settings.local.yaml        # Local overrides (gitignored)
-   ├── settings.{environment}.yaml # Environment-specific
-   └── .env.example               # Template for .env.local
-   ```
-
-2. **Environment File Hierarchy** — Following Next.js/Vite patterns:
-   - `.env` — Default values (tracked)
-   - `.env.local` — Local overrides (gitignored)
-   - `.env.{environment}` — Environment-specific (tracked)
-   - `.env.{environment}.local` — Local env overrides (gitignored)
-
-3. **Path Abstraction Patterns** — Popular tools handle machine-specific paths via:
-   ```yaml
-   # settings.yaml (tracked)
-   paths:
-     vault_base: "~/Documents/Obsidian"
-     project_root: "."
-     
-   # settings.local.yaml (gitignored)  
-   paths:
-     vault_base: "D:/MyVault"
-     scripts_dir: "C:/Scripts"
-   ```
-
-### 3. Workspace/Config Resolution Systems
-
-1. **Placeholder Resolution Architecture** — Multi-source resolution:
-   ```typescript
-   interface ConfigResolver {
-     resolve(template: string): string {
-       // Resolution order:
-       // 1. Local overrides (.local files)
-       // 2. Environment variables
-       // 3. Project config (tracked)
-       // 4. User global config
-       // 5. System defaults
-     }
-   }
-   ```
-
-2. **Variable Interpolation Patterns**:
-   ```yaml
-   # Configuration with placeholders
-   templates:
-     output_path: "{project}/{customer}/reports/{date}"
-     vault_path: "{vault_base}/{project}/notes"
-     
-   # Resolution context
-   context:
-     customer: "acme-corp"
-     project: "ai-agents"
-     date: "2024-01"
-     vault_base: "${VAULT_PATH}"
-   ```
-
-3. **Workspace Context Discovery** — Auto-detection strategies:
-   - Git repository root detection
-   - Workspace file markers (`.code-workspace`, `package.json`)
-   - Parent directory scanning for config files
-   - Environment variable fallbacks
-
-### 4. Agent-as-Code Repository Patterns
-
-1. **Repository Structure** — Established patterns for AI agent repos:
-   ```
-   my-agents/
-   ├── .pi/
-   │   ├── settings.json          # Project-level config
-   │   └── agents/
-   │       ├── researcher.md      # Custom research agent
-   │       ├── writer.md          # Content generation agent
-   │       └── review-chain.chain.md # Saved workflows
-   ├── skills/
-   │   ├── obsidian-integration/
-   │   ├── customer-specific/
-   │   └── shared-utilities/
-   ├── templates/
-   │   ├── prompts/
-   │   └── outputs/
-   ├── config/
-   │   ├── settings.yaml          # Default configuration
-   │   └── customers/             # Customer-specific configs
-   └── .env.example
-   ```
-
-2. **Agent Definition Patterns** — Modular agent structure:
-   ```markdown
-   ---
-   name: content-researcher
-   description: Specialized research agent for content creation
-   model: openai-codex/gpt-5.5
-   thinking: high
-   tools: read, grep, find, ls, bash, web_search
-   inheritProjectContext: true
-   skills: 
-     - obsidian-integration
-     - web-research
-   ---
-   
-   You are a specialized research agent focused on...
-   
-   ## Output Format
-   Always structure research as markdown with:
-   - Executive summary
-   - Key findings with sources
-   - Recommended next actions
-   ```
-
-3. **Version Control Patterns** — Git workflow for agents:
-   - Track agent definitions and shared configs
-   - Gitignore local overrides and API keys
-   - Use branches for experimental agents
-   - Tag stable agent versions
-
-### 5. Obsidian Integration Best Practices
-
-1. **Vault Structure for AI Output** — Organized folder hierarchy:
-   ```
-   MyVault/
-   ├── 00-Inbox/                  # AI-generated drafts
-   ├── 01-Projects/
-   │   └── {project}/
-   │       ├── research/
-   │       ├── meetings/
-   │       └── deliverables/
-   ├── 02-Areas/
-   └── Templates/
-       ├── ai-research.md
-       ├── meeting-notes.md
-       └── project-brief.md
-   ```
-
-2. **Frontmatter Standards** — Consistent metadata for AI-generated content:
-   ```yaml
-   ---
-   type: ai-research
-   project: "{{project}}"
-   customer: "{{customer}}"
-   generated_by: "research-agent"
-   generated_at: "{{date:YYYY-MM-DD HH:mm}}"
-   status: draft
-   tags: 
-     - ai-generated
-     - research
-     - "{{customer}}"
-   ---
-   ```
-
-3. **Cross-Reference Patterns** — Automatic linking strategies:
-   - Project-based tagging: `#project/customer-name`
-   - Date-based organization: `[[YYYY-MM-DD]]` daily notes
-   - Topic clustering: `[[MOC-Research]]` maps of content
-   - Agent attribution: `#generated/agent-name`
-
-4. **Template Integration** — AI agents using Obsidian templates:
-   ```typescript
-   // Agent skill for Obsidian output
-   function writeToObsidian(content: string, options: {
-     vault: string;
-     folder: string;
-     template?: string;
-     frontmatter?: Record<string, any>;
-   }) {
-     const resolved = resolveTemplate(template, {
-       ...options.frontmatter,
-       generated_at: new Date().toISOString(),
-       generated_by: currentAgent.name
-     });
-     
-     // Write with proper frontmatter and linking
-   }
-   ```
+### 6. AI Agent Catalogs
+1. **Team-Shared Registries**: Leverage YAML or JSON catalogs stored in version control that describe available agents, e.g., `{ agent_name: "bug_fixer", skills: [fix, test], supported_projects: ["nodejs", "dotnet"] }`.
+2. **Versioning Best Practices**: Maintain clear version identifiers for agents and use CI tools to validate contexts for updated agents. Example: Hashicorp’s `.hcl` for modularity. [Source](https://hashicorp.com)
 
 ## Sources
-
-### Kept Sources
-- **Pi-Subagents Documentation** — Primary reference for pi agent patterns, directory structure, and configuration hierarchy
-- **Next.js Environment Variables** — Industry standard for .env file layering and precedence
-- **Vite Configuration** — Modern approach to development vs production config separation  
-- **VS Code Workspace Settings** — Pattern for user vs workspace vs folder settings layering
-- **Obsidian Community Conventions** — Established patterns for vault organization and frontmatter
-- **Infrastructure as Code (Terraform/Ansible)** — Variable interpolation and environment management patterns
-
-### Dropped Sources
-- **Legacy .agents directory patterns** — Pi has moved to .pi/ as canonical location
-- **Hardcoded path configurations** — Not portable across machines and users
-- **Single-file configuration approaches** — Lack flexibility for multi-environment use
+- Kept: [Direnv Documentation](https://direnv.net/docs) — Details on automated environment switching.
+- Kept: [Continue.dev](https://continue.dev/docs) — Multi-repo and config options provided by an AI-driven tooling service.
+- Dropped: General commentary-heavy blogs — Did not provide novel or architecture-specific insights.
 
 ## Gaps
+1. **Concrete AI-Centric Tooling Examples**: Limited availability on tools offering polymorphic or inheritance-based AI-specific configurations.
+2. **Adoption at Scale**: Lack of clear, validated examples of large-scale teams leveraging overriding agent abilities.
 
-1. **Pi Agent Skill Loading Mechanics** — Need deeper understanding of how skills reference external files and configs across different repository structures.
-
-2. **Cross-Platform Path Handling** — Windows vs Unix path resolution in configuration files, especially for skills that reference external tools or directories.
-
-3. **Agent Performance Optimization** — Best practices for agent response caching, model selection based on task complexity, and fallback strategies.
-
-4. **Security Patterns** — How to safely handle API keys, vault locations, and sensitive configuration data in shared repositories.
-
-5. **Integration Testing** — Patterns for testing agent workflows across different machine configurations and environments.
-
-## Recommended Next Steps
-
-1. **Create reference implementation** — Build a sample repository demonstrating all patterns
-2. **Document skill development** — Create guidelines for building portable skills
-3. **Test cross-platform** — Validate configuration resolution on Windows/Mac/Linux
-4. **Build configuration validator** — Tool to check config file syntax and resolution
-5. **Create migration guides** — Help teams adopt these patterns in existing projects
+Next steps: Review emerging best practices in AI-facilitated developer workflows, focus on config optimizations for multi-stack compatibility.

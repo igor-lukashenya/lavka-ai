@@ -1,6 +1,6 @@
 # Agent Development Guide
 
-How to create new agents, skills, chains, and project-specific skills for Archon.
+How to create new agents, skills, chains, and project-specific skills for CR3W.
 
 ## Agent Files
 
@@ -40,7 +40,7 @@ Your system prompt here. This is what the agent sees as instructions.
 
 ### Workspace Integration Pattern
 
-All Archon agents should start by resolving the workspace config. Include this in your system prompt:
+All CR3W agents should start by resolving the workspace config. Include this in your system prompt:
 
 ```markdown
 ## Setup — Read These First
@@ -184,6 +184,7 @@ When creating a new agent, check if a matching template exists in `templates/`. 
 | Weekly synthesis (personal) | `templates/weekly-synthesis.md` |
 | Release notes | `templates/release-notes.md` |
 | Review checklist | `templates/review-checklist.md` |
+| Readiness report | `templates/readiness-report.md` |
 
 ## Testing Your Agent
 

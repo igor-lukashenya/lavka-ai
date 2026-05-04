@@ -19,14 +19,14 @@ param(
     [string]$OutputPath = ""
 )
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
-$resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
+$resolverScript = Join-Path (Join-Path $cr3wRoot "scripts") "resolve-config.ps1"
 
 $basePath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $Project -Property "paths.projects.$Project"
 $basePath = ($basePath | Out-String).Trim()
 $vaultPath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Property "paths.obsidian_vault"
 $vaultPath = ($vaultPath | Out-String).Trim()
-$configDir = Join-Path (Join-Path $archonRoot "configs") $Project
+$configDir = Join-Path (Join-Path $cr3wRoot "configs") $Project
 
 $ctx = @"
 # Copilot CLI Context: $Project
@@ -34,32 +34,32 @@ $ctx = @"
 ## Workspace
 - Project: $Project
 - Base path: $basePath
-- Config: $archonRoot\configs\$Project\workspace.yaml
-- Context: $archonRoot\configs\$Project\context.md
+- Config: $cr3wRoot\configs\$Project\workspace.yaml
+- Context: $cr3wRoot\configs\$Project\context.md
 - Obsidian vault: $vaultPath
 
 ## Quick Commands
 
 ``````bash
 # Resolve full config
-powershell -ExecutionPolicy Bypass -File "$archonRoot\scripts\resolve-config.ps1" -Project $Project -Format json
+powershell -ExecutionPolicy Bypass -File "$cr3wRoot\scripts\resolve-config.ps1" -Project $Project -Format json
 
 # Scan repos
-powershell -ExecutionPolicy Bypass -File "$archonRoot\scripts\scan-repos.ps1" -Project $Project
+powershell -ExecutionPolicy Bypass -File "$cr3wRoot\scripts\scan-repos.ps1" -Project $Project
 
 # Generate weekly report
-powershell -ExecutionPolicy Bypass -File "$archonRoot\scripts\generate-weekly-report.ps1" -Project $Project
+powershell -ExecutionPolicy Bypass -File "$cr3wRoot\scripts\generate-weekly-report.ps1" -Project $Project
 ``````
 
 ## Templates
 
 | Template | Path |
 |----------|------|
-| Feature investigation | ``$archonRoot\templates\feature-investigation.md`` |
-| Architecture design | ``$archonRoot\templates\architecture-design.md`` |
-| Jira story | ``$archonRoot\templates\jira-story.md`` |
-| Jira bug | ``$archonRoot\templates\jira-bug.md`` |
-| Weekly report | ``$archonRoot\templates\weekly-report.md`` |
+| Feature investigation | ``$cr3wRoot\templates\feature-investigation.md`` |
+| Architecture design | ``$cr3wRoot\templates\architecture-design.md`` |
+| Jira story | ``$cr3wRoot\templates\jira-story.md`` |
+| Jira bug | ``$cr3wRoot\templates\jira-bug.md`` |
+| Weekly report | ``$cr3wRoot\templates\weekly-report.md`` |
 
 ## Instructions
 1. Read the workspace config to understand repo structure

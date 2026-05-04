@@ -23,10 +23,10 @@ param(
     [string]$BasePath = ""
 )
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
 
 if ($Project) {
-    $resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+    $resolverScript = Join-Path (Join-Path $cr3wRoot "scripts") "resolve-config.ps1"
     $BasePath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $Project -Property "paths.projects.$Project"
     $BasePath = ($BasePath | Out-String).Trim()
 

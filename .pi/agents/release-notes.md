@@ -86,7 +86,7 @@ project: "{project}"
 version: "{version}"
 release_date: "{date}"
 previous_version: "{previous_version}"
-generated_by: archon
+generated_by: cr3w
 status: draft
 tags:
   - release-notes

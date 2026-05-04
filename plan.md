@@ -1,239 +1,153 @@
-# Implementation Plan
+# Execution Plan: Add "Paste Content" Option to NA Integrations Installer
 
 ## Goal
-Transform Archon into a fully portable, pi-compatible AI engineering command center with machine-agnostic configuration and standardized agent integration.
+Add a 4th configuration option to the Inno Setup installer (`NAIntegrationsSetup.iss`) that allows users to paste valid JSON content directly, which the installer writes as `na-configuration.json` and `na-subscription.json`.
+
+## Current State
+- **File**: `C:\Cargill\Nutrient-Analysis-API\integrations\packaging\InnoSetup\NAIntegrationsSetup.iss`
+- **Existing 3 options** (per file page):
+  1. Browse for a local file
+  2. Download from URL
+  3. Skip — configure manually later
+- **Target files**:
+  - `{app}\data\na-configuration.json`
+  - `{app}\data\na-subscription.json`
+
+## Target State
+- **4 options** (per file page):
+  1. Browse for a local file
+  2. Download from URL
+  3. **Paste JSON content** ← NEW
+  4. Skip — configure manually later
+
+When option 3 is selected, a `TMemo` (multi-line text input, monospace font) appears where the user pastes JSON. On "Next", the installer validates it's valid JSON using PowerShell `ConvertFrom-Json`, and writes the content to the target file at post-install.
+
+---
 
 ## Tasks
 
-### Phase 1: Settings & Configuration System
+### Task 1: Add `RadioContent` radio button and `ContentMemo` to each page
 
-1. **Create portable settings architecture**
-   - File: `settings.yaml` (new)
-   - Changes: Create tracked defaults with documentation and placeholder examples
-   - Acceptance: Contains default paths using `~` and relative paths, no hardcoded values
+**File**: `NAIntegrationsSetup.iss` — `[Code]` section
 
-2. **Create local settings template**
-   - File: `settings.local.yaml.template` (new)  
-   - Changes: Machine-specific override template with Windows/Mac examples
-   - Acceptance: User can copy and customize for their machine
+**Changes**:
+- Add new variables: `ConfigRadioContent`, `ConfigContentMemo`, `SubRadioContent`, `SubContentMemo`
+- In `CreateFileProvisionPage`, add a new radio button "Paste JSON content" between "Download from URL" and "Skip"
+- Add a `TMemo` control below it (monospace Consolas 9pt, scroll bars, ~120px height)
+- Update `UpdateFilePageControls` to show/hide the memo based on radio selection
 
-3. **Create settings resolver utility**
-   - File: `scripts/resolve-config.ps1` (new)
-   - Changes: PowerShell utility to merge settings.yaml + settings.local.yaml + environment variables
-   - Acceptance: Outputs resolved configuration for any given customer/context
+**Acceptance**: New radio + memo appear on both pages. Memo shown only when "Paste JSON content" selected.
 
-4. **Update workspace configs to use placeholders**
-   - File: `configs/_template/workspace.yaml`
-   - Changes: Replace hardcoded paths with `{vault_path}`, `{customer_base}`, etc.
-   - Acceptance: No absolute paths remain, only placeholders
+---
 
-5. **Convert Cargill config to use placeholders**
-   - File: `configs/cargill/workspace.yaml`
-   - Changes: Replace `C:\Cargill` and `C:\Users\...` with placeholders
-   - Acceptance: Config works with settings resolver, no hardcoded paths
+### Task 2: Add JSON validation via PowerShell
 
-6. **Convert Angry Armada config to use placeholders**
-   - File: `configs/angry-armada/workspace.yaml`
-   - Changes: Replace hardcoded paths with placeholders
-   - Acceptance: Config works with settings resolver, no hardcoded paths
+**File**: `NAIntegrationsSetup.iss` — `[Code]` section
 
-### Phase 2: Pi Integration Structure
+**Changes**:
+- Add `ValidateJsonContent(Content: String): Boolean` function
+  - Saves content to `{tmp}\validate-json.tmp`
+  - Calls `powershell.exe -NoProfile -Command "Get-Content '{tmp}\validate-json.tmp' -Raw | ConvertFrom-Json | Out-Null; exit 0"` (exit 1 on catch)
+  - Returns True if exit code = 0
+  - Cleans up temp file
+- In `NextButtonClick`, when on ConfigPage/SubPage and RadioContent is checked:
+  - Validate memo is not empty
+  - Validate JSON via `ValidateJsonContent`
+  - Show error MsgBox and block navigation if invalid
 
-7. **Create pi directory structure**
-   - File: `.pi/settings.json` (new)
-   - Changes: Project-level pi configuration with github-copilot provider
-   - Acceptance: Pi recognizes project and loads settings
+**Acceptance**: Invalid JSON shows error, prevents navigation. Valid JSON passes through.
 
-8. **Create feature investigation agent**
-   - File: `.pi/agents/investigator.md` (new)
-   - Changes: Convert skills/investigate-feature to pi agent with YAML frontmatter
-   - Acceptance: Can run `/run investigator` to investigate features
+---
 
-9. **Create feature design agent**
-   - File: `.pi/agents/designer.md` (new)
-   - Changes: Convert skills/design-feature to pi agent format
-   - Acceptance: Can run `/run designer` to create architecture designs
+### Task 3: Update `GetFileSource` and file writing logic for content option
 
-10. **Create Jira ticket writer agent**
-    - File: `.pi/agents/jira-writer.md` (new)
-    - Changes: Convert skills/write-jira-ticket to pi agent format
-    - Acceptance: Can run `/run jira-writer` to generate tickets
+**File**: `NAIntegrationsSetup.iss` — `[Code]` section
 
-11. **Create weekly reporter agent**
-    - File: `.pi/agents/reporter.md` (new)
-    - Changes: Convert skills/weekly-report to pi agent format
-    - Acceptance: Can run `/run reporter` to generate weekly reports
+**Changes**:
+- Option A (simpler): Add a new function `GetContentSource` that returns memo text when RadioContent is checked
+- In `CurStepChanged(ssPostInstall)`:
+  - After existing `Source := GetFileSource(...)` check
+  - If RadioContent is checked, use `SaveStringToFile(DataDir + '\na-configuration.json', ConfigContentMemo.Text, False)` directly
+  - Same pattern for subscription file
+- Update `InstallConfigResult` / `InstallSubResult` to say `'created from pasted content'`
 
-12. **Create workspace resolver agent**
-    - File: `.pi/agents/workspace-resolver.md` (new)
-    - Changes: Agent that reads and resolves workspace configs for other agents
-    - Acceptance: Other agents can use this to understand project structure
+**Acceptance**: Pasted JSON content is written to correct files in `{app}\data\`.
 
-### Phase 3: Skills Consolidation & Migration
+---
 
-13. **Migrate na-story-writer to standard location**
-    - File: `.pi/skills/na-story-writer/` (new)
-    - Changes: Move from `.github/skills/` and make pi-compatible
-    - Acceptance: Skill is in standard location and pi-compatible
+### Task 4: Update `CreateFileProvisionPage` signature and callers
 
-14. **Convert skills to reference external templates**
-    - File: `.pi/skills/*/skill.md` (new)
-    - Changes: Move prompt content from skills/README.md to reusable skill files
-    - Acceptance: Skills reference templates/ directory for consistent prompts
+**File**: `NAIntegrationsSetup.iss` — `[Code]` section
 
-15. **Consolidate prompts into templates**
-    - File: `templates/prompts/` (new)
-    - Changes: Merge content from prompts/ and skills/ into single template system
-    - Acceptance: No duplication, single source of truth for each prompt type
+**Changes**:
+- Add `RadioContent: TRadioButton` and `ContentMemo: TMemo` to the procedure's `var` parameters
+- Update both `InitializeWizard` calls to pass the new variables
+- Ensure the page layout has adequate vertical space (adjust Y positions)
 
-16. **Create skill reference system**
-    - File: `.pi/skills/workspace-integration/skill.md` (new)
-    - Changes: Skill that handles workspace.yaml resolution and placeholder replacement
-    - Acceptance: All other skills can reference workspace configs consistently
+**Acceptance**: Both pages render correctly with 4 options, no overlapping controls.
 
-### Phase 4: Agent Chaining & Workflows
+---
 
-17. **Create investigation workflow chain**
-    - File: `.pi/agents/investigate-workflow.chain.md` (new)
-    - Changes: Chain investigator → designer → jira-writer for feature development
-    - Acceptance: Can run complete investigation-to-ticket workflow
+### Task 5: Update Welcome message and Summary page
 
-18. **Create weekly reporting workflow chain**
-    - File: `.pi/agents/weekly-workflow.chain.md` (new)  
-    - Changes: Chain repo scanning → status compilation → Obsidian output
-    - Acceptance: Can generate weekly reports from git history
+**File**: `NAIntegrationsSetup.iss` — `[Messages]` and `[Code]` sections
 
-### Phase 5: Documentation & Validation
+**Changes**:
+- Update `WelcomeLabel2` text to mention the new "paste content" option
+- In `UpdateSummaryPage`, show `'created from pasted content'` result text correctly
 
-19. **Update main README**
-    - File: `README.md`
-    - Changes: Document new pi integration, settings system, and agent usage
-    - Acceptance: Clear setup instructions for new machines
+**Acceptance**: Welcome page reflects new option. Summary shows correct status.
 
-20. **Create setup guide**
-    - File: `docs/setup.md` (new)
-    - Changes: Step-by-step guide for cloning to new machine and configuring
-    - Acceptance: Someone can follow guide and have working setup
+---
 
-21. **Create agent development guide**
-    - File: `docs/agent-development.md` (new)
-    - Changes: How to create new agents, skills, and maintain consistency
-    - Acceptance: Clear guidelines for extending Archon
+### Task 6: Test scenarios
 
-22. **Create migration validation script**
-    - File: `scripts/validate-setup.ps1` (new)
-    - Changes: Script to validate configuration resolution and agent functionality
-    - Acceptance: Reports any configuration issues or missing dependencies
+**Manual testing (no code changes)**:
+1. Select "Paste JSON content" → paste valid `na-configuration.json` → Next → should pass
+2. Select "Paste JSON content" → paste invalid JSON → Next → should show error
+3. Select "Paste JSON content" → leave empty → Next → should show "cannot be empty" error
+4. Select "Paste JSON content" for config, "Browse" for subscription → both files created correctly
+5. Upgrade install with existing files → "Paste JSON content" overwrites correctly
+6. All 3 other options still work unchanged
 
-### Phase 6: Backward Compatibility
+---
 
-23. **Create Claude Code integration script**
-    - File: `scripts/claude-code-context.ps1` (new)
-    - Changes: Generate context files for Claude Code from resolved workspace configs
-    - Acceptance: Claude Code continues to work with new system
+## File to Modify
 
-24. **Create Copilot CLI integration script**
-    - File: `scripts/copilot-cli-context.ps1` (new)
-    - Changes: Generate context files for Copilot CLI from resolved workspace configs
-    - Acceptance: Copilot CLI continues to work with new system
-
-25. **Update existing PowerShell scripts**
-    - File: `scripts/generate-weekly-report.ps1`
-    - Changes: Use settings resolver instead of hardcoded paths
-    - Acceptance: Script works with new configuration system
-
-26. **Update repo scanning script**
-    - File: `scripts/scan-repos.ps1`
-    - Changes: Use settings resolver instead of hardcoded paths
-    - Acceptance: Script works with new configuration system
-
-## Files to Modify
-
-### New Files
-- `settings.yaml` - Default portable configuration
-- `settings.local.yaml.template` - Local override template
-- `.pi/settings.json` - Pi project configuration
-- `.pi/agents/investigator.md` - Feature investigation agent
-- `.pi/agents/designer.md` - Architecture design agent
-- `.pi/agents/jira-writer.md` - Jira ticket generation agent
-- `.pi/agents/reporter.md` - Weekly reporting agent
-- `.pi/agents/workspace-resolver.md` - Configuration resolution agent
-- `.pi/agents/investigate-workflow.chain.md` - Investigation workflow
-- `.pi/agents/weekly-workflow.chain.md` - Weekly reporting workflow
-- `.pi/skills/na-story-writer/skill.md` - Migrated skill
-- `.pi/skills/workspace-integration/skill.md` - Workspace resolution skill
-- `templates/prompts/` - Consolidated prompt templates
-- `scripts/resolve-config.ps1` - Configuration resolver
-- `scripts/validate-setup.ps1` - Setup validation
-- `scripts/claude-code-context.ps1` - Claude Code integration
-- `scripts/copilot-cli-context.ps1` - Copilot CLI integration
-- `docs/setup.md` - Setup guide
-- `docs/agent-development.md` - Development guide
-
-### Modified Files
-- `configs/_template/workspace.yaml` - Add placeholders
-- `configs/cargill/workspace.yaml` - Replace hardcoded paths
-- `configs/angry-armada/workspace.yaml` - Replace hardcoded paths
-- `scripts/generate-weekly-report.ps1` - Use config resolver
-- `scripts/scan-repos.ps1` - Use config resolver
-- `README.md` - Document new pi integration
-- `.gitignore` - Ensure settings.local.yaml is ignored
-
-### Deprecated Locations
-- `skills/*/README.md` - Content moved to .pi/skills/ and templates/
-- `prompts/*.md` - Content moved to templates/prompts/
-- `.github/skills/na-story-writer/` - Moved to .pi/skills/
+| File | Path |
+|------|------|
+| `NAIntegrationsSetup.iss` | `C:\Cargill\Nutrient-Analysis-API\integrations\packaging\InnoSetup\NAIntegrationsSetup.iss` |
 
 ## Dependencies
+- Tasks 1 and 4 are tightly coupled (radio + memo creation inside the shared helper)
+- Task 2 (validation) is independent, can be developed first or in parallel
+- Task 3 depends on Task 1 (needs the memo variable to exist)
+- Task 5 is cosmetic, do last
+- Task 6 after all code changes
 
-- Task 3 (settings resolver) must complete before tasks 4-6 (workspace config updates)
-- Tasks 7-12 (pi structure and agents) must complete before task 17-18 (chains)  
-- Task 15 (template consolidation) should complete before tasks 8-12 (agent creation)
-- Tasks 1-3 (settings system) must complete before tasks 23-26 (backward compatibility)
-- Task 22 (validation script) depends on tasks 1-3 (settings system) and 7-12 (pi structure)
+## Execution Order
+```
+Task 1 + Task 4 (combined - UI controls)
+    ↓
+Task 2 (validation function + NextButtonClick)
+    ↓
+Task 3 (file writing logic)
+    ↓
+Task 5 (messages and summary)
+    ↓
+Task 6 (testing)
+```
 
 ## Risks
 
-### Configuration Resolution Complexity
-The placeholder resolution system needs to handle:
-- Windows vs Unix path separators
-- Environment variable expansion (`%USERPROFILE%` vs `$HOME`)
-- Nested placeholder resolution
-- Missing local settings graceful fallback
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| TMemo height pushes "Skip" radio off-screen | UI broken | Use ~100px memo height, test at 96 DPI |
+| PowerShell not available (Server Core, etc.) | Validation fails | Fallback: basic `{` / `}` bracket check |
+| Large JSON paste (>100KB) | Slow validation | Accept — typical configs are <5KB |
+| UTF-8 BOM issues | File unreadable by service | Use `SaveStringToFile` without BOM, test with service |
 
-**Mitigation**: Create comprehensive test cases and validation script
-
-### Agent Model Compatibility  
-Pi agents require specific model access (claude-sonnet-4) and the user is on github-copilot provider.
-
-**Mitigation**: Verify model availability in .pi/settings.json and document fallback options
-
-### Backward Compatibility Breaks
-Existing Claude Code and Copilot CLI workflows might break if workspace configs change format significantly.
-
-**Mitigation**: Maintain config transformation scripts and test both old and new workflows
-
-### Skills vs Templates Confusion
-Users might be confused by moving from skills/prompts/ to .pi/skills/ and templates/ structure.
-
-**Mitigation**: Clear documentation and migration guide showing before/after structure
-
-### Cross-Platform Path Handling
-Windows-specific paths in configs may not resolve correctly on other platforms.
-
-**Mitigation**: Use PowerShell Core (cross-platform) and test path resolution on multiple OS
-
-### Pi Agent Performance  
-Complex workspace resolution in every agent call could slow down workflows.
-
-**Mitigation**: Cache resolved configs and only re-resolve when files change
-
-## Validation Criteria
-
-- Settings resolver correctly merges all configuration layers
-- All agents can run via `/run {agent-name}` with proper workspace context
-- Existing PowerShell scripts work with new configuration system
-- New setup can be completed on fresh machine by copying repo + creating settings.local.yaml
-- No hardcoded absolute paths remain in tracked files
-- All prompt templates are single-sourced (no duplication)
-- Claude Code and Copilot CLI continue to work via integration scripts
+## Estimated Effort
+- **Implementation**: ~2-3 hours (single .iss file, ~80 lines added)
+- **Testing**: ~1 hour (manual installer runs)
+- **Total**: ~3-4 hours

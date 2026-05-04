@@ -10,7 +10,7 @@ type: weekly-report
 customer: "{customer}"
 week: "{YYYY-Www}"
 period: "{start_date} - {end_date}"
-generated_by: archon-reporter
+generated_by: cr3w-reporter
 generated_at: "{datetime}"
 status: draft
 tags:

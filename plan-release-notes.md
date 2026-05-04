@@ -1,7 +1,7 @@
 # Implementation Plan
 
 ## Goal
-Add a release notes generator agent to the Archon toolkit that creates polished release notes by scanning git commits across all repos in a project and formatting them into manager-readable prose.
+Add a release notes generator agent to the CR3W toolkit that creates polished release notes by scanning git commits across all repos in a project and formatting them into manager-readable prose.
 
 ## Tasks
 

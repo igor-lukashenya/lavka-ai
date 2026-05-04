@@ -13,6 +13,10 @@ repos:
     path: dairy-enteligen-api
     tech: [".NET", "C#", "Azure"]
     type: api
+  - name: dairy-enteligen-ui
+    path: dairy-enteligen-ui
+    tech: ["React", "TypeScript", "Vite"]
+    type: ui
 
 shared_dependencies:
   - cds-shared
@@ -21,6 +25,8 @@ destinations:
   obsidian:
     vault: "{vault_path}"
     base: "3 Projects/DE"
+    features: "Features"
+    jira_tickets: "Jira Tickets"
   jira:
     base_url: "https://cargill.atlassian.net"
     project_key: "DE"

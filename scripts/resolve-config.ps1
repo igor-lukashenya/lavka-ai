@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Resolves Archon configuration by merging settings layers and project config.
+    Resolves CR3W configuration by merging settings layers and project config.
 
 .DESCRIPTION
     Merges configuration in priority order:
       1. settings.local.yaml (machine-specific, gitignored)
       2. settings.yaml (tracked defaults)
-      3. Environment variables (ARCHON_*)
+      3. Environment variables (CR3W_*)
     Then resolves placeholders in project configs.
 
 .PARAMETER Project
@@ -158,9 +158,9 @@ function Resolve-Property {
 # Main
 # ---------------------------------------------------------------------------
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
-$settingsPath = Join-Path $archonRoot "settings.yaml"
-$localPath = Join-Path $archonRoot "settings.local.yaml"
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
+$settingsPath = Join-Path $cr3wRoot "settings.yaml"
+$localPath = Join-Path $cr3wRoot "settings.local.yaml"
 
 # Layer 1: Tracked defaults
 $settings = Read-YamlSimple -Path $settingsPath
@@ -175,18 +175,18 @@ else {
 }
 
 # Layer 3: Environment variable overrides
-if ($env:ARCHON_VAULT_PATH) {
+if ($env:CR3W_VAULT_PATH) {
     if (-not $settings.paths) { $settings.paths = @{} }
-    $settings.paths.obsidian_vault = $env:ARCHON_VAULT_PATH
+    $settings.paths.obsidian_vault = $env:CR3W_VAULT_PATH
 }
-if ($env:ARCHON_GIT_AUTHOR) {
+if ($env:CR3W_GIT_AUTHOR) {
     if (-not $settings.git) { $settings.git = @{} }
-    $settings.git.author = $env:ARCHON_GIT_AUTHOR
+    $settings.git.author = $env:CR3W_GIT_AUTHOR
 }
 
 # Add resolved metadata
 $settings["_resolved"] = @{
-    archon_path   = $archonRoot
+    cr3w_path     = $cr3wRoot
     settings_file = $settingsPath
     local_file    = if (Test-Path $localPath) { $localPath } else { "(not found)" }
 }
@@ -195,7 +195,7 @@ $settings["_resolved"] = @{
 # Project resolution
 # ---------------------------------------------------------------------------
 if ($Project) {
-    $projectConfigDir = Join-Path (Join-Path $archonRoot "configs") $Project
+    $projectConfigDir = Join-Path (Join-Path $cr3wRoot "configs") $Project
 
     if (-not (Test-Path $projectConfigDir)) {
         Write-Error "Project config not found: $projectConfigDir"
@@ -208,8 +208,8 @@ if ($Project) {
         $projectPath = $settings.paths.projects[$Project]
     }
 
-    # Environment variable fallback: ARCHON_PROJECT_NUTRIENT_ANALYSIS, etc.
-    $envKey = "ARCHON_PROJECT_$($Project.ToUpper().Replace('-','_'))"
+    # Environment variable fallback: CR3W_PROJECT_NUTRIENT_ANALYSIS, etc.
+    $envKey = "CR3W_PROJECT_$($Project.ToUpper().Replace('-','_'))"
     $envVal = [System.Environment]::GetEnvironmentVariable($envKey)
     if ($envVal) { $projectPath = $envVal }
 
@@ -266,7 +266,7 @@ switch ($Format) {
         $res = $settings._resolved
 
         Write-Host ""
-        Write-Host "Archon Resolved Configuration" -ForegroundColor Cyan
+        Write-Host "CR3W Resolved Configuration" -ForegroundColor Cyan
         Write-Host "================================" -ForegroundColor Cyan
         Write-Host ""
         Write-Host "[Paths]" -ForegroundColor Yellow
@@ -285,10 +285,10 @@ switch ($Format) {
         Write-Host "  Author: $authorVal" -ForegroundColor White
         Write-Host ""
         Write-Host "[Resolved]" -ForegroundColor Yellow
-        $archPath = $res.archon_path
+        $cr3wPath = $res.cr3w_path
         $setFile = $res.settings_file
         $locFile = $res.local_file
-        Write-Host "  Archon path: $archPath" -ForegroundColor White
+        Write-Host "  CR3W path: $cr3wPath" -ForegroundColor White
         Write-Host "  Settings: $setFile" -ForegroundColor White
         Write-Host "  Local: $locFile" -ForegroundColor White
 

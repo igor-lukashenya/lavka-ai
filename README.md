@@ -1,10 +1,10 @@
-# Archon
+# CR3W
 
 **AI-powered engineering command center** — orchestrates agents, skills, and prompts across multi-repo projects.
 
 ## What is this?
 
-Archon is a personal AI ops toolkit that provides:
+CR3W is a personal AI ops toolkit that provides:
 
 - **Pi agents** for feature investigation, architecture design, Jira ticket generation, daily logs, and weekly reporting
 - **Workflow chains** that compose agents into multi-step pipelines (investigate → design → tickets, daily standup, end-of-week)
@@ -18,8 +18,8 @@ Archon is a personal AI ops toolkit that provides:
 ### 1. Clone and configure local paths
 
 ```bash
-git clone <repo-url> archon
-cd archon
+git clone <repo-url> cr3w
+cd cr3w
 cp settings.local.yaml.template settings.local.yaml
 # Edit settings.local.yaml with YOUR machine paths
 ```
@@ -76,7 +76,7 @@ See [docs/setup.md](docs/setup.md) for detailed setup instructions.
 ## Structure
 
 ```
-archon/
+cr3w/
 ├── .pi/                          # Pi agent integration
 │   ├── settings.json             #   Project-level pi config
 │   ├── agents/                   #   Agent definitions
@@ -143,6 +143,8 @@ archon/
 | **weekly-synthesis** | `/run weekly-synthesis` | Compiles daily logs into personal cross-project weekly summary |
 | **release-notes** | `/run release-notes` | Generates polished release notes from git tags or date ranges |
 | **review-checklist** | `/run review-checklist` | Generates diff-aware PR review checklist based on project patterns |
+| **dependency-check** | `/run dependency-check` | Audits packages for vulnerabilities, outdated versions, version mismatches |
+| **readiness-report** | `/run readiness-report` | Aggregates pre-release validation into Go/No-Go readiness report |
 | **workspace-resolver** | `/run workspace-resolver` | Resolves project config and validates paths |
 
 ## Workflow Chains
@@ -153,10 +155,11 @@ archon/
 | **weekly-report** | `/run-chain weekly-report` | workspace-resolver → reporter |
 | **daily-standup** | `/run-chain daily-standup` | workspace-resolver → daily-log |
 | **end-of-week** | `/run-chain end-of-week` | workspace-resolver → weekly-status → weekly-synthesis |
+| **pre-release** | `/run-chain pre-release` | workspace-resolver → review-checklist → dependency-check → release-notes → readiness-report |
 
 ## Daily & Weekly Workflow
 
-Archon automates your daily standup prep and weekly reporting:
+CR3W automates your daily standup prep and weekly reporting:
 
 ### Morning Standup (daily)
 
@@ -277,9 +280,28 @@ The agent:
 - Prioritizes: 🔴 Critical (security, auth) → 🟡 Architecture (patterns) → 🟢 Quality (tests)
 - Skips categories with no changes
 
+## Pre-Release Validation
+
+Run the full pre-release workflow with one command:
+
+```bash
+/run-chain pre-release -- nutrient-analysis, from 1.172.4 to 1.172.5
+```
+
+This runs 5 steps automatically:
+1. **workspace-resolver** — resolves project config and repos
+2. **review-checklist** — diff-aware code review of the release changes
+3. **dependency-check** — audits for vulnerable/outdated packages
+4. **release-notes** — generates polished release notes
+5. **readiness-report** — aggregates everything into Go/No-Go report
+
+Produces 2 files in `3 Projects/{project}/Releases/`:
+- `{version}.md` — release notes
+- `{version}-readiness.md` — readiness report with ✅ GO / ⚠️ CONDITIONAL / ❌ NO-GO status
+
 ## Settings System
 
-Archon uses a layered configuration system for portability:
+CR3W uses a layered configuration system for portability:
 
 | File | Tracked? | Purpose |
 |------|----------|---------|
@@ -315,7 +337,7 @@ See [docs/agent-development.md](docs/agent-development.md) for how to create new
 
 ## Compatibility
 
-Archon also works with other AI tools via integration guides:
+CR3W also works with other AI tools via integration guides:
 
 - **Claude Code**: See `claude-code/README.md`
 - **GitHub Copilot CLI**: See `copilot-cli/README.md`

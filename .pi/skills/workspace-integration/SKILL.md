@@ -1,11 +1,11 @@
 ---
 name: workspace-integration
-description: Resolves Archon workspace configuration for a project. Provides resolved paths, repo structure, Obsidian destinations, and Jira mappings. Use when you need to understand a project's structure, find repo paths, or determine output destinations.
+description: Resolves CR3W workspace configuration for a project. Provides resolved paths, repo structure, Obsidian destinations, and Jira mappings. Use when you need to understand a project's structure, find repo paths, or determine output destinations.
 ---
 
 # Workspace Integration
 
-Use this skill to resolve workspace configuration for any Archon project.
+Use this skill to resolve workspace configuration for any CR3W project.
 It gives you the paths, repos, tech stacks, and output destinations you need.
 
 ## Quick Start
@@ -53,7 +53,7 @@ This file contains:
 |-------------|---------------|---------|
 | `{project_path}` | `paths.projects.{project}` | `C:\Cargill` |
 | `{vault_path}` | `paths.obsidian_vault` | `C:\Users\...\Knowledge Base` |
-| `{archon_path}` | Auto-detected from repo root | `C:\My Projects\archon` |
+| `{cr3w_path}` | Auto-detected from repo root | `C:\My Projects\cr3w` |
 | `{git_author}` | `git.author` | `IgorLukashenya` |
 
 ## Available Projects

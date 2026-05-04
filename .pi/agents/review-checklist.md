@@ -152,7 +152,7 @@ You are a code review checklist generator for multi-repo projects.
 type: review-checklist
 project: "{project}"
 branch: "{branch}"
-generated_by: archon
+generated_by: cr3w
 date: "{YYYY-MM-DD}"
 tags:
   - code-review

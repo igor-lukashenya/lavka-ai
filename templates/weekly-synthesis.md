@@ -14,7 +14,7 @@ Personal cross-project summary. One file per week.
 ---
 date: "{YYYY-Www}"
 type: weekly-synthesis
-generated_by: archon
+generated_by: cr3w
 tags:
   - weekly-synthesis
 ---

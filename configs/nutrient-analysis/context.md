@@ -6,7 +6,7 @@ Handles sample creation, analysis workflows, and instrument data upload.
 
 ## Tech Stack
 - **Backend**: .NET / C# with Azure (App Services, Azure Search)
-- **Frontend**: Angular / TypeScript
+- **Frontend**: React / TypeScript
 - **Desktop Integration**: .NET MSIX packages for Windows integration services
 - **Database**: Azure SQL, Azure Search
 - **Shared Libraries**: CDS-CQRS, CDS-URF, CDS-AzureSearchClient, CDS-UI-Library

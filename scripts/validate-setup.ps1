@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Validates the Archon setup on the current machine.
+    Validates the CR3W setup on the current machine.
 
 .DESCRIPTION
     Checks that all configuration, paths, agents, and skills are properly set up.
@@ -14,7 +14,7 @@ param(
     [switch]$Verbose
 )
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
 $errors = 0
 $warnings = 0
 $passed = 0
@@ -48,16 +48,16 @@ function Write-Section {
 
 # =========================================================================
 Write-Host ""
-Write-Host "  Archon Setup Validation" -ForegroundColor White
-Write-Host "  =======================" -ForegroundColor White
-Write-Host "  Root: $archonRoot" -ForegroundColor Gray
+Write-Host "  CR3W Setup Validation" -ForegroundColor White
+Write-Host "  =====================" -ForegroundColor White
+Write-Host "  Root: $cr3wRoot" -ForegroundColor Gray
 
 # =========================================================================
 Write-Section "Settings Files"
 
-$settingsYaml = Join-Path $archonRoot "settings.yaml"
-$settingsLocal = Join-Path $archonRoot "settings.local.yaml"
-$settingsTemplate = Join-Path $archonRoot "settings.local.yaml.template"
+$settingsYaml = Join-Path $cr3wRoot "settings.yaml"
+$settingsLocal = Join-Path $cr3wRoot "settings.local.yaml"
+$settingsTemplate = Join-Path $cr3wRoot "settings.local.yaml.template"
 
 Write-Check "settings.yaml exists" (Test-Path $settingsYaml)
 Write-Check "settings.local.yaml.template exists" (Test-Path $settingsTemplate)
@@ -95,7 +95,7 @@ if ($vaultPath) {
 # =========================================================================
 Write-Section "Project Configs"
 
-$configsDir = Join-Path $archonRoot "configs"
+$configsDir = Join-Path $cr3wRoot "configs"
 $projectDirs = Get-ChildItem -Path $configsDir -Directory | Where-Object {
     $_.Name -ne "_template" -and $_.Name -ne "cargill" -and $_.Name -ne "angry-armada"
 }
@@ -151,7 +151,7 @@ foreach ($dir in $projectDirs) {
 # =========================================================================
 Write-Section "Pi Agents"
 
-$agentsDir = Join-Path (Join-Path $archonRoot ".pi") "agents"
+$agentsDir = Join-Path (Join-Path $cr3wRoot ".pi") "agents"
 if (Test-Path $agentsDir) {
     $agentFiles = Get-ChildItem -Path $agentsDir -Filter "*.md" | Where-Object { $_.Name -notmatch '\.chain\.md$' }
     $chainFiles = Get-ChildItem -Path $agentsDir -Filter "*.chain.md"
@@ -180,7 +180,7 @@ if (Test-Path $agentsDir) {
 # =========================================================================
 Write-Section "Pi Skills"
 
-$skillsDir = Join-Path (Join-Path $archonRoot ".pi") "skills"
+$skillsDir = Join-Path (Join-Path $cr3wRoot ".pi") "skills"
 if (Test-Path $skillsDir) {
     $skillDirs = Get-ChildItem -Path $skillsDir -Directory
     Write-Check "Pi skills directory exists" $true
@@ -197,13 +197,13 @@ if (Test-Path $skillsDir) {
 # =========================================================================
 Write-Section "Pi Settings"
 
-$piSettings = Join-Path (Join-Path $archonRoot ".pi") "settings.json"
+$piSettings = Join-Path (Join-Path $cr3wRoot ".pi") "settings.json"
 Write-Check ".pi/settings.json exists" (Test-Path $piSettings)
 
 # =========================================================================
 Write-Section "Templates"
 
-$templatesDir = Join-Path $archonRoot "templates"
+$templatesDir = Join-Path $cr3wRoot "templates"
 if (Test-Path $templatesDir) {
     $templateFiles = Get-ChildItem -Path $templatesDir -Filter "*.md"
     Write-Check "Templates directory exists" $true
@@ -215,7 +215,7 @@ if (Test-Path $templatesDir) {
 # =========================================================================
 Write-Section "Scripts"
 
-$scriptsDir = Join-Path $archonRoot "scripts"
+$scriptsDir = Join-Path $cr3wRoot "scripts"
 Write-Check "resolve-config.ps1 exists" (Test-Path (Join-Path $scriptsDir "resolve-config.ps1"))
 Write-Check "generate-weekly-report.ps1 exists" (Test-Path (Join-Path $scriptsDir "generate-weekly-report.ps1"))
 Write-Check "scan-repos.ps1 exists" (Test-Path (Join-Path $scriptsDir "scan-repos.ps1"))
@@ -233,7 +233,7 @@ if ($errors -gt 0) { Write-Host "  Failed:   $errors" -ForegroundColor Red }
 
 if ($errors -eq 0 -and $warnings -eq 0) {
     Write-Host ""
-    Write-Host "  All checks passed. Archon is ready to use." -ForegroundColor Green
+    Write-Host "  All checks passed. CR3W is ready to use." -ForegroundColor Green
 } elseif ($errors -eq 0) {
     Write-Host ""
     Write-Host "  Setup is functional with $warnings warning(s)." -ForegroundColor Yellow

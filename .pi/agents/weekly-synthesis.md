@@ -48,7 +48,7 @@ You are compiling a personal weekly synthesis from daily engineering logs.
 ---
 date: "{YYYY-Www}"
 type: weekly-synthesis
-generated_by: archon
+generated_by: cr3w
 tags:
   - weekly-synthesis
 ---

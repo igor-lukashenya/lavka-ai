@@ -1,7 +1,7 @@
 # Implementation Plan
 
 ## Goal
-Simplify Archon's configuration structure from customer-centric (3-level hierarchy: customer → project → repos) to project-centric (2-level: project → repos), making each project a self-contained configuration unit with optional customer metadata.
+Simplify CR3W's configuration structure from customer-centric (3-level hierarchy: customer → project → repos) to project-centric (2-level: project → repos), making each project a self-contained configuration unit with optional customer metadata.
 
 ## Tasks
 

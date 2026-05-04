@@ -23,15 +23,15 @@ param(
     [switch]$DryRun
 )
 
-$archonRoot = Split-Path -Parent $PSScriptRoot
-$resolverScript = Join-Path (Join-Path $archonRoot "scripts") "resolve-config.ps1"
+$cr3wRoot = Split-Path -Parent $PSScriptRoot
+$resolverScript = Join-Path (Join-Path $cr3wRoot "scripts") "resolve-config.ps1"
 
 # Resolve paths
 $basePath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Project $Project -Property "paths.projects.$Project"
 $basePath = ($basePath | Out-String).Trim()
 $vaultPath = & powershell -ExecutionPolicy Bypass -File $resolverScript -Property "paths.obsidian_vault"
 $vaultPath = ($vaultPath | Out-String).Trim()
-$configDir = Join-Path (Join-Path $archonRoot "configs") $Project
+$configDir = Join-Path (Join-Path $cr3wRoot "configs") $Project
 
 if (-not $basePath) {
     Write-Error "No path configured for project '$Project'"
@@ -86,13 +86,13 @@ $claudeMd += @"
 
 - **Base path**: $basePath
 
-### Archon Integration
-- **Workspace config**: ``$archonRoot\configs\$Project\workspace.yaml``
-- **Project context**: ``$archonRoot\configs\$Project\context.md``
+### CR3W Integration
+- **Workspace config**: ``$cr3wRoot\configs\$Project\workspace.yaml``
+- **Project context**: ``$cr3wRoot\configs\$Project\context.md``
 
 To get full resolved config:
 ``````bash
-powershell -ExecutionPolicy Bypass -File "$archonRoot\scripts\resolve-config.ps1" -Project $Project -Format json
+powershell -ExecutionPolicy Bypass -File "$cr3wRoot\scripts\resolve-config.ps1" -Project $Project -Format json
 ``````
 
 "@
@@ -125,10 +125,10 @@ $claudeMd += @"
 - ``/run-chain weekly-report -- $Project``
 
 ## Templates
-- Feature investigation: ``$archonRoot\templates\feature-investigation.md``
-- Architecture design: ``$archonRoot\templates\architecture-design.md``
-- Jira story/bug: ``$archonRoot\templates\jira-story.md``, ``$archonRoot\templates\jira-bug.md``
-- Weekly report: ``$archonRoot\templates\weekly-report.md``
+- Feature investigation: ``$cr3wRoot\templates\feature-investigation.md``
+- Architecture design: ``$cr3wRoot\templates\architecture-design.md``
+- Jira story/bug: ``$cr3wRoot\templates\jira-story.md``, ``$cr3wRoot\templates\jira-bug.md``
+- Weekly report: ``$cr3wRoot\templates\weekly-report.md``
 "@
 
 if ($DryRun) {

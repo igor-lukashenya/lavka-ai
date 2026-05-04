@@ -1,4 +1,4 @@
-# Archon — Claude Code Integration
+# CR3W — Claude Code Integration
 
 ## Automatic Setup
 
@@ -28,21 +28,21 @@ If you prefer to write your own `CLAUDE.md`, include these key references:
 
 ```markdown
 ## Workspace
-- Config: {archon_path}\configs\{customer}\workspace.yaml
-- Context: {archon_path}\configs\{customer}\context.md
+- Config: {cr3w_path}\configs\{customer}\workspace.yaml
+- Context: {cr3w_path}\configs\{customer}\context.md
 
 ## Resolve Config
-powershell -ExecutionPolicy Bypass -File "{archon_path}\scripts\resolve-config.ps1" -Project {project} -Format json
+powershell -ExecutionPolicy Bypass -File "{cr3w_path}\scripts\resolve-config.ps1" -Project {project} -Format json
 
 ## Templates
-- Feature investigation: {archon_path}\templates\feature-investigation.md
-- Architecture design: {archon_path}\templates\architecture-design.md
-- Jira story: {archon_path}\templates\jira-story.md
-- Jira bug: {archon_path}\templates\jira-bug.md
-- Weekly report: {archon_path}\templates\weekly-report.md
+- Feature investigation: {cr3w_path}\templates\feature-investigation.md
+- Architecture design: {cr3w_path}\templates\architecture-design.md
+- Jira story: {cr3w_path}\templates\jira-story.md
+- Jira bug: {cr3w_path}\templates\jira-bug.md
+- Weekly report: {cr3w_path}\templates\weekly-report.md
 ```
 
-## From the Archon Directory
+## From the CR3W Directory
 
-When running Claude Code from the archon directory itself, it has direct access
+When running Claude Code from the cr3w directory itself, it has direct access
 to all configs, templates, agents, and skills.
