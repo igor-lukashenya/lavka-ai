@@ -1,0 +1,19 @@
+project: "cr3w"
+description: "Shared development toolkit for Pi agents - skills, prompts, chains, and workflows"
+customer: ""
+
+base_path: "{project_path}"
+
+repos:
+  - name: cr3w
+    path: .
+    tech: ["TypeScript", "Markdown"]
+    type: lib
+
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/CR3W"
+  github:
+    base_url: "https://github.com"
+    repo: "igor-lukashenya/cr3w"

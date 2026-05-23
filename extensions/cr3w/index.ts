@@ -15,7 +15,8 @@ function resolvePackageRoot(): string {
   } else {
     filePath = url.pathname;
   }
-  return resolve(dirname(filePath), "..");
+  // Go up from extensions/cr3w/index.ts -> extensions/cr3w -> extensions -> cr3w (package root)
+  return resolve(dirname(filePath), "..", "..");
 }
 
 const CR3W_ROOT = resolvePackageRoot();
