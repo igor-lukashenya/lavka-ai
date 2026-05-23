@@ -6,7 +6,7 @@ CR3W (crew) is a [Pi](https://pi.dev) package that provides shared skills, promp
 
 ```bash
 # Install CR3W
-pi install git:github.com/your-org/cr3w
+pi install git:github.com/igor-lukashenya/cr3w
 
 # Install required companion packages
 pi install npm:pi-sub-agent
@@ -279,7 +279,7 @@ git commit -m "Add CR3W project config"
 
 ```bash
 # One-time: install CR3W + companion packages
-pi install git:github.com/your-org/cr3w
+pi install git:github.com/igor-lukashenya/cr3w
 pi install npm:pi-sub-agent
 pi install npm:pi-skillful
 pi install npm:@eko24ive/pi-ask

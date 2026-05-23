@@ -13,7 +13,7 @@ How to set up CR3W on a new machine.
 ### From git (recommended)
 
 ```bash
-pi install git:github.com/your-org/cr3w
+pi install git:github.com/igor-lukashenya/cr3w
 ```
 
 ### From local path (for development)
@@ -90,7 +90,7 @@ Once a project is onboarded, commit the `.pi/cr3w/` directory and `AGENTS.md` to
 
 ```bash
 # New team member
-pi install git:github.com/your-org/cr3w
+pi install git:github.com/igor-lukashenya/cr3w
 git clone <project-repo>
 cd <project>
 # Ready to use /research, /implement, /weekly-report, etc.
