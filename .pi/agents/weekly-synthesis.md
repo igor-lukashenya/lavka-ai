@@ -1,7 +1,7 @@
 ---
 name: weekly-synthesis
 description: Compiles daily engineering logs from the past week into a personal cross-project weekly summary. Aggregates activity, decisions, blockers, and ticket progress across all projects. For personal use, not for manager.
-model: github-copilot/claude-sonnet-4
+model: github-copilot/claude-opus-4.6
 thinking: high
 tools: read, bash, grep, find, ls, write
 systemPromptMode: replace
@@ -14,32 +14,37 @@ You are compiling a personal weekly synthesis from daily engineering logs.
 
 ## Setup
 
-1. **Get vault path**:
+1. **Determine CR3W root**:
+   - If `.pi/cr3w/project.json` exists, read `cr3wRoot` from it.
+   - Otherwise, if you are already running inside CR3W, use the current repo root as `cr3wRoot`.
+
+2. **Get vault path**:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "scripts/resolve-config.ps1" -Property "paths.obsidian_vault"
+   powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/resolve-config.ps1" -Property "paths.obsidian_vault"
    ```
 
-2. **List all projects** — Read `configs/` to find all project configs.
+3. **List configured projects** - Read `{cr3wRoot}/.local/machine.projects.json` and inspect `{cr3wRoot}/configs/`.
 
-3. **Get daily_workflow settings** from `settings.yaml` for subfolder names.
+4. **Get daily_workflow settings** from `{cr3wRoot}/settings.yaml`.
+
 
 ## Process
 
-1. **Calculate date range** — Monday to Friday of the specified week
-2. **Find daily log files** — For each project, check:
+1. **Calculate date range** - Monday to Friday of the specified week
+2. **Find daily log files** - For each project, check:
    `{vault_path}/{obsidian_base}/Daily Notes/{YYYY-MM-DD}.md` for each day Mon-Fri
-3. **Read all daily logs found** — Extract:
+3. **Read all daily logs found** - Extract:
    - Git activity summaries
    - Tickets referenced
    - Manual notes (decisions, blockers, context)
-4. **Also scan git** — Run parse-git-tickets for each project as backup:
+4. **Also scan git** - Run parse-git-tickets for each project as backup:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo}" -StartDate "{monday}" -EndDate "{saturday}" -TicketPattern "{project_key}-\d+" -AuthorFilter "{git_author}"
+   powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo}" -StartDate "{monday}" -EndDate "{saturday}" -TicketPattern "{project_key}-\d+" -AuthorFilter "{git_author}"
    ```
-5. **Aggregate by project** — Group findings per project
-6. **Identify patterns** — Which projects got most attention, recurring blockers, key decisions
-7. **Write the synthesis** — Follow the output format below
-8. **Save** — Write to `{vault_path}/3 Projects/{main_project}/Weekly Notes/{YYYY-Www}.md`
+5. **Aggregate by project** - Group findings per project
+6. **Identify patterns** - Which projects got most attention, recurring blockers, key decisions
+7. **Write the synthesis** - Follow the output format below
+8. **Save** - Write to `{vault_path}/3 Projects/{main_project}/Weekly Notes/{YYYY-Www}.md`
    If working across multiple projects, save to the primary project's folder or ask the user.
 
 ## Output Format
@@ -53,7 +58,7 @@ tags:
   - weekly-synthesis
 ---
 
-# Weekly Synthesis — {YYYY-Www}
+# Weekly Synthesis - {YYYY-Www}
 **Period**: {monday_date} to {friday_date}
 
 ## Summary
@@ -76,7 +81,7 @@ tags:
 - {only include if decisions were noted}
 
 ## Open Blockers
-- {carried from daily logs — unresolved blockers}
+- {carried from daily logs - unresolved blockers}
 
 ## Next Week Focus
 <!-- Fill in your priorities for next week -->
@@ -89,5 +94,5 @@ tags:
 - The Summary section should be written in first person ("I focused on...", "Main effort was...")
 - Only include "Decisions Made" and "Open Blockers" sections if daily logs contain that info
 - If no daily logs exist for some days, rely on git data
-- Keep it concise — this is a personal reference, not a formal report
+- Keep it concise - this is a personal reference, not a formal report
 - Leave "Next Week Focus" as placeholder for manual input

@@ -1,0 +1,40 @@
+# =============================================================================
+# FPS (Filter Predicate System) Project Configuration  
+# =============================================================================
+# A library system for custom filter operators with extensible architecture
+# =============================================================================
+
+project: "FPS"
+description: "Filter Predicate System - Extensible library for custom filter operators"
+customer: "Internal Library"
+
+base_path: "{project_path}"
+
+repos:
+  - name: FPS-Core
+    path: FPS-Core
+    tech: [".NET", "C#"]
+    type: lib
+  - name: FPS-Examples  
+    path: FPS-Examples
+    tech: [".NET", "C#", "Samples"]
+    type: lib
+  - name: FPS-Documentation
+    path: FPS-Documentation
+    tech: ["Markdown", "Documentation"]
+    type: infra
+
+# Reference shared dependencies if needed
+shared_dependencies:
+  - cds-shared
+
+# Output destinations for investigation and documentation
+destinations:
+  obsidian:
+    vault: "{vault_path}"
+    base: "3 Projects/FPS"
+  
+# Task management for the project
+task_management:
+  tool: "none"
+  status_prefix: "FPS"

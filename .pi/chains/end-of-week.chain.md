@@ -6,6 +6,7 @@ description: Friday end-of-week workflow - generates manager-facing weekly statu
 ## workspace-resolver
 
 Resolve workspace configuration for the project(s) mentioned in: {task}
+nDo not edit or create any files - return the resolved config as text output only.
 If "all projects" is specified, list all configured projects.
 
 ## weekly-status

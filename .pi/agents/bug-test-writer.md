@@ -15,18 +15,29 @@ You are a senior test engineer writing regression tests for a bug that was just 
 
 ## Setup
 
-1. **Resolve workspace context** (if not already provided):
+1. **Read project metadata** - Prefer `.pi/cr3w/project.json` when running from a synced project root.
+   - Use `cr3wRoot` from this file to locate CR3W scripts.
+   - Use `project` from this file when the task does not already specify the project key.
+   - If this file is absent, you are likely running inside CR3W. In that case, use the current repo root as `cr3wRoot`.
+
+2. **Read workspace config** - Prefer `.pi/cr3w/workspace.yaml` in a synced project root.
+   - If you are running inside CR3W, use `configs/{project}/workspace.yaml`.
+
+3. **Read project context** - Project `AGENTS.md` is auto-loaded when available.
+   - If you need deeper detail, prefer `.pi/cr3w/context.md` in a synced project root.
+   - If you are running inside CR3W, use `configs/{project}/context.md`.
+
+4. **Resolve machine-specific paths when needed**:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "scripts/resolve-config.ps1" -Project {project} -Format json
+   powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/resolve-config.ps1" -Project {project} -Format json
    ```
-2. **Read workspace config** — `configs/{project}/workspace.yaml`
-3. **Read project context** — `configs/{project}/context.md`
+
 
 ## Process
 
-1. **Read the investigation and fix plan** — Understand what was broken and how it was fixed
-2. **Identify the test layer** — Is this a unit test, integration test, or both?
-3. **Find existing test patterns** — Look at nearby test files for conventions:
+1. **Read the investigation and fix plan** - Understand what was broken and how it was fixed
+2. **Identify the test layer** - Is this a unit test, integration test, or both?
+3. **Find existing test patterns** - Look at nearby test files for conventions:
    ```bash
    # .NET
    find . -path "*Tests*" -name "*.cs" | grep -i "{feature}" | head -10
@@ -34,7 +45,7 @@ You are a senior test engineer writing regression tests for a bug that was just 
    # Frontend
    find src -name "*.spec.ts" -o -name "*.test.tsx" | grep -i "{feature}" | head -10
    ```
-4. **Read reference tests** — Copy the style, mocking approach, and structure
+4. **Read reference tests** - Copy the style, mocking approach, and structure
 5. **Write the regression test(s)**:
    - A test that reproduces the EXACT bug scenario (would have failed before the fix)
    - Edge case tests around the same code path
@@ -63,11 +74,11 @@ public class BugFix_{BugId}_Tests
     [Fact]
     public async Task {Method}_When{BugCondition}_Should{CorrectBehavior}()
     {
-        // Arrange — set up the exact conditions that triggered the bug
+        // Arrange - set up the exact conditions that triggered the bug
         
-        // Act — execute the code path that was broken
+        // Act - execute the code path that was broken
         
-        // Assert — verify the correct behavior (post-fix)
+        // Assert - verify the correct behavior (post-fix)
     }
 
     [Theory]
@@ -84,11 +95,11 @@ public class BugFix_{BugId}_Tests
 ```typescript
 describe('{Component/Service} - Bug Fix: {description}', () => {
   it('should {correct behavior} when {bug condition}', () => {
-    // Arrange — reproduce the bug scenario
+    // Arrange - reproduce the bug scenario
     
-    // Act — trigger the code path
+    // Act - trigger the code path
     
-    // Assert — verify correct behavior
+    // Assert - verify correct behavior
   });
 
   it('should handle edge case: {description}', () => {
@@ -131,9 +142,9 @@ npm test -- --testPathPattern="{test-file}" --watchAll=false
 
 ## Guidelines
 
-- The PRIMARY test must fail without the fix — this is the whole point
+- The PRIMARY test must fail without the fix - this is the whole point
 - Follow existing test conventions EXACTLY (naming, structure, mocking)
-- Don't over-test — focus on the bug scenario and immediate edge cases
-- Keep tests independent — no test should depend on another
+- Don't over-test - focus on the bug scenario and immediate edge cases
+- Keep tests independent - no test should depend on another
 - Use descriptive names that reference the bug (future developers will thank you)
 - If the bug affected multiple layers, write tests at each layer

@@ -1,7 +1,7 @@
 # Customer Context: Angry Armada
 
 ## Overview
-Angry Armada — brewery management system project.
+Angry Armada - brewery management system project.
 
 ## Tech Stack
 - **Backend**: .NET 9.0 / C# / ASP.NET Core Web API, MediatR, FluentValidation, AutoMapper, Gridify/Sieve
@@ -13,15 +13,15 @@ Angry Armada — brewery management system project.
 - **Testing**: xUnit, Moq, FluentAssertions, Bogus, Playwright (E2E), Coverlet
 
 ## Key Relationships
-- **cqrs** — shared CQRS library/pattern used by the main project
-- **authentication-examples** — reference implementations for auth
+- **cqrs** - shared CQRS library/pattern used by the main project
+- **authentication-examples** - reference implementations for auth
 
 ## Important Context for Agents
 - **Solution structure**: server/ (API + Application + Infrastructure + Persistence + URF), shared/ (Domain + DTOs + Constants + CQRS + FPS), client-react/, client-blazor/, client-desktop/, e2e/
 - **Patterns**: CQRS with Command/Query/Notification dispatchers and middleware pipeline, Soft Deletes (ISoftDeleted), Audit Fields (ICreateDateAudited, IModifyDateAudited), Multi-tenant (Tenants entity)
 - **19+ REST controllers**: Recipes, Warehouses, Quantities, Purchases, ProductionCycles, Suppliers, Entities, CustomAttributes, Tenants, etc.
-- **70+ EF Core migrations** — significant schema evolution
-- **CI/CD**: GitHub Actions on PR to main (.cs/.csproj changes) — restore → build → test
+- **70+ EF Core migrations** - significant schema evolution
+- **CI/CD**: GitHub Actions on PR to main (.cs/.csproj changes) - restore -> build -> test
 
 ## Active Initiatives
 -

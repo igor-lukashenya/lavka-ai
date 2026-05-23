@@ -1,12 +1,38 @@
 # Agent Development Guide
 
-How to create new agents, skills, chains, and project-specific skills for CR3W.
+How to create and organize shared and project-specific Pi resources in CR3W.
 
-## Agent Files
+## Source-of-truth layers
 
-Agents live in `.pi/agents/` and are markdown files with YAML frontmatter.
+### Shared resources
+Put reusable crew members here:
+- `.pi/agents/`
+- `.pi/chains/`
+- `.pi/skills/`
 
-### Minimal Agent
+Use this layer for agents, chains, and skills that should be available in every project after bootstrap.
+
+### Project overlays
+Put project-specific runtime files here:
+- `configs/<project>/overlay/AGENTS.md`
+- `configs/<project>/overlay/.pi/settings.json`
+- `configs/<project>/overlay/.pi/agents/`
+- `configs/<project>/overlay/.pi/chains/`
+- `configs/<project>/overlay/.pi/skills/`
+
+Use this layer only when a project truly needs extra rules or overrides.
+
+## Rule of thumb
+
+- If it should work everywhere, put it in `.pi/`
+- If it should only change one project, put it in `configs/<project>/overlay/`
+- If it is machine-specific, put it in `.local/` and do not commit it
+
+## Shared agents
+
+Shared agents live in `.pi/agents/` and use normal Pi subagent frontmatter.
+
+Minimal example:
 
 ```markdown
 ---
@@ -19,53 +45,19 @@ inheritProjectContext: true
 inheritSkills: true
 ---
 
-Your system prompt here. This is what the agent sees as instructions.
+Your system prompt here.
 ```
 
-### Key Frontmatter Fields
+## Shared skills
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | Yes | Agent name (used in `/run name`) |
-| `description` | Yes | What the agent does — shown in agent list |
-| `model` | Yes | Model to use (e.g., `github-copilot/claude-sonnet-4`) |
-| `tools` | Yes | Comma-separated tool list |
-| `systemPromptMode` | No | `replace` (full custom) or `append` (add to default) |
-| `inheritProjectContext` | No | Load project context files (default: true) |
-| `inheritSkills` | No | Load project skills (default: false) |
-| `thinking` | No | Thinking level: `low`, `medium`, `high`, `xhigh` |
-| `output` | No | Default output file path (e.g., `report.md`) |
-| `defaultProgress` | No | Enable progress tracking (default: false) |
-| `defaultReads` | No | Files to read before starting |
+Shared skills live in `.pi/skills/<skill-name>/SKILL.md`.
 
-### Workspace Integration Pattern
-
-All CR3W agents should start by resolving the workspace config. Include this in your system prompt:
-
-```markdown
-## Setup — Read These First
-
-1. **Get resolved settings**:
-   ```bash
-   powershell -ExecutionPolicy Bypass -File "scripts/resolve-config.ps1" -Project {project} -Format json
-   ```
-
-2. **Read workspace config**: `configs/{project}/workspace.yaml`
-3. **Read project context**: `configs/{project}/context.md`
-```
-
-This ensures the agent knows the repo paths, tech stacks, and output destinations for the project.
-
-## Skill Files
-
-Skills live in `.pi/skills/{skill-name}/SKILL.md` and follow the [Agent Skills standard](https://agentskills.io/specification).
-
-### Minimal Skill
+Minimal example:
 
 ```markdown
 ---
 name: my-skill
-description: What this skill does and when to use it. Be specific about triggers.
+description: What this skill does and when to use it.
 ---
 
 # My Skill
@@ -73,148 +65,57 @@ description: What this skill does and when to use it. Be specific about triggers
 Instructions for the agent when this skill is loaded.
 ```
 
-### Skill Name Rules
+## Shared chains
 
-- Lowercase letters, numbers, hyphens only
-- No leading/trailing hyphens, no consecutive hyphens
-- Must match the parent directory name
-- Max 64 characters
+Shared chains live in `.pi/chains/*.chain.md`.
 
-### When to Use Skills vs Agents
+## Project-specific overrides
 
-| Use a **skill** when... | Use an **agent** when... |
-|-------------------------|-------------------------|
-| Instructions apply to any agent | The task needs a specialized system prompt |
-| It's a capability add-on (e.g., workspace resolution) | It runs as a standalone workflow step |
-| It should load on-demand based on task matching | It's invoked explicitly with `/run` |
+When a project needs a tuned version of a shared agent, create an agent with the same runtime name in `configs/<project>/overlay/.pi/agents/`.
 
-## Chain Files
+After sync, the real project root gets its own project-scoped override and Pi will prefer that over the shared user-scoped version.
 
-Chains live in `.pi/agents/{name}.chain.md` and define multi-step agent pipelines.
+This is the preferred pattern for cases like:
+- one shared API agent
+- DE-specific CQRS rules
+- a future TypeScript backend project with different implementation expectations
 
-### Chain Format
+## Deep project context
 
-```markdown
----
-name: my-chain
-description: What this chain does
----
+Keep deeper project context in:
+- `configs/<project>/context.md`
+- `configs/<project>/workspace.yaml`
 
-## agent-one
-output: step1-output.md
+CR3W sync copies these into the real project root under `.pi/cr3w/`, so project runtime stays self-contained.
 
-Task for the first agent. Use {task} for the user's original input.
+## Sync flow
 
-## agent-two
-reads: step1-output.md
-progress: true
+After editing shared resources:
 
-Task for the second agent. Use {previous} for the first agent's output.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1
 ```
 
-### Chain Variables
+After editing only one project overlay:
 
-| Variable | Description |
-|----------|-------------|
-| `{task}` | Original user input from the first step |
-| `{previous}` | Output from the previous step |
-| `{chain_dir}` | Shared directory for chain artifacts |
-
-### Per-Step Config
-
-Config lines go immediately after the `## agent-name` header, before a blank line:
-
-```markdown
-## investigator
-output: investigation.md
-model: github-copilot/claude-sonnet-4
-progress: true
-reads: context.md
-
-The task text starts after a blank line.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/pi-sync-projects.ps1 -Project nutrient-analysis
 ```
 
-Available step configs: `output`, `reads`, `model`, `skills`, `progress`.
+## Adding a new project
 
-## Customer-Specific Skills
+1. Copy `configs/_template/` to `configs/<project-key>/`
+2. Fill in `context.md` and `workspace.yaml`
+3. Add or refine `overlay/AGENTS.md`
+4. Add `overlay/.pi/settings.json`
+5. Map the real project root in `.local/machine.projects.json`
+6. Run `scripts/pi-sync-projects.ps1 -Project <project-key>`
 
-For skills that only apply to one project (like `na-story-writer` for Cargill's Nutrient Analysis):
+## Testing
 
-1. Create the skill in `.pi/skills/{customer}-{feature}/SKILL.md`
-2. Reference the project's workspace config in the skill instructions
-3. Include project-specific patterns, Jira keys, and conventions
+Use:
 
-### Example: Customer-specific Jira writer
-
-```markdown
----
-name: bms-story-writer
-description: Creates Jira stories for the Brewery Management System (Angry Armada). Use when writing tickets for BMS.
----
-
-# BMS Story Writer
-
-## Context Loading
-
-1. Run: `scripts/resolve-config.ps1 -Project brewery-management -Format json`
-2. Read: `configs/angry-armada/workspace.yaml`
-3. Read: `configs/angry-armada/context.md`
-
-## Template
-[Customer-specific template with their Jira key, patterns, etc.]
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/pi-doctor.ps1
+powershell -ExecutionPolicy Bypass -File scripts/validate-setup.ps1
 ```
-
-## Templates
-
-Prompt templates live in `templates/` and are the single source of truth for output formats. Both agents and external tools (Claude Code, Copilot CLI) can reference them.
-
-When creating a new agent, check if a matching template exists in `templates/`. If not, create one alongside the agent.
-
-### Template Naming Convention
-
-| Template | File |
-|----------|------|
-| Feature investigation | `templates/feature-investigation.md` |
-| Architecture design | `templates/architecture-design.md` |
-| Jira story | `templates/jira-story.md` |
-| Jira bug | `templates/jira-bug.md` |
-| Weekly report | `templates/weekly-report.md` |
-| Daily log | `templates/daily-log.md` |
-| Weekly status (manager) | `templates/weekly-status.md` |
-| Weekly synthesis (personal) | `templates/weekly-synthesis.md` |
-| Release notes | `templates/release-notes.md` |
-| Review checklist | `templates/review-checklist.md` |
-| Readiness report | `templates/readiness-report.md` |
-
-## Testing Your Agent
-
-1. **List agents** to verify discovery:
-   ```
-   /agents
-   ```
-
-2. **Run with a simple task**:
-   ```
-   /run my-agent "Simple test task for project: nutrient-analysis"
-   ```
-
-3. **Check workspace resolution** works:
-   ```
-   /run workspace-resolver "Resolve workspace for nutrient-analysis"
-   ```
-
-4. **Run validation**:
-   ```bash
-   powershell -ExecutionPolicy Bypass -File scripts/validate-setup.ps1
-   ```
-
-## Checklist for New Agents
-
-- [ ] Created `.pi/agents/{name}.md` with proper frontmatter
-- [ ] Description is specific enough for agent list
-- [ ] System prompt includes workspace resolution instructions
-- [ ] Model is set to an available provider model
-- [ ] Output format is documented in the prompt
-- [ ] Matching template exists in `templates/` (if applicable)
-- [ ] Agent shows up in `/agents`
-- [ ] Tested with at least one project

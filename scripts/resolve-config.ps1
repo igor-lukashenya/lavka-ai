@@ -1,31 +1,13 @@
 <#
 .SYNOPSIS
-    Resolves CR3W configuration by merging settings layers and project config.
+    Resolves CR3W configuration by merging tracked defaults and local overrides.
 
 .DESCRIPTION
-    Merges configuration in priority order:
-      1. settings.local.yaml (machine-specific, gitignored)
-      2. settings.yaml (tracked defaults)
-      3. Environment variables (CR3W_*)
-    Then resolves placeholders in project configs.
-
-.PARAMETER Project
-    Project name (folder under configs/). If omitted, returns global settings only.
-
-.PARAMETER Customer
-    (Deprecated) Alias for -Project for backward compatibility.
-
-.PARAMETER Property
-    Optional dot-notation property to extract (e.g., "paths.obsidian_vault").
-
-.PARAMETER Format
-    Output format: "object" (default), "json", "flat"
-
-.EXAMPLE
-    .\resolve-config.ps1
-    .\resolve-config.ps1 -Project nutrient-analysis
-    .\resolve-config.ps1 -Project nutrient-analysis -Property "paths.projects.nutrient-analysis"
-    .\resolve-config.ps1 -Format json
+    Merge order, highest priority last:
+      1. settings.yaml
+      2. .local/user.settings.local.json
+      3. .local/machine.projects.json
+      4. Environment variables (CR3W_*)
 #>
 
 param(
@@ -36,15 +18,10 @@ param(
     [string]$Format = "object"
 )
 
-# Backward compatibility: -Customer maps to -Project with warning
 if ($Customer -and -not $Project) {
     Write-Warning "[Deprecated] -Customer is deprecated. Use -Project instead."
     $Project = $Customer
 }
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 
 function Read-YamlSimple {
     param([string]$Path)
@@ -58,7 +35,6 @@ function Read-YamlSimple {
 
     foreach ($line in ($content -split "`n")) {
         $line = $line.TrimEnd()
-
         if ($line -match '^\s*#' -or $line -match '^\s*$') { continue }
 
         if ($line -match '^(\w[\w_-]*):\s*$') {
@@ -105,13 +81,49 @@ function Read-YamlSimple {
             }
             continue
         }
-
-        if ($line -match '^\s+- (.+)$') {
-            continue
-        }
     }
 
     return $result
+}
+
+function ConvertTo-Hashtable {
+    param([Parameter(ValueFromPipeline = $true)]$InputObject)
+
+    if ($null -eq $InputObject) { return $null }
+
+    if ($InputObject -is [System.Collections.IDictionary]) {
+        $hash = @{}
+        foreach ($key in $InputObject.Keys) {
+            $hash[$key] = ConvertTo-Hashtable $InputObject[$key]
+        }
+        return $hash
+    }
+
+    if ($InputObject -is [System.Collections.IEnumerable] -and -not ($InputObject -is [string])) {
+        $items = @()
+        foreach ($item in $InputObject) {
+            $items += ConvertTo-Hashtable $item
+        }
+        return ,$items
+    }
+
+    if ($InputObject -is [pscustomobject]) {
+        $hash = @{}
+        foreach ($property in $InputObject.PSObject.Properties) {
+            $hash[$property.Name] = ConvertTo-Hashtable $property.Value
+        }
+        return $hash
+    }
+
+    return $InputObject
+}
+
+function Read-JsonSimple {
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return @{} }
+    $raw = Get-Content $Path -Raw
+    if (-not $raw.Trim()) { return @{} }
+    return ConvertTo-Hashtable (ConvertFrom-Json $raw)
 }
 
 function Merge-Hashtables {
@@ -120,12 +132,11 @@ function Merge-Hashtables {
         [hashtable]$Override
     )
 
-    $result = $Base.Clone()
+    $result = @{}
+    foreach ($key in $Base.Keys) { $result[$key] = $Base[$key] }
 
     foreach ($key in $Override.Keys) {
-        if ($result.ContainsKey($key) -and
-            $result[$key] -is [hashtable] -and
-            $Override[$key] -is [hashtable]) {
+        if ($result.ContainsKey($key) -and $result[$key] -is [hashtable] -and $Override[$key] -is [hashtable]) {
             $result[$key] = Merge-Hashtables -Base $result[$key] -Override $Override[$key]
         }
         else {
@@ -154,98 +165,69 @@ function Resolve-Property {
     return $current
 }
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-
 $cr3wRoot = Split-Path -Parent $PSScriptRoot
 $settingsPath = Join-Path $cr3wRoot "settings.yaml"
-$localPath = Join-Path $cr3wRoot "settings.local.yaml"
+$userLocalJsonPath = Join-Path $cr3wRoot ".local/user.settings.local.json"
+$machineProjectsPath = Join-Path $cr3wRoot ".local/machine.projects.json"
 
-# Layer 1: Tracked defaults
 $settings = Read-YamlSimple -Path $settingsPath
+$userLocalSettings = Read-JsonSimple -Path $userLocalJsonPath
+$machineProjects = Read-JsonSimple -Path $machineProjectsPath
 
-# Layer 2: Local overrides (highest priority)
-if (Test-Path $localPath) {
-    $localSettings = Read-YamlSimple -Path $localPath
-    $settings = Merge-Hashtables -Base $settings -Override $localSettings
-}
-else {
-    Write-Warning "No settings.local.yaml found. Copy settings.local.yaml.template and fill in your paths."
+if ($userLocalSettings.Count -gt 0) {
+    $settings = Merge-Hashtables -Base $settings -Override $userLocalSettings
 }
 
-# Layer 3: Environment variable overrides
+if (-not $settings.ContainsKey("paths")) { $settings.paths = @{} }
+if (-not ($settings.paths -is [hashtable])) { $settings.paths = @{} }
+if (-not $settings.paths.ContainsKey("projects") -or -not ($settings.paths.projects -is [hashtable])) {
+    $settings.paths.projects = @{}
+}
+
+if ($machineProjects.ContainsKey("projects") -and $machineProjects.projects -is [hashtable]) {
+    $settings.paths.projects = Merge-Hashtables -Base $settings.paths.projects -Override $machineProjects.projects
+}
+
 if ($env:CR3W_VAULT_PATH) {
-    if (-not $settings.paths) { $settings.paths = @{} }
     $settings.paths.obsidian_vault = $env:CR3W_VAULT_PATH
 }
 if ($env:CR3W_GIT_AUTHOR) {
-    if (-not $settings.git) { $settings.git = @{} }
+    if (-not $settings.ContainsKey("git") -or -not ($settings.git -is [hashtable])) {
+        $settings.git = @{}
+    }
     $settings.git.author = $env:CR3W_GIT_AUTHOR
 }
 
-# Add resolved metadata
 $settings["_resolved"] = @{
-    cr3w_path     = $cr3wRoot
+    cr3w_path = $cr3wRoot
     settings_file = $settingsPath
-    local_file    = if (Test-Path $localPath) { $localPath } else { "(not found)" }
+    local_settings_file = if (Test-Path $userLocalJsonPath) { $userLocalJsonPath } else { "(not found)" }
+    machine_projects_file = if (Test-Path $machineProjectsPath) { $machineProjectsPath } else { "(not found)" }
 }
 
-# ---------------------------------------------------------------------------
-# Project resolution
-# ---------------------------------------------------------------------------
 if ($Project) {
     $projectConfigDir = Join-Path (Join-Path $cr3wRoot "configs") $Project
-
     if (-not (Test-Path $projectConfigDir)) {
         Write-Error "Project config not found: $projectConfigDir"
         exit 1
     }
 
-    # Resolve project base path from settings
     $projectPath = ""
-    if ($settings.paths -and $settings.paths.projects -is [hashtable]) {
-        $projectPath = $settings.paths.projects[$Project]
+    if ($settings.paths.projects -is [hashtable] -and $settings.paths.projects.ContainsKey($Project)) {
+        $projectPath = [string]$settings.paths.projects[$Project]
     }
 
-    # Environment variable fallback: CR3W_PROJECT_NUTRIENT_ANALYSIS, etc.
     $envKey = "CR3W_PROJECT_$($Project.ToUpper().Replace('-','_'))"
     $envVal = [System.Environment]::GetEnvironmentVariable($envKey)
     if ($envVal) { $projectPath = $envVal }
-
-    if (-not $projectPath) {
-        Write-Warning "No path configured for project '$Project'. Set it in settings.local.yaml under paths.projects"
-    }
 
     $settings._resolved["project"] = $Project
     $settings._resolved["project_path"] = $projectPath
     $settings._resolved["config_dir"] = $projectConfigDir
     $settings._resolved["workspace_yaml"] = Join-Path $projectConfigDir "workspace.yaml"
     $settings._resolved["context_md"] = Join-Path $projectConfigDir "context.md"
-
-    # Validate path exists
-    if ($projectPath -and -not (Test-Path $projectPath)) {
-        Write-Warning "Project path does not exist: $projectPath"
-    }
 }
 
-# ---------------------------------------------------------------------------
-# Validation warnings
-# ---------------------------------------------------------------------------
-if (-not $settings.paths -or -not $settings.paths.obsidian_vault) {
-    Write-Warning "paths.obsidian_vault is not set. Configure it in settings.local.yaml"
-}
-elseif (-not (Test-Path $settings.paths.obsidian_vault)) {
-    Write-Warning "Obsidian vault path does not exist: $($settings.paths.obsidian_vault)"
-}
-
-if (-not $settings.git -or -not $settings.git.author) {
-    Write-Warning "git.author is not set. Weekly reports won't filter by author."
-}
-
-# ---------------------------------------------------------------------------
-# Output
-# ---------------------------------------------------------------------------
 if ($Property) {
     $value = Resolve-Property -Config $settings -DotPath $Property
     if ($null -eq $value) {
@@ -258,47 +240,38 @@ if ($Property) {
 
 switch ($Format) {
     "json" {
-        $settings | ConvertTo-Json -Depth 5
+        $settings | ConvertTo-Json -Depth 10
     }
     "flat" {
-        $vaultVal = $settings.paths.obsidian_vault
-        $authorVal = $settings.git.author
-        $res = $settings._resolved
-
         Write-Host ""
         Write-Host "CR3W Resolved Configuration" -ForegroundColor Cyan
-        Write-Host "================================" -ForegroundColor Cyan
+        Write-Host "=============================" -ForegroundColor Cyan
         Write-Host ""
         Write-Host "[Paths]" -ForegroundColor Yellow
-        Write-Host "  Obsidian vault: $vaultVal" -ForegroundColor White
+        Write-Host "  Obsidian vault: $($settings.paths.obsidian_vault)" -ForegroundColor White
         if ($settings.paths.projects -is [hashtable]) {
-            foreach ($p in $settings.paths.projects.Keys) {
-                $pv = $settings.paths.projects[$p]
-                if ($pv -and (Test-Path $pv)) { $st = '[OK]' }
-                elseif ($pv) { $st = '[MISSING]' }
-                else { $st = '[NOT SET]' }
-                Write-Host "  Project ${p}: $pv $st" -ForegroundColor White
+            foreach ($p in ($settings.paths.projects.Keys | Sort-Object)) {
+                $pv = [string]$settings.paths.projects[$p]
+                if ($pv -and (Test-Path $pv)) { $status = '[OK]' }
+                elseif ($pv) { $status = '[MISSING]' }
+                else { $status = '[NOT SET]' }
+                Write-Host "  Project ${p}: $pv $status" -ForegroundColor White
             }
         }
         Write-Host ""
         Write-Host "[Git]" -ForegroundColor Yellow
-        Write-Host "  Author: $authorVal" -ForegroundColor White
+        Write-Host "  Author: $($settings.git.author)" -ForegroundColor White
         Write-Host ""
         Write-Host "[Resolved]" -ForegroundColor Yellow
-        $cr3wPath = $res.cr3w_path
-        $setFile = $res.settings_file
-        $locFile = $res.local_file
-        Write-Host "  CR3W path: $cr3wPath" -ForegroundColor White
-        Write-Host "  Settings: $setFile" -ForegroundColor White
-        Write-Host "  Local: $locFile" -ForegroundColor White
-
+        Write-Host "  CR3W path: $($settings._resolved.cr3w_path)" -ForegroundColor White
+        Write-Host "  Settings: $($settings._resolved.settings_file)" -ForegroundColor White
+        Write-Host "  Local settings: $($settings._resolved.local_settings_file)" -ForegroundColor White
+        Write-Host "  Machine projects: $($settings._resolved.machine_projects_file)" -ForegroundColor White
         if ($Project) {
-            $pPath = $res.project_path
-            $cDir = $res.config_dir
             Write-Host ""
             Write-Host "[Project: $Project]" -ForegroundColor Yellow
-            Write-Host "  Base path: $pPath" -ForegroundColor White
-            Write-Host "  Config dir: $cDir" -ForegroundColor White
+            Write-Host "  Base path: $($settings._resolved.project_path)" -ForegroundColor White
+            Write-Host "  Config dir: $($settings._resolved.config_dir)" -ForegroundColor White
         }
         Write-Host ""
     }

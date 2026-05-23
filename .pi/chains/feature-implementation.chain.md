@@ -1,11 +1,13 @@
 ---
 name: feature-implementation
-description: Full feature implementation lifecycle — research, plan, implement (UI + API), write tests (UI + API), and validate. Works across any project (NA, DE, Galleon). Provide a project name and feature description.
+description: Full feature implementation lifecycle - research, plan, implement (UI + API), write tests (UI + API), and validate. Works across any project (NA, DE, Galleon). Provide a project name and feature description.
 ---
 
 ## workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
+
+Do not edit or create any files - return the resolved config as text output only.
 
 ## feature-researcher
 output: research.md

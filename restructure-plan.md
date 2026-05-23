@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-Migrate from a monolithic `archon/` folder (must always `cd` there) to a **layered architecture** where:
+Migrate from a monolithic `cr3w/` folder (must always `cd` there) to a **layered architecture** where:
 - **Global shared agents/skills** live in `~/.pi/agent/` (always available)
 - **Project folders** have `.pi/` with overrides, project-specific skills, and isolated sessions
 - **Architecture-pattern skills** make agents polymorphic across tech stacks
@@ -207,7 +207,7 @@ C:/Cargill/
 │   │   └── na-story-writer/SKILL.md
 │   └── sessions/              ← isolated sessions
 ├── AGENTS.md                  ← auto-loaded project context
-├── workspace.yaml             ← project config (moved from archon/configs/)
+├── workspace.yaml             ← project config (moved from cr3w/configs/)
 ├── Nutrient-Analysis-API/
 ├── Nutrient-Analysis-UI/
 ├── Nutrient-Analysis-NIR-Uploader/
@@ -218,7 +218,7 @@ C:/Cargill/
 ```json
 {
   "sessionDir": ".pi/sessions",
-  "skills": ["C:/My Projects/archon/skills/workspace-integration"]
+  "skills": ["C:/My Projects/cr3w/skills/workspace-integration"]
 }
 ```
 
@@ -289,12 +289,12 @@ testing: xUnit → load skill `dotnet-testing`
 
 ---
 
-## What Happens to `archon/`?
+## What Happens to `cr3w/`?
 
-After migration, `archon` becomes a **lightweight config/skill repository** — not the place you run pi from:
+After migration, `cr3w` becomes a **lightweight config/skill repository** — not the place you run pi from:
 
 ```
-C:/My Projects/archon/              ← Config repo (git tracked, shareable)
+C:/My Projects/cr3w/              ← Config repo (git tracked, shareable)
 ├── configs/                        ← Project workspace configs (reference/backup)
 ├── scripts/                        ← Resolver scripts
 ├── skills/                         ← Skills source (if not moved to ~/.pi/agent/)
@@ -311,7 +311,7 @@ Or it can remain the "master source" that global settings reference via path:
 ```json
 // ~/.pi/agent/settings.json
 {
-  "skills": ["C:/My Projects/archon/skills"]
+  "skills": ["C:/My Projects/cr3w/skills"]
 }
 ```
 
@@ -321,7 +321,7 @@ Or it can remain the "master source" that global settings reference via path:
 
 ### Q: Where do configs/ and scripts/ live?
 
-**Answer:** Keep in `archon` as the "registry". Each project's `AGENTS.md` contains the essential info agents need. For deeper resolution, agents call the workspace-integration skill which reads from archon/configs/. Alternatively, copy a minimal `workspace.yaml` into each project root for self-contained operation.
+**Answer:** Keep in `cr3w` as the "registry". Each project's `AGENTS.md` contains the essential info agents need. For deeper resolution, agents call the workspace-integration skill which reads from cr3w/configs/. Alternatively, copy a minimal `workspace.yaml` into each project root for self-contained operation.
 
 ### Q: How does the generic api-worker know which project?
 
@@ -342,14 +342,14 @@ Or it can remain the "master source" that global settings reference via path:
 ### Phase 1: Foundation (Day 1)
 1. Create `~/.pi/agent/skills/` and `~/.pi/agent/agents/` folders
 2. Create pattern skills (start with `cqrs-dotnet` and `service-layer-dotnet`)
-3. Update `~/.pi/agent/settings.json` to reference archon skills path
-4. **Test:** Run pi from archon, confirm skills still work
+3. Update `~/.pi/agent/settings.json` to reference cr3w skills path
+4. **Test:** Run pi from cr3w, confirm skills still work
 
 ### Phase 2: First Project — Nutrient Analysis (Day 2)
 1. Create `C:/Cargill/.pi/settings.json` with sessionDir
 2. Create `C:/Cargill/AGENTS.md` from existing context.md
 3. Move `na-story-writer` skill to `C:/Cargill/.pi/skills/`
-4. Copy shared agents to `~/.pi/agent/agents/` (keep originals in archon as backup)
+4. Copy shared agents to `~/.pi/agent/agents/` (keep originals in cr3w as backup)
 5. **Test:** `cd C:/Cargill && pi` → verify agents load, skills discovered, sessions isolated
 
 ### Phase 3: Refactor Core Agents (Day 3)
@@ -365,15 +365,15 @@ Or it can remain the "master source" that global settings reference via path:
 4. **Test:** Run api-worker from BMS folder, verify it follows service pattern (NOT CQRS)
 
 ### Phase 5: Cleanup (Day 5)
-1. Remove duplicates from archon
+1. Remove duplicates from cr3w
 2. Verify all projects work independently
-3. Archive old archon `.pi/agents/` (git branch or backup)
-4. Document the new structure in archon README
+3. Archive old cr3w `.pi/agents/` (git branch or backup)
+4. Document the new structure in cr3w README
 
 ### Rollback Strategy
-- Keep archon `.pi/agents/` intact until Phase 5
+- Keep cr3w `.pi/agents/` intact until Phase 5
 - Git commit before each phase
-- If any project breaks: `cd archon && pi` still works as before
+- If any project breaks: `cd cr3w && pi` still works as before
 - Phase migration: if Phase 4 fails, Phase 2 still works independently
 
 ---
@@ -384,7 +384,7 @@ Or it can remain the "master source" that global settings reference via path:
 |-----------|---------|----------|
 | **Agent** (`.md`) | HOW to work (process, tools, quality gates) | `~/.pi/agent/agents/` |
 | **AGENTS.md** | WHAT this project is (context, conventions, which patterns) | Project root |
-| **workspace.yaml** | WHERE things are (repos, paths, destinations) | Project root or archon/configs/ |
+| **workspace.yaml** | WHERE things are (repos, paths, destinations) | Project root or cr3w/configs/ |
 | **Pattern Skill** | WHICH patterns to follow (detailed implementation recipes) | `~/.pi/agent/skills/` |
 | **Project Skill** | Project-unique capabilities (e.g., NA story writer) | Project `.pi/skills/` |
 | **Settings** | Runtime config (models, sessions, packages) | `~/.pi/agent/settings.json` + project `.pi/settings.json` |

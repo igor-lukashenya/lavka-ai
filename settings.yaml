@@ -1,19 +1,20 @@
 # =============================================================================
 # CR3W Global Settings — Tracked Defaults
 # =============================================================================
-# This file defines the configuration schema and safe defaults.
-# Machine-specific values (paths, credentials) go in settings.local.yaml.
+# This file defines the tracked defaults used by CR3W scripts.
+# Machine-specific values live under .local/ as JSON files.
 #
 # Resolution order (highest priority first):
-#   1. settings.local.yaml   — machine-specific overrides (gitignored)
-#   2. settings.yaml          — tracked defaults (this file)
-#   3. Environment variables  — CR3W_VAULT_PATH, CR3W_CUSTOMER_*, etc.
+#   1. .local/user.settings.local.json
+#   2. .local/machine.projects.json
+#   3. settings.yaml
+#   4. Environment variables
 # =============================================================================
 
 # ---------------------------------------------------------------------------
 # Machine-Specific Paths
 # ---------------------------------------------------------------------------
-# These MUST be overridden in settings.local.yaml for your machine.
+# These are placeholder defaults. Real machine values should come from .local/*.json.
 # ---------------------------------------------------------------------------
 paths:
   # Obsidian vault root (shared across all projects)

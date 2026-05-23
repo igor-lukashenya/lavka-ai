@@ -5,6 +5,7 @@
 .DESCRIPTION
     Uses the CR3W settings resolver to find repo paths, scans git logs
     for the given week, and produces a markdown weekly report.
+    Supports both multi-repo and monorepo project layouts.
 
 .PARAMETER Project
     Project name (folder under configs/). Uses settings resolver for paths.
@@ -125,14 +126,37 @@ $report += ""
 $totalCommits = 0
 $touchedRepos = 0
 
+function Get-GitReposForProject {
+    param([string]$ProjectBasePath)
+
+    $repos = @()
+
+    # Check if base_path itself is a git repo (monorepo layout)
+    $baseIsRepo = Test-Path (Join-Path $ProjectBasePath ".git")
+
+    # Find child directories that are git repos (multi-repo layout)
+    $childRepos = Get-ChildItem -Path $ProjectBasePath -Directory | Where-Object {
+        Test-Path (Join-Path $_.FullName ".git")
+    }
+
+    if ($baseIsRepo -and $childRepos.Count -eq 0) {
+        # Monorepo: the base_path IS the single repository
+        $repos += [pscustomobject]@{ Name = (Split-Path -Leaf $ProjectBasePath); FullName = $ProjectBasePath }
+    }
+    elseif ($childRepos.Count -gt 0) {
+        # Multi-repo: multiple git repos under base_path
+        $repos += $childRepos
+    }
+
+    return $repos
+}
+
 foreach ($proj in $projectPaths) {
     $bp = $proj.path
 
     if (-not (Test-Path $bp)) { continue }
 
-    $repoDirs = Get-ChildItem -Path $bp -Directory | Where-Object {
-        Test-Path (Join-Path $_.FullName ".git")
-    }
+    $repoDirs = Get-GitReposForProject -ProjectBasePath $bp
 
     $projHasCommits = $false
 

@@ -7,6 +7,8 @@ description: Full pre-release validation workflow - code review checklist, depen
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
+Do not edit or create any files - return the resolved config as text output only.
+
 ## review-checklist
 progress: true
 

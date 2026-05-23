@@ -1,5 +1,5 @@
 # =============================================================================
-# Project Configuration — Brewery Management System
+# Project Configuration - Brewery Management System
 # =============================================================================
 
 project: "brewery-management"
@@ -7,12 +7,38 @@ description: "Brewery Management System - core product for brewery operations"
 customer: "Angry Armada"
 
 base_path: "{project_path}"
+layout: monorepo
 
 repos:
   - name: brewery-management-system
     path: brewery-management-system
     tech: [".NET 9", "C#", "React 19", "TypeScript", "Blazor", "Electron", "PostgreSQL"]
-    type: api
+    type: monorepo
+    modules:
+      - name: server
+        path: server
+        tech: [".NET 9", "C#", "ASP.NET Core"]
+        type: api
+      - name: client-react
+        path: client-react
+        tech: ["React 19", "TypeScript", "Vite"]
+        type: ui
+      - name: client-blazor
+        path: client-blazor
+        tech: ["Blazor", "MudBlazor"]
+        type: ui
+      - name: client-desktop
+        path: client-desktop
+        tech: ["Electron", "Ant Design"]
+        type: ui
+      - name: shared
+        path: shared
+        tech: [".NET 9", "C#"]
+        type: lib
+      - name: e2e
+        path: e2e
+        tech: ["Playwright"]
+        type: infra
 
 shared_dependencies:
   - armada-shared

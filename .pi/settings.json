@@ -1,29 +1,3 @@
 {
-  "subagents": {
-    "agentOverrides": {
-      "scout": {
-        "model": "github-copilot/claude-sonnet-4",
-        "fallbackModels": ["github-copilot/gpt-4o"]
-      },
-      "planner": {
-        "model": "github-copilot/claude-sonnet-4",
-        "fallbackModels": ["github-copilot/gpt-4o"]
-      },
-      "worker": {
-        "model": "github-copilot/claude-sonnet-4",
-        "fallbackModels": ["github-copilot/gpt-4o"]
-      },
-      "reviewer": {
-        "model": "github-copilot/claude-sonnet-4",
-        "fallbackModels": ["github-copilot/gpt-4o"]
-      },
-      "researcher": {
-        "model": "github-copilot/claude-sonnet-4",
-        "fallbackModels": ["github-copilot/gpt-4o"]
-      }
-    }
-  },
-  "skills": [
-    ".github/skills"
-  ]
+  "sessionDir": ".pi/sessions"
 }

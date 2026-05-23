@@ -7,6 +7,8 @@ description: Implements a single Jira ticket that already has a design document 
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
+Do not edit or create any files - return the resolved config as text output only.
+
 ## feature-planner
 output: plan.md
 progress: true

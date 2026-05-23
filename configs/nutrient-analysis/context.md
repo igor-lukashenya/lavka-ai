@@ -13,7 +13,7 @@ Handles sample creation, analysis workflows, and instrument data upload.
 
 ## Key Patterns
 - All APIs follow CQRS pattern via CDS-CQRS
-- UI shares components from CDS-UI-Library — check there before creating new components
+- UI shares components from CDS-UI-Library - check there before creating new components
 - Windows integration services are packaged as MSIX for distribution
 - Database connections use DigiCert Global Root G2 certificates (per environment)
 - Multiple environments: Dev, Test, Stage, Prod

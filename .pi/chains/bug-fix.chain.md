@@ -1,11 +1,13 @@
 ---
 name: bug-fix
-description: Bug fix lifecycle — investigate the bug, identify root cause, implement fix, write regression tests, and validate. Works across any project (NA, DE, Galleon). Provide a project name and bug description (or Jira ticket ID).
+description: Bug fix lifecycle - investigate the bug, identify root cause, implement fix, write regression tests, and validate. Works across any project (NA, DE, Galleon). Provide a project name and bug description (or Jira ticket ID).
 ---
 
 ## workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
+
+Do not edit or create any files - return the resolved config as text output only.
 
 ## bug-investigator
 output: bug-investigation.md
@@ -35,7 +37,7 @@ reads: fix-plan.md
 output: fix-implementation.md
 progress: true
 
-Implement the fix exactly as planned. Change only what's necessary — minimal, surgical fix.
+Implement the fix exactly as planned. Change only what's necessary - minimal, surgical fix.
 
 Original task: {task}
 

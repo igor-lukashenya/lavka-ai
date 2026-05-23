@@ -1,11 +1,13 @@
 ---
 name: api-feature-implementation
-description: API-only feature implementation lifecycle — research, plan, implement API, write tests, validate. For projects without a UI repo (e.g., Dairy Enteligen). Provide a project name and feature description.
+description: API-only feature implementation lifecycle - research, plan, implement API, write tests, validate. For projects without a UI repo (e.g., Dairy Enteligen). Provide a project name and feature description.
 ---
 
 ## workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
+
+Do not edit or create any files - return the resolved config as text output only.
 
 ## feature-researcher
 output: research.md

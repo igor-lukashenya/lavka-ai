@@ -21,6 +21,6 @@ __pycache__/
 *.pyc
 
 # Local overrides
-settings.local.yaml
+.local/
 *.local.yaml
 *.local.json

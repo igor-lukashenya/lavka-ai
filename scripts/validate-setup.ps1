@@ -1,23 +1,57 @@
 <#
 .SYNOPSIS
     Validates the CR3W setup on the current machine.
-
-.DESCRIPTION
-    Checks that all configuration, paths, agents, and skills are properly set up.
-
-.EXAMPLE
-    .\validate-setup.ps1
-    .\validate-setup.ps1 -Verbose
 #>
 
 param(
     [switch]$Verbose
 )
 
+$ErrorActionPreference = "Stop"
 $cr3wRoot = Split-Path -Parent $PSScriptRoot
 $errors = 0
 $warnings = 0
 $passed = 0
+
+function ConvertTo-Hashtable {
+    param([Parameter(ValueFromPipeline = $true)]$InputObject)
+
+    if ($null -eq $InputObject) { return $null }
+
+    if ($InputObject -is [System.Collections.IDictionary]) {
+        $hash = @{}
+        foreach ($key in $InputObject.Keys) {
+            $hash[$key] = ConvertTo-Hashtable $InputObject[$key]
+        }
+        return $hash
+    }
+
+    if ($InputObject -is [System.Collections.IEnumerable] -and -not ($InputObject -is [string])) {
+        $items = @()
+        foreach ($item in $InputObject) {
+            $items += ConvertTo-Hashtable $item
+        }
+        return ,$items
+    }
+
+    if ($InputObject -is [pscustomobject]) {
+        $hash = @{}
+        foreach ($property in $InputObject.PSObject.Properties) {
+            $hash[$property.Name] = ConvertTo-Hashtable $property.Value
+        }
+        return $hash
+    }
+
+    return $InputObject
+}
+
+function Read-JsonFile {
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return @{} }
+    $raw = Get-Content $Path -Raw
+    if (-not $raw.Trim()) { return @{} }
+    return ConvertTo-Hashtable (ConvertFrom-Json $raw)
+}
 
 function Write-Check {
     param([string]$Label, [bool]$Ok, [string]$Detail = "")
@@ -25,7 +59,8 @@ function Write-Check {
         Write-Host "  [PASS] $Label" -ForegroundColor Green
         if ($Verbose -and $Detail) { Write-Host "         $Detail" -ForegroundColor Gray }
         $script:passed++
-    } else {
+    }
+    else {
         Write-Host "  [FAIL] $Label" -ForegroundColor Red
         if ($Detail) { Write-Host "         $Detail" -ForegroundColor Yellow }
         $script:errors++
@@ -46,201 +81,92 @@ function Write-Section {
     Write-Host "  $('-' * $Title.Length)" -ForegroundColor Cyan
 }
 
-# =========================================================================
 Write-Host ""
 Write-Host "  CR3W Setup Validation" -ForegroundColor White
-Write-Host "  =====================" -ForegroundColor White
+Write-Host "  =======================" -ForegroundColor White
 Write-Host "  Root: $cr3wRoot" -ForegroundColor Gray
 
-# =========================================================================
-Write-Section "Settings Files"
-
 $settingsYaml = Join-Path $cr3wRoot "settings.yaml"
-$settingsLocal = Join-Path $cr3wRoot "settings.local.yaml"
-$settingsTemplate = Join-Path $cr3wRoot "settings.local.yaml.template"
+$globalAgents = Join-Path $cr3wRoot "configs/global/AGENTS.md"
+$globalSettings = Join-Path $cr3wRoot "configs/global/settings.shared.json"
+$localDir = Join-Path $cr3wRoot ".local"
+$machineProjectsPath = Join-Path $localDir "machine.projects.json"
+$userSettingsLocalPath = Join-Path $localDir "user.settings.local.json"
+$piSettingsLocalPath = Join-Path $localDir "pi.settings.local.json"
+$machineProjects = Read-JsonFile -Path $machineProjectsPath
+$projectMap = @{}
+if ($machineProjects.ContainsKey("projects") -and $machineProjects.projects -is [hashtable]) {
+    $projectMap = $machineProjects.projects
+}
 
+Write-Section "Core Files"
 Write-Check "settings.yaml exists" (Test-Path $settingsYaml)
-Write-Check "settings.local.yaml.template exists" (Test-Path $settingsTemplate)
-Write-Check "settings.local.yaml exists" (Test-Path $settingsLocal) "Copy settings.local.yaml.template and fill in your paths"
+Write-Check "configs/global/AGENTS.md exists" (Test-Path $globalAgents)
+Write-Check "configs/global/settings.shared.json exists" (Test-Path $globalSettings)
+Write-Check "scripts/pi-bootstrap.ps1 exists" (Test-Path (Join-Path $cr3wRoot "scripts/pi-bootstrap.ps1"))
+Write-Check "scripts/pi-sync-projects.ps1 exists" (Test-Path (Join-Path $cr3wRoot "scripts/pi-sync-projects.ps1"))
+Write-Check "scripts/pi-doctor.ps1 exists" (Test-Path (Join-Path $cr3wRoot "scripts/pi-doctor.ps1"))
 
-# Parse local settings for path values
-$vaultPath = ""
-$projects = @{}
+Write-Section "Local Configuration"
+Write-Check ".local directory exists" (Test-Path $localDir)
+Write-Check ".local/machine.projects.json exists" (Test-Path $machineProjectsPath) "Run scripts/pi-bootstrap.ps1 to seed it from the template"
+Write-Check ".local/user.settings.local.json exists" (Test-Path $userSettingsLocalPath) "Run scripts/pi-bootstrap.ps1 to seed it from the template"
+Write-Check ".local/pi.settings.local.json exists" (Test-Path $piSettingsLocalPath) "Optional machine-specific Pi overrides live here"
 
-if (Test-Path $settingsLocal) {
-    $localContent = Get-Content $settingsLocal -Raw
-    if ($localContent -match 'obsidian_vault:\s*"([^"]+)"') {
-        $vaultPath = $matches[1]
-    }
-    $inProjects = $false
-    foreach ($line in (Get-Content $settingsLocal)) {
-        if ($line -match '^\s+projects:\s*$') { $inProjects = $true; continue }
-        if ($inProjects -and $line -match '^\s+(\S+):\s*"([^"]*)"') {
-            $projects[$matches[1]] = $matches[2]
-        }
-        if ($inProjects -and $line -match '^\S') { $inProjects = $false }
-    }
+Write-Section "Shared Runtime Sources"
+Write-Check ".pi/agents exists" (Test-Path (Join-Path $cr3wRoot ".pi/agents"))
+Write-Check ".pi/chains exists" (Test-Path (Join-Path $cr3wRoot ".pi/chains"))
+Write-Check ".pi/skills exists" (Test-Path (Join-Path $cr3wRoot ".pi/skills"))
+
+Write-Section "Project Mappings"
+if ($projectMap.Count -eq 0) {
+    Write-Warn "No mapped projects found" "Add project roots to .local/machine.projects.json"
 }
+else {
+    foreach ($projectKey in ($projectMap.Keys | Sort-Object)) {
+        $projectRoot = [string]$projectMap[$projectKey]
+        $configRoot = Join-Path $cr3wRoot "configs/$projectKey"
+        $overlayRoot = Join-Path $configRoot "overlay"
+        $workspaceYaml = Join-Path $configRoot "workspace.yaml"
+        $contextMd = Join-Path $configRoot "context.md"
 
-# =========================================================================
-Write-Section "Paths"
+        Write-Check "Config exists for '$projectKey'" (Test-Path $configRoot) $configRoot
+        Write-Check "Project root exists for '$projectKey'" (Test-Path $projectRoot) $projectRoot
+        Write-Check "Overlay exists for '$projectKey'" (Test-Path $overlayRoot) $overlayRoot
+        Write-Check "workspace.yaml exists for '$projectKey'" (Test-Path $workspaceYaml) $workspaceYaml
+        Write-Check "context.md exists for '$projectKey'" (Test-Path $contextMd) $contextMd
 
-if ($vaultPath) {
-    Write-Check "Obsidian vault path set" $true $vaultPath
-    Write-Check "Obsidian vault exists on disk" (Test-Path $vaultPath) $vaultPath
-} else {
-    Write-Check "Obsidian vault path set" $false "Set paths.obsidian_vault in settings.local.yaml"
-}
-
-# =========================================================================
-Write-Section "Project Configs"
-
-$configsDir = Join-Path $cr3wRoot "configs"
-$projectDirs = Get-ChildItem -Path $configsDir -Directory | Where-Object {
-    $_.Name -ne "_template" -and $_.Name -ne "cargill" -and $_.Name -ne "angry-armada"
-}
-
-foreach ($dir in $projectDirs) {
-    $pName = $dir.Name
-    $wsYaml = Join-Path $dir.FullName "workspace.yaml"
-    $ctxMd = Join-Path $dir.FullName "context.md"
-
-    Write-Check "configs/$pName/workspace.yaml exists" (Test-Path $wsYaml)
-    Write-Check "configs/$pName/context.md exists" (Test-Path $ctxMd)
-
-    if ($projects.ContainsKey($pName) -and $projects[$pName]) {
-        $pPath = $projects[$pName]
-        Write-Check "Project '$pName' path configured" $true $pPath
-        Write-Check "Project '$pName' path exists on disk" (Test-Path $pPath) $pPath
-
-        # Check repos exist
-        if ((Test-Path $wsYaml) -and (Test-Path $pPath)) {
-            $wsContent = Get-Content $wsYaml -Raw
+        if ((Test-Path $workspaceYaml) -and (Test-Path $projectRoot)) {
+            $workspaceContent = Get-Content $workspaceYaml -Raw
             $repoNames = @()
-            $pathMatches = [regex]::Matches($wsContent, 'path:\s+(\S+)')
-            foreach ($m in $pathMatches) {
-                $repoName = $m.Groups[1].Value
+            $pathMatches = [regex]::Matches($workspaceContent, 'path:\s+([^\r\n]+)')
+            foreach ($match in $pathMatches) {
+                $repoName = $match.Groups[1].Value.Trim()
                 if ($repoName -notmatch '\{') {
                     $repoNames += $repoName
                 }
             }
 
-            $existCount = 0
-            $missingRepos = @()
-            foreach ($r in $repoNames) {
-                $repoPath = Join-Path $pPath $r
-                if (Test-Path $repoPath) { $existCount++ }
-                else { $missingRepos += $r }
-            }
-
-            $total = $repoNames.Count
-            if ($total -gt 0) {
-                Write-Check "Project '$pName' repos ($existCount/$total on disk)" ($existCount -eq $total)
-                if ($missingRepos.Count -gt 0 -and $Verbose) {
-                    foreach ($mr in $missingRepos) {
-                        Write-Host "         Missing: $mr" -ForegroundColor Yellow
-                    }
+            if ($repoNames.Count -gt 0) {
+                foreach ($repoName in $repoNames) {
+                    $repoPath = Join-Path $projectRoot $repoName
+                    Write-Check "Repo '$projectKey/$repoName' exists" (Test-Path $repoPath) $repoPath
                 }
             }
         }
-    } else {
-        Write-Warn "Project '$pName' has no path in settings.local.yaml"
     }
 }
 
-# =========================================================================
-Write-Section "Pi Agents"
+Write-Section "Docs"
+Write-Check "README.md exists" (Test-Path (Join-Path $cr3wRoot "README.md"))
+Write-Check "docs/setup.md exists" (Test-Path (Join-Path $cr3wRoot "docs/setup.md"))
+Write-Check "docs/agent-development.md exists" (Test-Path (Join-Path $cr3wRoot "docs/agent-development.md"))
 
-$agentsDir = Join-Path (Join-Path $cr3wRoot ".pi") "agents"
-if (Test-Path $agentsDir) {
-    $agentFiles = Get-ChildItem -Path $agentsDir -Filter "*.md" | Where-Object { $_.Name -notmatch '\.chain\.md$' }
-    $chainFiles = Get-ChildItem -Path $agentsDir -Filter "*.chain.md"
-
-    Write-Check "Pi agents directory exists" $true
-    Write-Check "Agent files found ($($agentFiles.Count))" ($agentFiles.Count -gt 0)
-
-    if ($Verbose) {
-        foreach ($a in $agentFiles) {
-            Write-Host "         Agent: $($a.BaseName)" -ForegroundColor Gray
-        }
-    }
-
-    Write-Check "Chain files found ($($chainFiles.Count))" ($chainFiles.Count -gt 0)
-
-    if ($Verbose) {
-        foreach ($c in $chainFiles) {
-            $cName = $c.Name -replace '\.chain\.md$', ''
-            Write-Host "         Chain: $cName" -ForegroundColor Gray
-        }
-    }
-} else {
-    Write-Check "Pi agents directory exists" $false "Expected: .pi/agents/"
-}
-
-# =========================================================================
-Write-Section "Pi Skills"
-
-$skillsDir = Join-Path (Join-Path $cr3wRoot ".pi") "skills"
-if (Test-Path $skillsDir) {
-    $skillDirs = Get-ChildItem -Path $skillsDir -Directory
-    Write-Check "Pi skills directory exists" $true
-    Write-Check "Skills found ($($skillDirs.Count))" ($skillDirs.Count -gt 0)
-
-    foreach ($s in $skillDirs) {
-        $skillMd = Join-Path $s.FullName "SKILL.md"
-        Write-Check "Skill '$($s.Name)' has SKILL.md" (Test-Path $skillMd)
-    }
-} else {
-    Write-Check "Pi skills directory exists" $false "Expected: .pi/skills/"
-}
-
-# =========================================================================
-Write-Section "Pi Settings"
-
-$piSettings = Join-Path (Join-Path $cr3wRoot ".pi") "settings.json"
-Write-Check ".pi/settings.json exists" (Test-Path $piSettings)
-
-# =========================================================================
-Write-Section "Templates"
-
-$templatesDir = Join-Path $cr3wRoot "templates"
-if (Test-Path $templatesDir) {
-    $templateFiles = Get-ChildItem -Path $templatesDir -Filter "*.md"
-    Write-Check "Templates directory exists" $true
-    Write-Check "Template files found ($($templateFiles.Count))" ($templateFiles.Count -gt 0)
-} else {
-    Write-Check "Templates directory exists" $false "Expected: templates/"
-}
-
-# =========================================================================
-Write-Section "Scripts"
-
-$scriptsDir = Join-Path $cr3wRoot "scripts"
-Write-Check "resolve-config.ps1 exists" (Test-Path (Join-Path $scriptsDir "resolve-config.ps1"))
-Write-Check "generate-weekly-report.ps1 exists" (Test-Path (Join-Path $scriptsDir "generate-weekly-report.ps1"))
-Write-Check "scan-repos.ps1 exists" (Test-Path (Join-Path $scriptsDir "scan-repos.ps1"))
-Write-Check "parse-git-tickets.ps1 exists" (Test-Path (Join-Path $scriptsDir "parse-git-tickets.ps1"))
-Write-Check "get-git-tags.ps1 exists" (Test-Path (Join-Path $scriptsDir "get-git-tags.ps1"))
-Write-Check "get-git-diff-files.ps1 exists" (Test-Path (Join-Path $scriptsDir "get-git-diff-files.ps1"))
-
-# =========================================================================
 Write-Host ""
 Write-Host "  Results" -ForegroundColor White
 Write-Host "  -------" -ForegroundColor White
 Write-Host "  Passed:   $passed" -ForegroundColor Green
 if ($warnings -gt 0) { Write-Host "  Warnings: $warnings" -ForegroundColor Yellow }
 if ($errors -gt 0) { Write-Host "  Failed:   $errors" -ForegroundColor Red }
-
-if ($errors -eq 0 -and $warnings -eq 0) {
-    Write-Host ""
-    Write-Host "  All checks passed. CR3W is ready to use." -ForegroundColor Green
-} elseif ($errors -eq 0) {
-    Write-Host ""
-    Write-Host "  Setup is functional with $warnings warning(s)." -ForegroundColor Yellow
-} else {
-    Write-Host ""
-    Write-Host "  Setup has $errors issue(s). See details above." -ForegroundColor Red
-}
-
 Write-Host ""
 exit $errors

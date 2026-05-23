@@ -22,7 +22,7 @@ core sample management (Unity), and dairy analytics.
 
 ## Important Context for Agents
 - All APIs follow CQRS pattern via CDS-CQRS
-- UI apps share components from CDS-UI-Library — check there before creating new components
+- UI apps share components from CDS-UI-Library - check there before creating new components
 - Infrastructure uses Azure Bicep templates, deployed via Azure DevOps pipelines
 - Windows integration services are packaged as MSIX for distribution
 - Database connections use DigiCert Global Root G2 certificates (per environment)

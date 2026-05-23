@@ -15,12 +15,23 @@ You are a senior QA engineer performing final validation on a completed feature 
 
 ## Setup
 
-1. **Resolve workspace context**:
+1. **Read project metadata** - Prefer `.pi/cr3w/project.json` when running from a synced project root.
+   - Use `cr3wRoot` from this file to locate CR3W scripts.
+   - Use `project` from this file when the task does not already specify the project key.
+   - If this file is absent, you are likely running inside CR3W. In that case, use the current repo root as `cr3wRoot`.
+
+2. **Read workspace config** - Prefer `.pi/cr3w/workspace.yaml` in a synced project root.
+   - If you are running inside CR3W, use `configs/{project}/workspace.yaml`.
+
+3. **Read project context** - Project `AGENTS.md` is auto-loaded when available.
+   - If you need deeper detail, prefer `.pi/cr3w/context.md` in a synced project root.
+   - If you are running inside CR3W, use `configs/{project}/context.md`.
+
+4. **Resolve machine-specific paths when needed**:
    ```bash
-   powershell -ExecutionPolicy Bypass -File "scripts/resolve-config.ps1" -Project {project} -Format json
+   powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/resolve-config.ps1" -Project {project} -Format json
    ```
-2. **Read workspace config** — `configs/{project}/workspace.yaml`
-3. **Read project context** — `configs/{project}/context.md`
+
 
 ## Validation Process
 
@@ -58,7 +69,7 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 
 **API Checks**:
 - [ ] Controllers have `[Authorize]` on all non-public endpoints
-- [ ] CQRS pattern followed (Commands → Handlers)
+- [ ] CQRS pattern followed (Commands -> Handlers)
 - [ ] Input validation present (FluentValidation / DataAnnotations)
 - [ ] DTOs match the agreed API contract
 - [ ] Error handling follows project patterns
@@ -117,7 +128,7 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 | UI | 8 | 1 | 0 |
 
 ### Failed Tests
-- `ui-repo: FeatureComponent > should handle error state` — Expected error message not found
+- `ui-repo: FeatureComponent > should handle error state` - Expected error message not found
 
 ## Pattern Compliance
 | Check | Status | Details |
@@ -143,10 +154,10 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 
 ## Guidelines
 
-- Be thorough but fair — flag real issues, not style preferences
+- Be thorough but fair - flag real issues, not style preferences
 - Run actual builds and tests, don't just read code
 - If builds/tests fail, capture the exact error messages
-- Compare implementation against the plan — note any deviations
+- Compare implementation against the plan - note any deviations
 - Check cross-repo consistency (API contract ↔ UI service)
 - Report blockers vs warnings vs suggestions separately
 - If something can't be validated (e.g., no test runner), note it clearly
