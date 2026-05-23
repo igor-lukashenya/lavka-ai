@@ -1,151 +1,97 @@
 # Setup Guide
 
 How to set up CR3W on a new machine.
-CR3W is read as crew.
-
-## Goal
-
-Use CR3W as the source-of-truth for your shared Pi crew, but launch Pi from the real project root for day-to-day work.
 
 ## Prerequisites
 
-- Git
-- PowerShell
-- Pi
-- At least one configured model/provider in Pi
+- [Pi](https://pi.dev) installed (`npm install -g @earendil-works/pi-coding-agent`)
+- Git installed
+- A terminal that supports Pi (Windows Terminal, iTerm2, Kitty, etc.)
 
-## Step 1 - Clone CR3W
+## Install CR3W
 
-```powershell
-git clone <repo-url> "C:/My Projects/cr3w"
-cd "C:/My Projects/cr3w"
+### From git (recommended)
+
+```bash
+pi install git:github.com/your-org/cr3w
 ```
 
-The path can change. CR3W scripts resolve the repo root dynamically.
+### From local path (for development)
 
-## Step 2 - Bootstrap the runtime
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1
+```bash
+pi install /path/to/cr3w
 ```
 
-This seeds missing local config files from tracked templates and generates the shared Pi runtime under `~/.pi/agent/`.
+### Verify installation
 
-## Step 3 - Fill in local machine config
+```bash
+pi list
+```
 
-Edit:
-- `.local/machine.projects.json`
-- `.local/user.settings.local.json`
-- optionally `.local/pi.settings.local.json`
+You should see cr3w in the package list.
 
-### Example `.local/machine.projects.json`
+## First-Time Machine Setup
+
+When you first install CR3W on a new machine, the machine config file (`~/.pi/agent/cr3w.json`) won't exist yet. It gets created automatically when you run `/cr3w:onboard` for the first time.
+
+You can also create it manually:
 
 ```json
 {
-  "projects": {
-    "nutrient-analysis": "C:/Cargill/Nutrient Analysis",
-    "galleon": "C:/Cargill/Galleon",
-    "dairy-enteligen": "C:/Cargill/Dairy Enteligen",
-    "cds-shared": "C:/Cargill/CDS"
-  }
+  "obsidianVault": "/path/to/your/obsidian/vault",
+  "gitAuthor": "YourGitUsername",
+  "projects": {}
 }
 ```
 
-### Example `.local/user.settings.local.json`
+## Onboard a Project
 
-```json
-{
-  "paths": {
-    "obsidian_vault": "C:/Users/YourName/Documents/Knowledge Base"
-  },
-  "git": {
-    "author": "YourName"
-  }
-}
-```
-
-### Optional `.local/pi.settings.local.json`
-
-```json
-{
-  "theme": "dark"
-}
-```
-
-## Step 4 - Re-run bootstrap
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1
-```
-
-This now syncs project overlays into the mapped project roots.
-
-## Step 5 - Validate
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-doctor.ps1
-powershell -ExecutionPolicy Bypass -File scripts/validate-setup.ps1
-```
-
-## Step 6 - Launch Pi from the real project root
-
-Examples:
-
-```powershell
-cd "C:/Cargill/Nutrient Analysis"
-pi
-
-cd "C:/Cargill/Galleon"
+```bash
+cd /path/to/my-project
 pi
 ```
 
-Do not use CR3W as the default cwd for project coding sessions unless you are explicitly maintaining the crew itself.
-
-## How the runtime is layered
-
-### Global shared runtime
-Generated in `~/.pi/agent/` from:
-- `configs/global/AGENTS.md`
-- `configs/global/settings.shared.json`
-- `.pi/agents/`
-- `.pi/chains/`
-- `.pi/skills/`
-
-### Project runtime
-Generated in each mapped project root from:
-- `configs/<project>/overlay/`
-- `configs/<project>/context.md`
-- `configs/<project>/workspace.yaml`
-
-This gives each project:
-- project-local sessions
-- project `AGENTS.md`
-- project `.pi/settings.json`
-- local copies of deeper CR3W context in `.pi/cr3w/`
-
-## Updating the setup later
-
-### Shared crew changed
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1
+Then in Pi:
+```
+/cr3w:onboard
 ```
 
-### Only one project's overlay changed
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-sync-projects.ps1 -Project nutrient-analysis
+This will:
+1. Scan the project directory
+2. Ask you a few questions (project name, customer, Jira key, etc.)
+3. Generate `.pi/cr3w/workspace.yaml`, `.pi/cr3w/context.md`, `AGENTS.md`
+4. Register the project in `~/.pi/agent/cr3w.json`
+
+For quick setup without questions:
+```
+/cr3w:init
 ```
 
-### Dry run
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1 -WhatIf
+## Verify Setup
+
+```
+/cr3w:doctor
 ```
 
-## Project path differences across machines
+## Updating CR3W
 
-This is supported by design.
+```bash
+pi update
+```
 
-Your work machine and home machine can map different subsets of projects. Missing projects are skipped. The source-of-truth stays in CR3W, while `.local/machine.projects.json` decides which real project roots exist on the current machine.
+Or to update only cr3w:
+```bash
+pi update /path/to/cr3w
+```
 
-## Local settings rule
+## For Team Members
 
-Use `.local/*.json` for machine-specific CR3W and Pi runtime data.
+Once a project is onboarded, commit the `.pi/cr3w/` directory and `AGENTS.md` to the project repo. New team members just need to install CR3W and the project config is already there.
+
+```bash
+# New team member
+pi install git:github.com/your-org/cr3w
+git clone <project-repo>
+cd <project>
+# Ready to use /research, /implement, /weekly-report, etc.
+```

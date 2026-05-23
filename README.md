@@ -1,188 +1,349 @@
-# CR3W
+# CR3W - Pi Development Toolkit
 
-CR3W is read as crew.
-It is the source-of-truth repo for your shared Pi crew.
+CR3W (crew) is a [Pi](https://pi.dev) package that provides shared skills, prompts, agents, and workflows for software development teams. Install it once and get a complete toolkit for feature implementation, bug fixing, code review, reporting, and project management across .NET, React, and Angular projects.
 
-It lets you:
-- keep shared agents, chains, and skills in one repo
-- launch Pi from the real project root so sessions stay project-scoped
-- add project-specific overlays without forking the whole setup
-- restore a new machine with a clone plus one bootstrap command
+## Quick Start
 
-## Recommended Workflow
+```bash
+# Install CR3W
+pi install git:github.com/your-org/cr3w
 
-### Daily work
-- Edit shared crew in `cr3w/.pi/`
-- Edit project-specific overrides in `cr3w/configs/<project>/overlay/`
-- Run Pi from the real project root, for example:
-  - `C:/Cargill/Nutrient Analysis`
-  - `C:/Cargill/Galleon`
-  - `C:/Cargill/Dairy Enteligen`
-  - `C:/Cargill/CDS`
+# Install required companion packages
+pi install npm:pi-sub-agent
+pi install npm:pi-skillful
+pi install npm:@eko24ive/pi-ask
+```
 
-### Why
-This keeps:
-- `/resume` scoped to the current project
-- file search and relative paths correct
-- project `AGENTS.md` and `.pi/settings.json` active
-- shared crew available everywhere through the user runtime
+Then in any project:
+```bash
+cd /path/to/my-project
+pi
+/cr3w:onboard
+```
 
-## Runtime Architecture
+## Required Packages
 
-### Source-of-truth in this repo
-- `./.pi/agents/` - shared agents
-- `./.pi/chains/` - shared saved workflows
-- `./.pi/skills/` - shared skills
-- `./configs/global/` - global AGENTS and shared Pi settings
-- `./configs/<project>/overlay/` - project-specific runtime files
-- `./configs/<project>/context.md` - deeper project context
-- `./configs/<project>/workspace.yaml` - project workspace metadata
+CR3W works standalone for basic skills and prompts, but the full workflow experience requires these companion packages:
 
-### Generated runtime on each machine
-- `~/.pi/agent/AGENTS.md`
-- `~/.pi/agent/settings.json`
-- `~/.pi/agent/agents/` -> junction or copied fallback from `cr3w/.pi/agents/`
-- `~/.pi/agent/chains/` -> junction or copied fallback from `cr3w/.pi/chains/`
-- `~/.pi/agent/skills/` -> junction or copied fallback from `cr3w/.pi/skills/`
+| Package | Purpose | Install |
+|---------|---------|---------|
+| **[pi-sub-agent](https://www.npmjs.com/package/pi-sub-agent)** | Multi-agent delegation - runs scout, planner, worker, reviewer as subprocesses. Powers chain workflows like `/implement` and `/fix-bug`. | `pi install npm:pi-sub-agent` |
+| **[pi-skillful](https://www.npmjs.com/package/pi-skillful)** | Inline skill invocation anywhere in prompts (e.g. `/skill:cqrs-dotnet` mid-sentence). Skill visibility toggles. | `pi install npm:pi-skillful` |
+| **[@eko24ive/pi-ask](https://www.npmjs.com/package/@eko24ive/pi-ask)** | Interactive `ask_user` clarification tool - lets agents ask structured questions during onboarding and planning. | `pi install npm:@eko24ive/pi-ask` |
 
-### Generated runtime per project
-For each mapped project root, CR3W syncs:
-- `AGENTS.md`
-- `.pi/settings.json`
-- `.pi/cr3w/context.md`
-- `.pi/cr3w/workspace.yaml`
-- `.pi/cr3w/project.json`
-- `.pi/cr3w.manifest.json`
+### Recommended Extensions
 
-Project session files stay local in the real project root under `.pi/sessions/`.
+These are optional but improve the CR3W experience:
 
-## Portable Local Configuration
+| Extension | Purpose | Location |
+|-----------|---------|----------|
+| `dotnet-tools.ts` | Registers `dotnet_check` tool for build/test from the LLM | `~/.pi/agent/extensions/` |
+| `git-checkpoint.ts` | Creates git stash checkpoints before each agent turn | `~/.pi/agent/extensions/` |
+| `build-guard.ts` | Auto-checks builds after file edits | `~/.pi/agent/extensions/` |
+| `session-auto-name.ts` | Names sessions from first user message | `~/.pi/agent/extensions/` |
+| `project-context-status.ts` | Shows project name in footer | `~/.pi/agent/extensions/` |
 
-Machine-specific data is stored in `./.local/` and is gitignored.
+### Recommended Settings
 
-### `.local/machine.projects.json`
-Maps CR3W project keys to real project roots on the current machine.
+Add to `~/.pi/agent/settings.json` for optimal chain/subagent behavior:
 
-Example:
 ```json
 {
+  "defaultProvider": "github-copilot",
+  "defaultModel": "claude-opus-4.6",
+  "defaultThinkingLevel": "high",
+  "subagents": {
+    "agentOverrides": {
+      "worker": {
+        "model": "github-copilot/claude-sonnet-4",
+        "fallbackModels": ["github-copilot/gpt-4o"]
+      },
+      "scout": {
+        "model": "github-copilot/claude-sonnet-4",
+        "fallbackModels": ["github-copilot/gpt-4o"]
+      },
+      "reviewer": {
+        "model": "github-copilot/claude-sonnet-4",
+        "fallbackModels": ["github-copilot/gpt-4o"]
+      },
+      "planner": {
+        "model": "github-copilot/claude-sonnet-4",
+        "fallbackModels": ["github-copilot/gpt-4o"]
+      },
+      "researcher": {
+        "model": "github-copilot/claude-sonnet-4",
+        "fallbackModels": ["github-copilot/gpt-4o"]
+      }
+    }
+  }
+}
+```
+
+## Setting Up a New Project
+
+### Interactive (recommended)
+
+```bash
+cd /path/to/my-project
+pi
+/cr3w:onboard
+```
+
+This scans the directory, asks questions, and generates:
+- `.pi/cr3w/workspace.yaml` - project repos, tech stack, destinations
+- `.pi/cr3w/context.md` - domain context for agents
+- `AGENTS.md` - project-level instructions for Pi
+- `.pi/settings.json` - Pi session config
+- `~/.pi/agent/cr3w.json` - machine-level project registry (created on first use)
+
+### Quick Init (no questions)
+
+```bash
+/cr3w:init [project-name]
+```
+
+Auto-detects everything and generates config with sensible defaults.
+
+### Health Check
+
+```bash
+/cr3w:doctor
+```
+
+Validates config, paths, and repo availability.
+
+## Available Commands
+
+### Extension Commands (from CR3W extension)
+
+| Command | Description |
+|---------|-------------|
+| `/cr3w:onboard` | Interactive project setup wizard |
+| `/cr3w:init` | Quick init with auto-detected defaults |
+| `/cr3w:doctor` | Validate CR3W setup and health |
+| `/cr3w:report` | Generate weekly report |
+
+### Single-Step Workflows (prompt templates)
+
+| Command | Description |
+|---------|-------------|
+| `/research <feature>` | Research a feature - explore codebase, find patterns |
+| `/plan <feature>` | Plan implementation with detailed steps |
+| `/investigate <topic>` | Deep technical investigation |
+| `/bug <description>` | Investigate a bug - trace root cause |
+| `/ticket <feature>` | Write a Jira story or ticket |
+| `/review [branch]` | Generate code review checklist |
+| `/scan [path]` | Scan project structure and detect tech stack |
+| `/onboard <path>` | Onboard a new project (prompt-based) |
+| `/standup [project]` | Daily standup log from git activity |
+| `/release <refs>` | Release notes from git tags |
+
+### Multi-Step Workflows (chain prompts)
+
+These orchestrate multiple agents in sequence. With `pi-sub-agent` installed, chains can delegate to specialized sub-processes:
+
+| Command | Description | Chain |
+|---------|-------------|-------|
+| `/implement <feature>` | Full feature lifecycle | research -> plan -> implement UI + API -> test -> validate |
+| `/implement-api <feature>` | API-only feature | research -> plan -> backend -> test -> validate |
+| `/fix-bug <bug>` | Bug fix lifecycle | investigate -> root cause -> fix -> regression test |
+| `/full-feature <feature>` | Discovery to delivery | investigate -> design -> implement -> test |
+| `/investigate-and-plan <feature>` | Research to tickets | research -> findings -> design -> Jira tickets |
+| `/design <feature>` | Design phase | create design from research -> generate tickets |
+| `/do-ticket <ticket>` | Implement a ticket | read design -> plan -> implement -> test -> validate |
+| `/pre-release <project> <refs>` | Release readiness | review -> audit -> release notes -> readiness |
+| `/weekly-report <project>` | Engineering report | resolve workspace -> scan git logs -> generate report |
+| `/end-of-week [projects]` | Weekly synthesis | status reports -> personal synthesis |
+
+## Available Skills
+
+Skills load automatically when the task matches, or invoke explicitly with `/skill:name`:
+
+| Skill | Use When |
+|-------|----------|
+| `cqrs-dotnet` | Implementing backend features in .NET CQRS projects (CDS-CQRS, CDS-URF) |
+| `service-layer-dotnet` | Implementing backend features in traditional service/repository .NET projects |
+| `react-ui` | Implementing React frontend features with TypeScript |
+| `angular-ui` | Implementing Angular frontend features with TypeScript |
+| `dotnet-testing` | Writing .NET tests with xUnit, NSubstitute/Moq |
+| `workspace-integration` | Understanding project structure, resolving paths and destinations |
+| `na-story-writer` | Creating Jira stories specifically for Nutrient Analysis project |
+
+## Architecture
+
+### How It Works
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  You type: /implement Add user filtering to admin page      │
+└─────────────────────────────────────────┬───────────────────┘
+                                          │
+                                          ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Prompt template (prompts/implement.md) expands             │
+│  -> Uses cr3w_resolve tool to find package root             │
+│  -> Reads chain definition from chains/                     │
+│  -> Reads agent instructions from agents/                   │
+└─────────────────────────────────────────┬───────────────────┘
+                                          │
+                                          ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Chain executes sequentially:                               │
+│  1. workspace-resolver  (reads .pi/cr3w/workspace.yaml)     │
+│  2. feature-researcher  (explores codebase)                 │
+│  3. feature-planner     (creates implementation plan)       │
+│  4. ui-worker           (implements frontend)               │
+│  5. api-worker          (implements backend)                │
+│  6. test-writers        (writes tests)                      │
+│  7. feature-validator   (verifies everything)               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Package Structure
+
+```
+cr3w/
+  package.json          Pi package manifest (zero dependencies)
+  AGENTS.md             Global agent context (auto-loaded by Pi)
+  README.md             This file
+
+  extensions/cr3w/      TypeScript extension
+    index.ts            Commands (/cr3w:*) + cr3w_resolve tool
+
+  skills/               7 skills (auto-discovered by Pi)
+    cqrs-dotnet/          .NET CQRS patterns
+    service-layer-dotnet/ .NET service layer patterns
+    react-ui/             React implementation patterns
+    angular-ui/           Angular implementation patterns
+    dotnet-testing/       .NET testing patterns
+    workspace-integration/ Project config resolution
+    na-story-writer/      Nutrient Analysis story creation
+
+  prompts/              20 prompt templates (invoked with /name)
+    research.md  plan.md  investigate.md  bug.md  ticket.md
+    implement.md  fix-bug.md  full-feature.md  weekly-report.md ...
+
+  agents/               28 agent instruction sets
+    feature-researcher.md  feature-planner.md  reporter.md
+    bug-investigator.md  designer.md  jira-writer.md ...
+
+  chains/               14 multi-step workflow definitions
+    feature-implementation.chain.md
+    bug-fix.chain.md
+    weekly-report.chain.md ...
+
+  templates/            Project scaffolding
+    workspace.yaml  context.md  AGENTS.md
+```
+
+### Configuration Layers
+
+| Layer | Location | Purpose |
+|-------|----------|---------|
+| **Machine** | `~/.pi/agent/cr3w.json` | Obsidian vault path, git author, project path registry |
+| **Project** | `<project>/.pi/cr3w/workspace.yaml` | Repos, tech stack, destinations |
+| **Project** | `<project>/.pi/cr3w/context.md` | Domain knowledge, architecture notes |
+| **Project** | `<project>/AGENTS.md` | Pi-level project instructions |
+| **Package** | `<cr3w>/agents/*.md` | Shared agent behaviors |
+| **Package** | `<cr3w>/chains/*.md` | Shared workflow recipes |
+
+## Machine Configuration
+
+Machine-specific settings live in `~/.pi/agent/cr3w.json`:
+
+```json
+{
+  "obsidianVault": "/path/to/your/obsidian/vault",
+  "gitAuthor": "YourGitUsername",
   "projects": {
-    "nutrient-analysis": "C:/Cargill/Nutrient Analysis",
-    "galleon": "C:/Cargill/Galleon",
-    "dairy-enteligen": "C:/Cargill/Dairy Enteligen",
-    "cds-shared": "C:/Cargill/CDS"
+    "my-project": "/path/to/my-project",
+    "another-project": "/path/to/another"
   }
 }
 ```
 
-### `.local/user.settings.local.json`
-Holds CR3W machine-specific values used by workspace and reporting scripts.
+This file is auto-created during `/cr3w:onboard`. The `projects` map lets CR3W resolve `{project_path}` placeholders in workspace configs across different machines.
 
-Example:
-```json
-{
-  "paths": {
-    "obsidian_vault": "C:/Users/YourName/Documents/Knowledge Base"
-  },
-  "git": {
-    "author": "YourName"
-  }
-}
+## For Teams
+
+### Sharing project config
+
+Once a project is onboarded, commit the generated files to the project repo:
+
+```bash
+git add .pi/cr3w/ AGENTS.md .pi/settings.json .pi/.gitignore
+git commit -m "Add CR3W project config"
 ```
 
-### `.local/pi.settings.local.json`
-Optional machine-specific Pi settings that merge into generated `~/.pi/agent/settings.json`.
+### New team member setup
 
-Example:
-```json
-{
-  "theme": "dark"
-}
+```bash
+# One-time: install CR3W + companion packages
+pi install git:github.com/your-org/cr3w
+pi install npm:pi-sub-agent
+pi install npm:pi-skillful
+pi install npm:@eko24ive/pi-ask
+
+# Clone the project (config is already committed)
+git clone <project-repo>
+cd my-project
+pi
+# Ready to use /research, /implement, /weekly-report, etc.
 ```
 
-## Bootstrap and Sync
+The only machine-specific step is that `~/.pi/agent/cr3w.json` gets created on first `/cr3w:onboard` - or team members can create it manually with their local paths.
 
-### First-time setup on a machine
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1
+## Development
+
+### Working on CR3W locally
+
+```bash
+# Install as local package (changes reflect immediately)
+pi install /path/to/cr3w
+
+# Or run Pi from the cr3w directory
+cd /path/to/cr3w
+pi
+
+# After modifying files, reload without restart
+/reload
 ```
 
-What it does:
-1. seeds missing `.local/*.json` from tracked templates
-2. generates `~/.pi/agent/AGENTS.md`
-3. generates `~/.pi/agent/settings.json`
-4. creates junctions for shared agents, chains, and skills, with copy fallback
-5. syncs project overlays into mapped project roots
+### Adding a new skill
 
-### Sync only project overlays
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-sync-projects.ps1
-```
+1. Create `skills/<skill-name>/SKILL.md` with frontmatter (`name`, `description`)
+2. Add instructions and reference docs in the skill directory
+3. `/reload` to pick it up
 
-### Dry run
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-bootstrap.ps1 -WhatIf
-powershell -ExecutionPolicy Bypass -File scripts/pi-sync-projects.ps1 -WhatIf
-```
+### Adding a new prompt
 
-### Inspect runtime state
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/pi-doctor.ps1
-powershell -ExecutionPolicy Bypass -File scripts/validate-setup.ps1
-```
+1. Create `prompts/<name>.md` with frontmatter (`description`, optional `argument-hint`)
+2. Reference agents via cr3w_resolve pattern
+3. `/reload` to pick it up
 
-## Project Overlays
+### Adding a new agent
 
-Project overlays are intentionally small.
+1. Create `agents/<name>.md` with agent instructions
+2. Reference it from a prompt or chain
+3. `/reload` to pick it up
 
-Use them for:
-- project `AGENTS.md`
-- project `.pi/settings.json`
-- project-only agents, chains, or skills
-- project-specific constraints and warnings
+## Migration from Old CR3W
 
-Do not put shared crew into project overlays unless that project truly needs a different version.
+If you used the previous PowerShell-based CR3W:
 
-## Deep Project Context
+| Old | New |
+|-----|-----|
+| `pi-bootstrap.ps1` | `pi install /path/to/cr3w` |
+| `pi-sync-projects.ps1` | Not needed - config lives in projects |
+| `resolve-config.ps1` | `cr3w_resolve` tool (in extension) |
+| `pi-doctor.ps1` | `/cr3w:doctor` |
+| `.local/machine.projects.json` | `~/.pi/agent/cr3w.json` |
+| `configs/<project>/` (central) | `<project>/.pi/cr3w/` (per-project) |
+| Junction-based runtime | Pi native package system |
+| Windows-only (PS1) | Cross-platform (TypeScript) |
 
-Each synced project receives:
-- `.pi/cr3w/context.md`
-- `.pi/cr3w/workspace.yaml`
+The `legacy/` directory contains old scripts and configs for reference during migration.
 
-This means the real project root can stay self-contained at runtime without hardcoding the CR3W path inside generated project files.
+## License
 
-## Restore on a New Machine
-
-1. clone CR3W anywhere
-2. run `scripts/pi-bootstrap.ps1`
-3. edit `.local/machine.projects.json`
-4. edit `.local/user.settings.local.json`
-5. optionally edit `.local/pi.settings.local.json`
-6. rerun `scripts/pi-bootstrap.ps1`
-
-Missing projects on that machine are fine. Only mapped projects are synced.
-
-## Convenience Launcher
-
-Load `scripts/pi-projects.ps1` in your PowerShell profile:
-
-```powershell
-. "C:/My Projects/cr3w/scripts/pi-projects.ps1"
-```
-
-Available helpers:
-- `pi-project <key>`
-- `pi-na`
-- `pi-gal`
-- `pi-de`
-- `pi-cds`
-- `pi-cr3w`
-- `pi-list`
-
-## Local Runtime Rule
-
-Machine-specific CR3W data now lives in `.local/`.
-Use:
-- `.local/machine.projects.json`
-- `.local/user.settings.local.json`
-- optional `.local/pi.settings.local.json`
+MIT

@@ -1,26 +1,16 @@
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Secrets — never commit credentials
-secrets/
-*.env
-.env.*
-
-# Session/cache files
-.copilot/
-.claude/
-__pycache__/
-*.pyc
-
-# Local overrides
+# Machine-specific local config (each user creates their own)
 .local/
-*.local.yaml
-*.local.json
+
+# Pi sessions
+.pi/sessions/
+
+# Node modules (installed by pi on package install)
+node_modules/
+
+# Backups created by old sync scripts
+cr3w-backups/
+
+# Legacy files kept for migration reference
+# (uncomment to exclude from git if no longer needed)
+# legacy/
+# docs/archive/

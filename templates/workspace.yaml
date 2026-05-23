@@ -1,0 +1,46 @@
+# =============================================================================
+# Project Workspace Configuration
+# =============================================================================
+# This file defines a project with its repos, tech stack, and destinations.
+# It lives at: <project-root>/.pi/cr3w/workspace.yaml
+#
+# Placeholders:
+#   {project_path}  - resolved from machine config (~/.pi/agent/cr3w.json)
+#   {vault_path}    - Obsidian vault path from machine config
+# =============================================================================
+
+project: "PROJECT_NAME"
+description: "Short description of the project"
+customer: ""
+
+base_path: "{project_path}"
+
+# Repos in this project
+repos:
+  # - name: Example-API
+  #   path: Example-API          # Relative to base_path
+  #   tech: [".NET", "C#"]
+  #   type: api                  # api | ui | lib | service | infra
+  # - name: Example-UI
+  #   path: Example-UI
+  #   tech: ["React", "TypeScript"]
+  #   type: ui
+
+# Optional: shared library dependencies from other projects
+# shared_dependencies:
+#   - cds-shared
+
+# Optional: output destinations
+# destinations:
+#   obsidian:
+#     vault: "{vault_path}"
+#     base: "3 Projects/PROJECT_NAME"
+#   jira:
+#     base_url: "https://example.atlassian.net"
+#     project_key: "PROJ"
+
+# Optional: task management integration
+# task_management:
+#   tool: "jira"                # jira | azure-devops | github | none
+#   project_key: "PROJ"
+#   base_url: "https://example.atlassian.net"
