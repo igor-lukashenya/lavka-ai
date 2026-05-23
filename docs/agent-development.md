@@ -5,7 +5,9 @@ How to create and organize shared and project-specific Pi resources in CR3W.
 ## Source-of-truth layers
 
 ### Shared resources
+
 Put reusable crew members here:
+
 - `.pi/agents/`
 - `.pi/chains/`
 - `.pi/skills/`
@@ -13,7 +15,9 @@ Put reusable crew members here:
 Use this layer for agents, chains, and skills that should be available in every project after bootstrap.
 
 ### Project overlays
+
 Put project-specific runtime files here:
+
 - `configs/<project>/overlay/AGENTS.md`
 - `configs/<project>/overlay/.pi/settings.json`
 - `configs/<project>/overlay/.pi/agents/`
@@ -76,6 +80,7 @@ When a project needs a tuned version of a shared agent, create an agent with the
 After sync, the real project root gets its own project-scoped override and Pi will prefer that over the shared user-scoped version.
 
 This is the preferred pattern for cases like:
+
 - one shared API agent
 - DE-specific CQRS rules
 - a future TypeScript backend project with different implementation expectations
@@ -83,6 +88,7 @@ This is the preferred pattern for cases like:
 ## Deep project context
 
 Keep deeper project context in:
+
 - `configs/<project>/context.md`
 - `configs/<project>/workspace.yaml`
 

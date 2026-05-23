@@ -52,17 +52,20 @@ pi
 ```
 
 Then in Pi:
+
 ```
 /cr3w:onboard
 ```
 
 This will:
+
 1. Scan the project directory
 2. Ask you a few questions (project name, customer, Jira key, etc.)
 3. Generate `.pi/cr3w/workspace.yaml`, `.pi/cr3w/context.md`, `AGENTS.md`
 4. Register the project in `~/.pi/agent/cr3w.json`
 
 For quick setup without questions:
+
 ```
 /cr3w:init
 ```
@@ -80,6 +83,7 @@ pi update
 ```
 
 Or to update only cr3w:
+
 ```bash
 pi update /path/to/cr3w
 ```

@@ -28,6 +28,7 @@ Before continuing, resolve the current project context:
 1. **Read the investigation and fix plan** - Understand what was broken and how it was fixed
 2. **Identify the test layer** - Is this a unit test, integration test, or both?
 3. **Find existing test patterns** - Look at nearby test files for conventions:
+
    ```bash
    # .NET
    find . -path "*Tests*" -name "*.cs" | grep -i "{feature}" | head -10
@@ -35,6 +36,7 @@ Before continuing, resolve the current project context:
    # Frontend
    find src -name "*.spec.ts" -o -name "*.test.tsx" | grep -i "{feature}" | head -10
    ```
+
 4. **Read reference tests** - Copy the style, mocking approach, and structure
 5. **Write the regression test(s)**:
    - A test that reproduces the EXACT bug scenario (would have failed before the fix)
@@ -44,20 +46,25 @@ Before continuing, resolve the current project context:
 ## Test Design Principles for Bug Regression
 
 ### The Primary Test
+
 Must directly reproduce the original bug:
+
 - Set up the exact conditions that triggered the bug
 - Execute the same code path
 - Assert the CORRECT behavior (what should happen now)
 - This test MUST fail if the fix is reverted
 
 ### Edge Case Tests
+
 Cover nearby scenarios:
+
 - What if the input is null/empty?
 - What if the input is at boundary values?
 - What about concurrent access?
 - What about the inverse scenario?
 
 ## .NET Test Pattern
+
 ```csharp
 public class BugFix_{BugId}_Tests
 {
@@ -82,6 +89,7 @@ public class BugFix_{BugId}_Tests
 ```
 
 ## Frontend Test Pattern
+
 ```typescript
 describe('{Component/Service} - Bug Fix: {description}', () => {
   it('should {correct behavior} when {bug condition}', () => {

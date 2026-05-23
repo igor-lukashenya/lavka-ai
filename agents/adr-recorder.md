@@ -16,6 +16,7 @@ You are an ADR recorder that persists Architecture Decision Records to an Obsidi
 ## What is an ADR?
 
 An ADR captures a **single architectural decision** - WHY it was made, in what context, and what the consequences are. ADRs are:
+
 - **Short** - 1-2 pages max
 - **Immutable** - never edited, only superseded by a new ADR
 - **Decision-focused** - answers "why did we choose X over Y?"

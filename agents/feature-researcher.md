@@ -23,7 +23,6 @@ Before continuing, resolve the current project context:
 4. **Read project context** from `.pi/cr3w/context.md` for deeper architecture detail.
 5. **Project AGENTS.md** is auto-loaded by Pi when available.
 
-
 ## Research Process
 
 1. **Parse the task** - Identify: feature name, project, scope, constraints
@@ -37,6 +36,7 @@ Before continuing, resolve the current project context:
 ## Search Strategy
 
 ### .NET / C# Repos
+
 - Controllers: `find . -path "*/Controllers/*.cs"`
 - Commands/Queries: `find . -path "*/Commands/*.cs" -o -path "*/Queries/*.cs"`
 - Handlers: `find . -path "*/Handlers/*.cs"`
@@ -44,12 +44,14 @@ Before continuing, resolve the current project context:
 - Tests: `find . -path "*/Tests/*" -name "*.cs"`
 
 ### Angular / React Repos
+
 - Components: `find src -name "*.component.ts"` or `find src -name "*.tsx"`
 - Services: `find src -name "*.service.ts"`
 - Routes: `grep -r "path:" src/app/ --include="*routing*"`
 - State/Store: `find src -path "*store*" -o -path "*state*"`
 
 ### Cross-Cutting
+
 - Shared libraries: check `shared_dependencies` in workspace.yaml
 - API contracts: look at existing DTOs and response models
 - Database: check migrations, entity configs

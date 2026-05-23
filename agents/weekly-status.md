@@ -28,9 +28,11 @@ Before continuing, resolve the current project context:
 1. **Parse the task** - Identify: project name(s), week (default: this week)
 2. **Calculate date range** - Monday to Sunday of the specified week
 3. **Scan ALL team git activity** - for each repo, run:
+
    ```bash
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo_path}" -StartDate "{monday}" -EndDate "{sunday_plus_1}" -TicketPattern "{project_key}-\d+"
    ```
+
    Do NOT filter by author - this is a TEAM report.
 4. **Read existing daily logs** - Check `{vault_path}/{obsidian_base}/Daily Notes/` for any daily logs from this week that may contain manual notes with extra context.
 5. **Group commits by feature/ticket** - Cluster related tickets and commits into logical features or work areas
@@ -49,6 +51,7 @@ The output MUST match this exact format (no frontmatter, no headers, just bullet
 ```
 
 ### Format Rules:
+
 - Each bullet starts with `- **Bold Feature Name:**` followed by prose
 - Group related tickets/commits under a single feature heading
 - Write in past tense, professional tone
@@ -59,6 +62,7 @@ The output MUST match this exact format (no frontmatter, no headers, just bullet
 - Just clean bullet points - exactly like the existing reports
 
 ### Bad Example (DON'T):
+
 ```
 ## Weekly Report
 - COR-20988: Implement new requirements for material mapping from LIFT
@@ -66,6 +70,7 @@ The output MUST match this exact format (no frontmatter, no headers, just bullet
 ```
 
 ### Good Example (DO):
+
 ```
 - **LIFT to NA Integration: Sample Registration:** Significant progress was made on the integration with LIFT. This included setting up provider-to-species-type mapping, adding LIFT-specific sample fields, creating the initial sample processing handler, and building a material mapping matrix with full management endpoints.
 - **UI Shared Packages:** The shared text editor component was migrated to the shared UI library with Storybook support and successfully integrated into the main application.

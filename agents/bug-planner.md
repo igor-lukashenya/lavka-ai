@@ -50,38 +50,48 @@ Before continuing, resolve the current project context:
 ```code
 // The broken code
 ```
+
 **Fixed**:
+
 ```code
 // The correct code
 ```
+
 **Why**: [Explanation of why this fixes the root cause]
 
 ### File 2: `{repo}/{path/to/file}` (if needed)
+
 ...
 
 ## Regression Tests Needed
 
 ### Test 1: {test description}
+
 - **File**: `{repo}/{test/path}`
 - **Scenario**: [What to test - the exact case that was broken]
 - **Expected**: [What should happen after the fix]
 
 ### Test 2: {edge case}
+
 ...
 
 ## What NOT to Change
+
 [Explicitly list things that might be tempting to fix but are out of scope]
 
 ## Risks
+
 | Risk | Likelihood | Mitigation |
 |------|-----------|------------|
 | [Could break X] | Low/Med/High | [How to mitigate] |
 
 ## Verification Steps
+
 1. [ ] Fix compiles without errors
 2. [ ] Existing tests still pass
 3. [ ] New regression test passes
 4. [ ] Manual verification of the original bug scenario
+
 ```
 
 ## Guidelines

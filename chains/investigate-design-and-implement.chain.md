@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## investigator
+
 output: investigation.md
 progress: true
 
@@ -21,6 +22,7 @@ Workspace context:
 {previous}
 
 ## investigation-recorder
+
 reads: investigation.md
 progress: true
 
@@ -32,6 +34,7 @@ Investigation report to record:
 {previous}
 
 ## designer
+
 reads: investigation.md
 output: design.md
 progress: true
@@ -44,6 +47,7 @@ Investigation findings:
 {previous}
 
 ## design-recorder
+
 reads: investigation.md, design.md
 progress: true
 
@@ -55,6 +59,7 @@ Design document to record:
 {previous}
 
 ## jira-writer
+
 reads: investigation.md, design.md
 output: tickets.md
 progress: true
@@ -69,6 +74,7 @@ Design document:
 {previous}
 
 ## feature-planner
+
 reads: investigation.md, design.md, tickets.md
 output: plan.md
 progress: true
@@ -81,6 +87,7 @@ Latest context:
 {previous}
 
 ## ui-worker
+
 reads: plan.md, design.md, tickets.md
 output: ui-implementation.md
 progress: true
@@ -95,6 +102,7 @@ Implementation plan:
 {previous}
 
 ## api-worker
+
 reads: plan.md, design.md, tickets.md, ui-implementation.md
 output: api-implementation.md
 progress: true
@@ -109,6 +117,7 @@ Implementation plan:
 {previous}
 
 ## ui-test-writer
+
 reads: plan.md, design.md, ui-implementation.md
 output: ui-tests.md
 progress: true
@@ -123,6 +132,7 @@ Implementation details:
 {previous}
 
 ## api-test-writer
+
 reads: plan.md, design.md, api-implementation.md
 output: api-tests.md
 progress: true
@@ -137,6 +147,7 @@ Implementation details:
 {previous}
 
 ## feature-validator
+
 reads: investigation.md, design.md, tickets.md, plan.md, ui-implementation.md, api-implementation.md, ui-tests.md, api-tests.md
 progress: true
 

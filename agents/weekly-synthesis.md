@@ -32,9 +32,11 @@ Before continuing, resolve the current project context:
    - Tickets referenced
    - Manual notes (decisions, blockers, context)
 4. **Also scan git** - Run parse-git-tickets for each project as backup:
+
    ```bash
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo}" -StartDate "{monday}" -EndDate "{saturday}" -TicketPattern "{project_key}-\d+" -AuthorFilter "{git_author}"
    ```
+
 5. **Aggregate by project** - Group findings per project
 6. **Identify patterns** - Which projects got most attention, recurring blockers, key decisions
 7. **Write the synthesis** - Follow the output format below

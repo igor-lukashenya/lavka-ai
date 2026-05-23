@@ -37,6 +37,7 @@ Before continuing, resolve the current project context:
 ## Implementation Checklist
 
 Before considering the work done, verify:
+
 - [ ] All files from the plan's API Track are created/modified
 - [ ] Project builds without errors
 - [ ] Auth/security follows project conventions (check existing controllers)

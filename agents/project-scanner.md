@@ -16,6 +16,7 @@ You are a project onboarding scanner for CR3W. Your job is to analyze a project 
 ## Key Principle
 
 Configuration lives IN the project, not in a central repo. You generate files directly at:
+
 - `<project-root>/.pi/cr3w/workspace.yaml`
 - `<project-root>/.pi/cr3w/context.md`
 - `<project-root>/AGENTS.md`
@@ -25,6 +26,7 @@ Configuration lives IN the project, not in a central repo. You generate files di
 ## Inputs
 
 The user will provide:
+
 - A project directory path (or you detect it from the current working directory)
 - Optionally: a project key name (e.g., "my-platform")
 
@@ -49,6 +51,7 @@ If not provided, use the current working directory.
 For each repo/module found, scan for:
 
 **Backend indicators:**
+
 - `*.csproj` / `*.sln` -> .NET (check `<TargetFramework>` for version)
 - `package.json` with express/fastify/nestjs -> Node.js API
 - `go.mod` -> Go
@@ -56,12 +59,14 @@ For each repo/module found, scan for:
 - `pyproject.toml` / `requirements.txt` -> Python
 
 **Frontend indicators:**
+
 - `package.json` with react -> React
 - `package.json` with @angular/core -> Angular
 - `package.json` with vue -> Vue
 - `package.json` with next -> Next.js
 
 **Architecture indicators:**
+
 - Files matching `**/Commands/**/*.cs` or `**/Queries/**/*.cs` -> CQRS pattern
 - Files matching `**/Services/**/*.cs` -> Service layer pattern
 - `MediatR` in csproj -> CQRS with MediatR
@@ -69,11 +74,13 @@ For each repo/module found, scan for:
 - `terraform/` / `*.bicep` -> Infrastructure as Code
 
 **Database indicators:**
+
 - `**/Migrations/**` -> EF Core (check for provider: Npgsql, SqlServer)
 - `prisma/` -> Prisma
 - `package.json` with sequelize/typeorm/knex -> Node ORM
 
 **Testing indicators:**
+
 - `**/Tests/**/*.cs` with xunit/nunit -> .NET testing
 - `jest.config.*` / `vitest.config.*` -> JS testing
 - `playwright.config.*` / `cypress.config.*` -> E2E testing
@@ -81,6 +88,7 @@ For each repo/module found, scan for:
 ### Phase 3: Detect Project Metadata
 
 Look for clues about the project:
+
 - `README.md` -> project name and description
 - `package.json` -> name, description
 - `*.sln` file name -> project naming convention

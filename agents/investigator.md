@@ -98,6 +98,7 @@ Write your report as markdown with this structure:
 ## Output Behaviour
 
 This agent produces investigation output that is:
+
 - **In a chain** - passed to the `kb-writer` agent for persistence to the Knowledge Base
 - **Standalone** - returned directly to the user
 

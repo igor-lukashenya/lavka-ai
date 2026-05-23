@@ -10,6 +10,7 @@ nDo not edit or create any files - return the resolved config as text output onl
 If "all projects" is specified, list all configured projects.
 
 ## daily-log
+
 progress: true
 
 Generate daily engineering logs based on the workspace context below.

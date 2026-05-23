@@ -31,6 +31,7 @@ Before continuing, resolve the current project context:
    - Any additional notes/context provided by the user
 
 2. **Detect tags** - For each repo in the project, run:
+
    ```bash
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/get-git-tags.ps1" -RepoPath "{base_path}/{repo_path}" -Count 5 -Format json
    ```
@@ -42,6 +43,7 @@ Before continuing, resolve the current project context:
    - If a repo has no recent tags, fall back to date range
 
 4. **Scan git logs** - For EACH repo in the project, run:
+
    ```bash
    # Tag-based
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo_path}" -FromTag "{from}" -ToTag "{to}" -TicketPattern "{project_key}-\d+"

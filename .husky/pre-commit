@@ -1,0 +1,7 @@
+#!/bin/sh
+
+# Fix markdown formatting (auto-fix)
+npx markdownlint-cli2 --fix "**/*.md" "#node_modules" "#legacy" "#docs/archive" "#.pi"
+
+# Re-stage any auto-fixed files
+git diff --name-only | grep '\.md$' | xargs -r git add

@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## feature-researcher
+
 output: research.md
 progress: true
 
@@ -21,6 +22,7 @@ Workspace context:
 {previous}
 
 ## feature-planner
+
 reads: research.md
 output: plan.md
 progress: true
@@ -33,6 +35,7 @@ Research brief:
 {previous}
 
 ## api-worker
+
 reads: plan.md
 output: api-implementation.md
 progress: true
@@ -45,6 +48,7 @@ Implementation plan:
 {previous}
 
 ## api-test-writer
+
 reads: plan.md, api-implementation.md
 output: api-tests.md
 progress: true
@@ -57,6 +61,7 @@ Implementation results:
 {previous}
 
 ## feature-validator
+
 reads: plan.md, api-implementation.md, api-tests.md
 progress: true
 

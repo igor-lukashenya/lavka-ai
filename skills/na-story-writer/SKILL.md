@@ -12,6 +12,7 @@ You are creating a Jira Story ticket for the **Nutrient Analysis** project (Jira
 Before writing the story, gather context from these sources:
 
 1. **Resolve workspace paths** - run:
+
    ```bash
    powershell -ExecutionPolicy Bypass -File "scripts/resolve-config.ps1" -Project nutrient-analysis -Format json
    ```
@@ -31,7 +32,7 @@ Before writing the story, gather context from these sources:
 **STRICT - always follow these rules in the output:**
 
 - Do NOT use em dashes or en dashes. Use hyphens (-) or rewrite the sentence.
-- Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`- `) instead.
+- Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`-`) instead.
 - Use simple, clear language. Avoid overly formal phrasing.
 - Use snake_case naming for DTOs, entities, and any models that are serialized or sent over the network (API requests/responses, message payloads, etc.).
 

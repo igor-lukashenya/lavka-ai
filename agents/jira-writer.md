@@ -77,6 +77,7 @@ Before continuing, resolve the current project context:
 ### File Naming Convention
 
 All files saved to the Knowledge Base must use **Pascal Case** naming:
+
 - Ticket files: `NNN-Pascal-Case-Title.md` (e.g., `001-Setup-Permission-State.md`)
 - Overview: `Overview.md`
 
@@ -85,7 +86,7 @@ All files saved to the Knowledge Base must use **Pascal Case** naming:
 **STRICT - always follow these rules:**
 
 - Do NOT use em dashes or en dashes. Use hyphens (-) or rewrite.
-- Use plain bullet points (`- `), not checkboxes (`- [ ]`) in the output.
+- Use plain bullet points (`-`), not checkboxes (`- [ ]`) in the output.
 - Use simple, clear language. Avoid overly formal phrasing.
 - Use snake_case for DTOs, entities, and serialized models where applicable.
 

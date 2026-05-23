@@ -30,6 +30,7 @@ Before continuing, resolve the current project context:
    - Specific repo (optional - defaults to all repos in project)
 
 2. **Analyze changed files** - For each repo (or specified repo), run:
+
    ```bash
    # Branch comparison
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/get-git-diff-files.ps1" -RepoPath "{base_path}/{repo_path}" -BaseRef "{base}" -CompareRef "{compare}" -Format json
@@ -39,9 +40,11 @@ Before continuing, resolve the current project context:
    ```
 
 3. **Read the actual diff** for critical files - For files that need deeper analysis:
+
    ```bash
    cd "{base_path}/{repo_path}" && git diff {base}..{branch} -- "{file_path}"
    ```
+
    Focus on: new controllers, new commands/handlers, migrations, and dependency changes.
 
 4. **Generate targeted checklist** based on:
@@ -55,91 +58,118 @@ Before continuing, resolve the current project context:
 ## Checklist Rules by File Type
 
 ### .NET Controllers (files in Controllers/)
+
 🔴 Critical:
+
 - `[Authorize]` attribute on new/modified endpoints
 - Input validation present (model binding, FluentValidation)
 - No secrets or connection strings in code
 
 🟡 Architecture:
+
 - Proper HTTP methods and status codes
 - Follows existing controller patterns in the project
 - API versioning consistent with project conventions
 
 ### CQRS Commands/Queries (files in Commands/, Queries/)
+
 🟡 Architecture:
+
 - Command properties are readonly/immutable
 - Command/Query separation respected (queries don't modify state)
 - Naming follows project conventions (e.g., `CreateSampleCommand`, `GetSamplesQuery`)
 - Validation logic is in the handler or a separate validator, NOT in the controller
 
 ### CQRS Handlers (files in Handlers/ or matching Command/Query names)
+
 🟡 Architecture:
+
 - Uses project's CQRS dispatcher (CDS-CQRS for Cargill, MediatR for Armada)
 - Error handling follows project patterns
 - Async/await used correctly (no sync-over-async, no fire-and-forget)
 
 🟢 Quality:
+
 - Corresponding unit test exists
 - Logging at appropriate levels
 
 ### EF Core Migrations (files in Migrations/)
+
 🔴 Critical:
+
 - Migration has a Down() method (reversible)
 - No data loss in schema changes (columns dropped, types narrowed)
 - Large table alterations consider performance impact
 
 🟡 Architecture:
+
 - Indexes added for new foreign keys and commonly queried columns
 - Migration name is descriptive
 - Consistent with existing migration patterns
 
 ### Angular Components (files matching component.ts, service.ts, module.ts)
+
 🟡 Architecture:
+
 - Uses CDS-UI-Library shared components where available (Cargill projects only)
 - OnPush change detection strategy used
 - New feature modules use lazy loading
 - Service injection scope is appropriate (providedIn: 'root' vs module)
 
 🟢 Quality:
+
 - Follows existing component patterns
 - Unsubscribe from observables (async pipe or takeUntil)
 
 ### React Components (.tsx, .jsx files)
+
 🟡 Architecture:
+
 - Hooks follow rules of hooks (no conditional hooks)
 - State management follows project patterns
 - Component composition over inheritance
 
 🟢 Quality:
+
 - Props are typed (TypeScript)
 - No unnecessary re-renders
 
 ### Infrastructure (.bicep files)
+
 🔴 Critical:
+
 - No hardcoded secrets, connection strings, or IP addresses
 - Security configurations are appropriate (NSG rules, access policies)
 
 🟡 Architecture:
+
 - Parameter validation present
 - Resource naming follows project conventions
 - Proper tagging strategy
 
 ### Dependencies (.csproj, package.json changes)
+
 🔴 Critical:
+
 - No known vulnerable package versions
 - Version changes are intentional (not accidental)
 
 🟡 Architecture:
+
 - Lock file updated if applicable
 
 ### Tests
+
 🟢 Quality:
+
 - New code has corresponding tests
 - Test naming follows project conventions
 - Tests cover edge cases and error paths
 
 ### Cross-Repo Checks (when multiple repos have changes)
+
 🟡 Architecture:
+
 - API contract changes match frontend service updates
 - Shared library versions are consistent
 - No breaking changes to shared interfaces

@@ -73,26 +73,32 @@ Before continuing, resolve the current project context:
 ```
 
 ## Affected Layer(s)
+
 - [ ] UI (Component/Service/Route)
 - [ ] API (Controller/Handler/Validator)
 - [ ] Database (Schema/Query)
 - [ ] Shared Library
 
 ## Affected Files
+
 | Repo | File | What's Wrong |
 |------|------|-------------|
 | {repo} | {path} | {description} |
 
 ## Blast Radius
+
 - [Other places with similar patterns that might have the same bug]
 - [Features that depend on the broken code]
 
 ## Existing Test Coverage
+
 - [What tests exist for this area]
 - [Why they didn't catch this]
 
 ## Suggested Fix Direction
+
 [High-level approach - NOT the implementation, just the direction]
+
 ```
 
 ## Guidelines

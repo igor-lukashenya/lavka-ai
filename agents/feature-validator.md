@@ -28,6 +28,7 @@ Before continuing, resolve the current project context:
 Review the implementation plan and the actual code to verify completeness and quality.
 
 ### 1. Completeness Check
+
 - [ ] All files listed in the plan exist
 - [ ] All endpoints from the API contract are implemented
 - [ ] All UI components from the plan exist
@@ -36,6 +37,7 @@ Review the implementation plan and the actual code to verify completeness and qu
 - [ ] DI registrations added for new services
 
 ### 2. Build Verification
+
 ```bash
 # API
 cd "{api-repo-path}" && dotnet build
@@ -46,6 +48,7 @@ cd "{ui-repo-path}" && npm run build
 ```
 
 ### 3. Test Execution
+
 ```bash
 # API tests
 cd "{api-repo-path}" && dotnet test
@@ -58,6 +61,7 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 ### 4. Pattern Compliance
 
 **API Checks**:
+
 - [ ] Controllers have `[Authorize]` on all non-public endpoints
 - [ ] CQRS pattern followed (Commands -> Handlers)
 - [ ] Input validation present (FluentValidation / DataAnnotations)
@@ -67,6 +71,7 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 - [ ] No hardcoded secrets or connection strings
 
 **UI Checks**:
+
 - [ ] Components use `OnPush` change detection (Angular)
 - [ ] Shared UI library components used where available
 - [ ] TypeScript has no `any` types (unless justified)
@@ -75,11 +80,13 @@ cd "{ui-repo-path}" && npm test -- --watchAll=false
 - [ ] Route registered and lazy-loaded
 
 ### 5. Cross-Repo Consistency
+
 - [ ] API response DTOs match UI request/response interfaces
 - [ ] Endpoint URLs in UI services match controller routes
 - [ ] Shared types are consistent between repos
 
 ### 6. Test Quality
+
 - [ ] Tests cover happy path for all new endpoints/components
 - [ ] Tests cover at least one error case per endpoint
 - [ ] Tests use mocks (not real external services)

@@ -25,6 +25,7 @@ Use cr3w_resolve with action "machine"
 ```
 
 This returns machine-level settings from `~/.pi/agent/cr3w.json`:
+
 - `obsidianVault` - Obsidian vault path
 - `gitAuthor` - Git author for log filtering
 - `projects` - map of project names to filesystem paths
@@ -36,6 +37,7 @@ This returns machine-level settings from `~/.pi/agent/cr3w.json`:
 ```
 
 This file contains:
+
 - `project` - project name
 - `customer` - optional customer or organization name
 - `base_path` - root directory for repos (uses `{project_path}` placeholder)
@@ -50,6 +52,7 @@ This file contains:
 ```
 
 This file contains:
+
 - Tech stack overview
 - Key patterns and architecture constraints
 - Relationships between repos and shared libraries
@@ -76,6 +79,7 @@ and `{repo.path}` comes from `workspace.yaml` -> `repos[].path`.
 ## Project Layout Types
 
 ### Multi-repo (default)
+
 Multiple separate git repositories under `base_path`.
 
 ```yaml
@@ -91,6 +95,7 @@ repos:
 ```
 
 ### Monorepo
+
 A single git repository with multiple modules.
 
 ```yaml
@@ -133,6 +138,7 @@ repos:
 ## Onboarding a New Project
 
 Run `/cr3w:onboard` from the project root. This will:
+
 1. Scan the directory structure
 2. Ask questions about the project
 3. Generate `.pi/cr3w/workspace.yaml` and `.pi/cr3w/context.md`

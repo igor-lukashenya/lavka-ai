@@ -10,12 +10,14 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## feature-planner
+
 output: plan.md
 progress: true
 
 Create a detailed file-level implementation plan for the ticket described in the task.
 
 IMPORTANT: Before planning, read the existing Knowledge Base content:
+
 1. Find the ticket file in the project's Jira Tickets folder (match by number or title)
 2. Read the ticket's `feature` frontmatter property to find the linked feature
 3. Read the feature's design document from the Documents/ subfolder
@@ -28,6 +30,7 @@ Workspace context:
 {previous}
 
 ## ui-worker
+
 reads: plan.md
 output: ui-implementation.md
 progress: true
@@ -42,6 +45,7 @@ Implementation plan:
 {previous}
 
 ## api-worker
+
 reads: plan.md, ui-implementation.md
 output: api-implementation.md
 progress: true
@@ -56,6 +60,7 @@ Implementation plan:
 {previous}
 
 ## ui-test-writer
+
 reads: plan.md, ui-implementation.md
 output: ui-tests.md
 progress: true
@@ -70,6 +75,7 @@ Implementation details:
 {previous}
 
 ## api-test-writer
+
 reads: plan.md, api-implementation.md
 output: api-tests.md
 progress: true
@@ -84,6 +90,7 @@ Implementation details:
 {previous}
 
 ## feature-validator
+
 reads: plan.md, ui-implementation.md, api-implementation.md, ui-tests.md, api-tests.md
 progress: true
 

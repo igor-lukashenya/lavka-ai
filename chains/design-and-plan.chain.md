@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## adr-reader
+
 progress: true
 output: kb-context.md
 
@@ -21,6 +22,7 @@ Workspace context:
 {previous}
 
 ## designer
+
 reads: kb-context.md
 output: design.md
 progress: true
@@ -33,6 +35,7 @@ Knowledge base context:
 {previous}
 
 ## design-recorder
+
 reads: kb-context.md, design.md
 progress: true
 
@@ -44,6 +47,7 @@ Design document to record:
 {previous}
 
 ## jira-writer
+
 reads: kb-context.md, design.md
 progress: true
 

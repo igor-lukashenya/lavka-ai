@@ -28,9 +28,11 @@ Before continuing, resolve the current project context:
 1. **Parse the task** - Identify: project name(s) (or "all"), date (default: today), scope ("me" or "team")
 2. **Resolve project config** - Get repo paths and task_management settings
 3. **Scan git logs** - For each repo in the project, run:
+
    ```bash
    powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo_path}" -StartDate "{date}" -EndDate "{date_plus_1}" -TicketPattern "{project_key}-\d+" -AuthorFilter "{author}"
    ```
+
    Use `-AuthorFilter` only when scope is "me". Omit it for scope "team".
 4. **Parse ticket IDs** - Extract ticket references from commit messages using the `task_management.project_key` pattern
 5. **Generate the daily log** - Follow the output format below
@@ -40,6 +42,7 @@ Before continuing, resolve the current project context:
 ## Running for Multiple Projects
 
 When the task says "all projects" or lists multiple projects:
+
 - Run the process for EACH project that has git activity
 - Generate a SEPARATE daily log file for each project
 - Skip projects with zero commits for the day

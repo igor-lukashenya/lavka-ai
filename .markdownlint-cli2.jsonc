@@ -1,0 +1,9 @@
+{
+  "globs": [
+    "**/*.md",
+    "!node_modules/**",
+    "!legacy/**",
+    "!docs/archive/**",
+    "!.pi/**"
+  ]
+}

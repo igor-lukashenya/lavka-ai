@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## bug-investigator
+
 output: bug-investigation.md
 progress: true
 
@@ -21,6 +22,7 @@ Workspace context:
 {previous}
 
 ## bug-planner
+
 reads: bug-investigation.md
 output: fix-plan.md
 progress: true
@@ -33,6 +35,7 @@ Investigation findings:
 {previous}
 
 ## bug-fixer
+
 reads: fix-plan.md
 output: fix-implementation.md
 progress: true
@@ -45,6 +48,7 @@ Fix plan:
 {previous}
 
 ## bug-test-writer
+
 reads: bug-investigation.md, fix-plan.md, fix-implementation.md
 output: regression-tests.md
 progress: true
@@ -57,6 +61,7 @@ Fix details:
 {previous}
 
 ## feature-validator
+
 reads: fix-plan.md, fix-implementation.md, regression-tests.md
 progress: true
 

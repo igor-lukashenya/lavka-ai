@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## review-checklist
+
 progress: true
 
 Generate a code review checklist for the release. Analyze the changes between the versions specified.
@@ -20,6 +21,7 @@ Workspace context:
 {previous}
 
 ## dependency-check
+
 progress: true
 
 Audit dependencies for all repos in this project. Check for vulnerabilities, outdated packages, and version mismatches.
@@ -30,6 +32,7 @@ Previous findings:
 {previous}
 
 ## release-notes
+
 progress: true
 
 Generate release notes for this version. Use the tag range or date range from the original task.
@@ -40,6 +43,7 @@ Previous findings:
 {previous}
 
 ## readiness-report
+
 progress: true
 
 Aggregate all previous validation results into a Go/No-Go readiness report. Include the code review findings, dependency audit results, and release notes status.

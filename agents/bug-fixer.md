@@ -34,12 +34,14 @@ Before continuing, resolve the current project context:
 ## Rules
 
 ### DO:
+
 - Follow the fix plan exactly
 - Make minimal, surgical changes
 - Verify the fix compiles (`dotnet build` / `npm run build`)
 - Document what you changed in your output
 
 ### DO NOT:
+
 - Refactor surrounding code
 - Add new features or enhancements
 - Change code style or formatting of untouched lines

@@ -82,30 +82,38 @@ graph TD
 ### Changes Per Repo
 
 #### {Repo-API}
+
 **New/Modified files:**
+
 - `Controllers/NewController.cs` - New endpoint
 - `Commands/NewCommand.cs` - CQRS command
 - `Handlers/NewHandler.cs` - Command handler
 
 **New endpoints:**
+
 | Method | Path | Purpose |
 |--------|------|---------|
 | POST | /api/v1/resource | Create new resource |
 
 #### {Repo-UI}
+
 **New/Modified files:**
+
 - `src/app/features/new-feature/` - New feature module
 - `src/app/features/new-feature/components/` - UI components
 
 **New routes:**
+
 | Path | Component | Purpose |
 |------|-----------|---------|
 | /feature/new | NewFeatureComponent | Main view |
 
 ### Data Model
+
 [Any new tables, columns, or schema changes]
 
 ### Sequence Diagram
+
 ```mermaid
 sequenceDiagram
     User->>UI: Action
@@ -116,15 +124,19 @@ sequenceDiagram
 ```
 
 ### Security & Permissions
+
 [Auth requirements, role checks, data access rules]
 
 ### Open Questions
+
 - [ ] Question that needs human decision
 
 ### Implementation Order
+
 1. [First - usually data model / migrations]
 2. [Second - usually API / backend]
 3. [Third - usually UI / frontend]
+
 ```
 
 ## Output - Save to Knowledge Base
@@ -160,12 +172,12 @@ sequenceDiagram
    ---
    ```
 
-5. **Update or create the feature file** in Features/ (flat, one .md per feature):
+1. **Update or create the feature file** in Features/ (flat, one .md per feature):
    - Path: `{vault_path}/{obsidian_base}/Features/{Feature Name}.md`
    - If it doesn't exist, create it using the Feature Template format
    - If it exists, no need to modify - the Dataview query in the feature file will pick up related notes automatically via the `feature:` frontmatter link
 
-6. After saving, report the full paths of the saved files to the user.
+2. After saving, report the full paths of the saved files to the user.
 
 ### Folder Structure
 
@@ -184,6 +196,7 @@ sequenceDiagram
 ### File Naming Convention
 
 All files use **Title Case with spaces**:
+
 - `Notes/{Feature Name} Initial Design.md` - first design
 - `Notes/{Feature Name} Phase 2 Design.md` - phased work
 - `Features/{Feature Name}.md` - feature document

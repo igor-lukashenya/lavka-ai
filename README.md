@@ -15,6 +15,7 @@ pi install npm:@eko24ive/pi-ask
 ```
 
 Then in any project:
+
 ```bash
 cd /path/to/my-project
 pi
@@ -90,6 +91,7 @@ pi
 ```
 
 This scans the directory, asks questions, and generates:
+
 - `.pi/cr3w/workspace.yaml` - project repos, tech stack, destinations
 - `.pi/cr3w/context.md` - domain context for agents
 - `AGENTS.md` - project-level instructions for Pi

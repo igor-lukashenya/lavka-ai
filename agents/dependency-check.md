@@ -29,6 +29,7 @@ Before continuing, resolve the current project context:
 2. **For each repo** in the project, detect project type and run audits:
 
    **For .NET repos** (contains .csproj or .sln):
+
    ```bash
    cd "{base_path}/{repo_path}"
    dotnet list package --vulnerable --include-transitive 2>&1
@@ -36,6 +37,7 @@ Before continuing, resolve the current project context:
    ```
 
    **For Node.js repos** (contains package.json):
+
    ```bash
    cd "{base_path}/{repo_path}"
    npm audit --json 2>&1

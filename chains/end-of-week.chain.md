@@ -10,6 +10,7 @@ nDo not edit or create any files - return the resolved config as text output onl
 If "all projects" is specified, list all configured projects.
 
 ## weekly-status
+
 progress: true
 
 Generate manager-facing weekly status reports for each project.
@@ -21,6 +22,7 @@ Workspace context:
 {previous}
 
 ## weekly-synthesis
+
 progress: true
 
 Compile a personal weekly synthesis from the daily logs and git activity.

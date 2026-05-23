@@ -3,6 +3,7 @@
 CR3W is read as crew. This is a shared development toolkit for Pi agents.
 
 ## Formatting Rules
+
 - Never use em dashes or en dashes. Always use regular hyphens.
 - Use plain ASCII characters for dashes in all generated text, code, documents, and messages.
 
@@ -11,13 +12,16 @@ CR3W is read as crew. This is a shared development toolkit for Pi agents.
 CR3W provides shared skills, prompts, agents, and chains as a Pi package. It can be installed globally or per-project.
 
 ### Quick Setup
+
 - **New project**: Run `/cr3w:onboard` from your project root
 - **Quick init**: Run `/cr3w:init` for defaults without questions
 - **Health check**: Run `/cr3w:doctor` to validate setup
 - **Weekly report**: Run `/cr3w:report <project>` or use `/weekly-report`
 
 ### Project Configuration
+
 Each project stores its own config in `.pi/cr3w/`:
+
 - `workspace.yaml` - repos, tech stack, destinations
 - `context.md` - domain knowledge for agents
 
@@ -26,6 +30,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 ## Available Commands
 
 ### Single-Step Workflows
+
 | Command | Description |
 |---------|-------------|
 | `/onboard` | Onboard a project - scan and generate config |
@@ -40,6 +45,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/release` | Generate release notes from git tags |
 
 ### Multi-Step Workflows (Chains)
+
 | Command | Description |
 |---------|-------------|
 | `/implement` | Full feature: research -> plan -> implement UI + API -> test |
@@ -54,6 +60,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/end-of-week` | Weekly status reports + personal synthesis |
 
 ### Extension Commands
+
 | Command | Description |
 |---------|-------------|
 | `/cr3w:onboard` | Interactive onboarding wizard with questions |
@@ -62,6 +69,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/cr3w:report` | Generate weekly report for a project |
 
 ## Available Skills
+
 Skills load automatically when the task matches, or invoke with `/skill:name`:
 
 | Skill | Use When |
@@ -75,12 +83,14 @@ Skills load automatically when the task matches, or invoke with `/skill:name`:
 | `na-story-writer` | Creating Jira stories for Nutrient Analysis |
 
 ## Working with Project Context
+
 - If the current project contains `.pi/cr3w/context.md`, read it for deep architecture and domain context.
 - If the current project contains `.pi/cr3w/workspace.yaml`, use it for repo names, destinations, and workspace mappings.
 - Use `cr3w_resolve` tool to get paths and config programmatically.
 - Prefer project-local context over generic assumptions.
 
 ## Conventions
+
 - Most backend APIs use CQRS patterns. Load `cqrs-dotnet` when implementing backend features.
 - React frontends should use `react-ui`.
 - Angular work should use `angular-ui`.

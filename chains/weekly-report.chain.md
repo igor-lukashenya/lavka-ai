@@ -10,6 +10,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 Do not edit or create any files - return the resolved config as text output only.
 
 ## reporter
+
 progress: true
 
 Generate a weekly engineering report using the resolved workspace context below. Scan git logs for all repos, summarize commits and PRs by project.
