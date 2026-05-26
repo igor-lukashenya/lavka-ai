@@ -13,6 +13,19 @@
 ## Key Patterns
 <!-- Architecture patterns, shared libraries, conventions -->
 
+## Shared Libraries
+<!-- Libraries shared across repos or consumed from other projects -->
+<!-- e.g., naming, version, what they provide -->
+
+## Conventions
+<!-- Naming conventions, coding standards, formatting rules -->
+<!-- The story-writer skill reads this section for project-specific formatting -->
+<!-- Examples:
+- Use snake_case for DTOs, entities, and any serialized models
+- Use PascalCase for class names and method names
+- API endpoints use kebab-case
+-->
+
 ## Key Contacts
 <!-- People, roles, decision makers -->
 
@@ -22,4 +35,4 @@
 
 ## Important Context for Agents
 <!-- Anything an AI agent should know when working on this code -->
-<!-- e.g., naming conventions, deployment patterns, shared libraries -->
+<!-- e.g., deployment patterns, environment-specific quirks, gotchas -->

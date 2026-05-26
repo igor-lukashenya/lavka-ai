@@ -28,19 +28,29 @@ repos:
 
 # Optional: shared library dependencies from other projects
 # shared_dependencies:
-#   - cds-shared
+#   - name: Shared-Lib
+#     description: "What this library provides"
+#     tech: [".NET"]
 
-# Optional: output destinations
-# destinations:
-#   obsidian:
-#     vault: "{vault_path}"
-#     base: "3 Projects/PROJECT_NAME"
-#   jira:
-#     base_url: "https://example.atlassian.net"
-#     project_key: "PROJ"
+# Task management integration
+# Supported tools: jira, azure-devops, github, none
+task_management:
+  tool: "none"                  # jira | azure-devops | github | none
+  # project_key: "PROJ"        # Jira project key or Azure DevOps project name
+  # base_url: ""               # e.g. https://example.atlassian.net or https://dev.azure.com/org
+  # repo: ""                   # GitHub repo (org/repo) - only for github tool
 
-# Optional: task management integration
-# task_management:
-#   tool: "jira"                # jira | azure-devops | github | none
-#   project_key: "PROJ"
-#   base_url: "https://example.atlassian.net"
+# Output destinations
+destinations:
+  # Knowledge base for storing generated artifacts (tickets, notes, reports)
+  knowledge_base:
+    type: "obsidian"            # obsidian | folder | none
+    path: "3 Projects/PROJECT_NAME"   # Relative to vault_path (obsidian) or absolute path (folder)
+    tickets_folder: "Tickets"         # Subfolder for generated tickets
+    notes_folder: "Notes"             # Subfolder for research/investigation notes
+    reports_folder: "Weekly Status"   # Subfolder for weekly reports
+
+  # Legacy Obsidian-specific config (kept for backward compatibility)
+  # obsidian:
+  #   vault: "{vault_path}"
+  #   base: "3 Projects/PROJECT_NAME"

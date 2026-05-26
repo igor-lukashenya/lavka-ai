@@ -204,9 +204,12 @@ Look for:
 Based on what you find, ask me:
 1. Confirm the project name (suggest one from directory/repo names)
 2. Customer name (if applicable)
-3. Jira/Azure DevOps project key (if applicable)
-4. Confirm detected repos and their types (api/ui/lib/service)
-5. Any conventions or patterns I want to document
+3. Task management tool (Jira / Azure DevOps / GitHub / none)
+4. If using a tracker: project key or repo identifier and base URL
+5. Confirm detected repos and their types (api/ui/lib/service)
+6. Where to store generated artifacts (Knowledge Base path, or default to .pi/cr3w/)
+7. Shared library dependencies (if any detected)
+8. Any conventions or formatting rules I want to document
 
 ## Step 3: Generate Configuration
 

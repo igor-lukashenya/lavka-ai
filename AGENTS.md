@@ -39,7 +39,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/plan` | Plan a feature implementation with detailed steps |
 | `/investigate` | Deep technical investigation |
 | `/bug` | Investigate a bug - trace root cause |
-| `/ticket` | Write a Jira story or ticket |
+| `/ticket` | Write a work item ticket (story, bug, task) |
 | `/review` | Generate a code review checklist |
 | `/standup` | Generate daily standup log from git activity |
 | `/release` | Generate release notes from git tags |
@@ -80,7 +80,7 @@ Skills load automatically when the task matches, or invoke with `/skill:name`:
 | `angular-ui` | Implementing Angular frontend features |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute) |
 | `workspace-integration` | Understanding project structure, repo paths, destinations |
-| `na-story-writer` | Creating Jira stories for Nutrient Analysis |
+| `story-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
 
 ## Working with Project Context
 

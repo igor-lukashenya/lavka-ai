@@ -58,15 +58,15 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## jira-writer
+## story-writer
 
 reads: investigation.md, design.md
 output: tickets.md
 progress: true
 
-Based on the design document, generate Jira tickets (stories/tasks) to implement the designed changes. Break the work into small, implementable backend-focused pieces.
+Based on the design document, generate work item tickets (stories/tasks) to implement the designed changes. Break the work into small, implementable backend-focused pieces.
 
-IMPORTANT: Before writing tickets, check existing ticket numbers in the Jira Tickets folder to continue numbering correctly.
+IMPORTANT: Before writing tickets, check existing ticket numbers in the tickets folder to continue numbering correctly.
 
 Original task: {task}
 
