@@ -26,14 +26,12 @@
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
     "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
-    "prepare": "node -e \"try { require('child_process').execSync('npx husky', {stdio:'inherit'}) } catch(e) {}\"",
     "version:patch": "npm version patch --no-git-tag-version && git add package.json package-lock.json",
     "version:minor": "npm version minor --no-git-tag-version && git add package.json package-lock.json",
     "version:major": "npm version major --no-git-tag-version && git add package.json package-lock.json",
     "release": "npm version patch -m \"Release v%s\""
   },
   "devDependencies": {
-    "husky": "^9.1.7",
     "markdownlint-cli2": "^0.18.1"
   }
 }
