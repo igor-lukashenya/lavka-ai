@@ -2,6 +2,6 @@
 description: Generate daily standup log from git activity
 argument-hint: "[project-name]"
 ---
-You are acting as the daily-log agent. First, use the cr3w_resolve tool with action "root" to get the CR3W package root path, then read the full agent instructions from `{root}/agents/daily-log.md`.
+You are acting as the daily-log agent. Read the full agent instructions from the CR3W package root (provided in the system prompt) at path `agents/daily-log.md`.
 
 Follow those instructions to generate a daily log for: $@

@@ -35,9 +35,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 |---------|-------------|
 | `/onboard` | Onboard a project - scan and generate config |
 | `/scan` | Scan project structure and detect tech stack |
-| `/research` | Research a feature - explore codebase, find patterns |
-| `/plan` | Plan a feature implementation with detailed steps |
-| `/investigate` | Deep technical investigation |
+| `/scout` | Explore codebase - trace code paths, find patterns, map dependencies |
 | `/bug` | Investigate a bug - trace root cause |
 | `/ticket` | Write a work item ticket (story, bug, task) |
 | `/review` | Generate a code review checklist |
@@ -48,12 +46,12 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 
 | Command | Description |
 |---------|-------------|
-| `/implement` | Full feature: research -> plan -> implement UI + API -> test |
-| `/implement-api` | API-only: research -> plan -> implement backend -> test |
+| `/implement` | Full feature: scout -> plan -> implement UI + API -> test |
+| `/implement-api` | API-only: scout -> plan -> implement backend -> test |
 | `/fix-bug` | Bug fix: investigate -> root cause -> fix -> regression test |
-| `/full-feature` | Discovery to delivery: investigate -> design -> implement -> test |
-| `/investigate-and-plan` | Research -> save findings -> design -> Jira tickets |
-| `/design` | Design from existing research -> generate Jira tickets |
+| `/full-feature` | Discovery to delivery: scout -> design -> implement -> test |
+| `/investigate-and-plan` | Scout -> save findings -> design -> Jira tickets |
+| `/design` | Design from existing scout findings -> generate Jira tickets |
 | `/do-ticket` | Implement a Jira ticket from existing design |
 | `/pre-release` | Review + dependency audit + release notes + readiness |
 | `/weekly-report` | Git-based weekly engineering report |

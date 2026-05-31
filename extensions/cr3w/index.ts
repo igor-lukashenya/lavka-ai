@@ -123,6 +123,17 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.setStatus("cr3w", "cr3w");
     }
   });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Event: Inject CR3W root path into system prompt so prompts can reference
+  // agent/chain files directly without calling cr3w_resolve first
+  // ─────────────────────────────────────────────────────────────────────────
+  pi.on("before_agent_start", async (event, _ctx) => {
+    const cr3wContext = `\n\nCR3W package root: ${CR3W_ROOT}`;
+    return {
+      systemPrompt: event.systemPrompt + cr3wContext,
+    };
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

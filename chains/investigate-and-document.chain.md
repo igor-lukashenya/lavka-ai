@@ -9,7 +9,7 @@ Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## investigator
+## scout
 
 output: investigation.md
 progress: true

@@ -1,4 +1,4 @@
-.PHONY: lint lint-fix install prepare
+.PHONY: lint lint-fix install prepare release-patch release-minor release-major
 
 # Lint all markdown files
 lint:
@@ -15,3 +15,13 @@ install:
 # Setup husky hooks
 prepare:
 	npx husky
+
+# Version bump and release
+release-patch:
+	npm version patch -m "Release v%s"
+
+release-minor:
+	npm version minor -m "Release v%s"
+
+release-major:
+	npm version major -m "Release v%s"
