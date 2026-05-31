@@ -1,13 +1,27 @@
 {
   "name": "@cr3w/toolkit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "CR3W - shared development toolkit for Pi agents. Skills, prompts, and workflows for .NET CQRS, React, Angular projects with interactive onboarding.",
-  "keywords": ["pi-package", "cr3w", "cqrs", "dotnet", "react", "angular", "toolkit"],
+  "keywords": [
+    "pi-package",
+    "cr3w",
+    "cqrs",
+    "dotnet",
+    "react",
+    "angular",
+    "toolkit"
+  ],
   "license": "MIT",
   "pi": {
-    "extensions": ["./extensions"],
-    "skills": ["./skills"],
-    "prompts": ["./prompts"]
+    "extensions": [
+      "./extensions"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts"
+    ]
   },
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
