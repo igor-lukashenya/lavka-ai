@@ -36,6 +36,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/onboard` | Onboard a project - scan and generate config |
 | `/scan` | Scan project structure and detect tech stack |
 | `/scout` | Explore codebase - trace code paths, find patterns, map dependencies |
+| `/clarify` | Grill me on requirements - ask probing questions until scope is clear |
 | `/bug` | Investigate a bug - trace root cause |
 | `/ticket` | Write a work item ticket (story, bug, task) |
 | `/review` | Generate a code review checklist |

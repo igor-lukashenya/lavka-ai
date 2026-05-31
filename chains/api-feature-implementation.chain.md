@@ -3,11 +3,25 @@ name: api-feature-implementation
 description: API-only feature implementation lifecycle - research, plan, implement API, write tests, validate. For projects without a UI repo (e.g., Dairy Enteligen). Provide a project name and feature description.
 ---
 
+## clarifier
+
+output: requirements.md
+progress: false
+
+Interview the user relentlessly about every aspect of this request until you reach a shared understanding. Walk down each branch of the discussion and flow tree, resolving dependencies between decisions one-by-one. Produce a structured requirements brief when done.
+
+Original task: {task}
+
 ## workspace-resolver
+
+reads: requirements.md
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
+
+Refined requirements:
+{previous}
 
 ## scout
 
@@ -18,7 +32,7 @@ Research the feature described in the original task. Focus on the API/backend re
 
 Original task: {task}
 
-Workspace context:
+Refined requirements and workspace context:
 {previous}
 
 ## feature-planner

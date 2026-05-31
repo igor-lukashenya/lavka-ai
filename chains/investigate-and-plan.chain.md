@@ -3,11 +3,25 @@ name: investigate-and-plan
 description: Full feature workflow - investigate, save research, design, save design doc, then generate Jira tickets. Provide a project name and feature description.
 ---
 
+## clarifier
+
+output: requirements.md
+progress: false
+
+Interview the user relentlessly about every aspect of this request until you reach a shared understanding. Walk down each branch of the discussion and flow tree, resolving dependencies between decisions one-by-one. Produce a structured requirements brief when done.
+
+Original task: {task}
+
 ## workspace-resolver
+
+reads: requirements.md
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
+
+Refined requirements:
+{previous}
 
 ## scout
 

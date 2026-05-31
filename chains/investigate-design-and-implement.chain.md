@@ -3,11 +3,25 @@ name: investigate-design-and-implement
 description: End-to-end feature lifecycle - resolve workspace, investigate and save research to the Knowledge Base, design and save design docs, generate Jira tickets, plan implementation, implement UI + API, write tests, and validate. Use when you want one automated flow from discovery through delivery. Provide a project name and feature description.
 ---
 
+## clarifier
+
+output: requirements.md
+progress: false
+
+Interview the user relentlessly about every aspect of this request until you reach a shared understanding. Walk down each branch of the discussion and flow tree, resolving dependencies between decisions one-by-one. Produce a structured requirements brief when done.
+
+Original task: {task}
+
 ## workspace-resolver
+
+reads: requirements.md
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
+
+Refined requirements:
+{previous}
 
 ## scout
 
@@ -18,7 +32,7 @@ Investigate the feature described in the original task. Use the workspace contex
 
 Original task: {task}
 
-Workspace context:
+Refined requirements and workspace context:
 {previous}
 
 ## investigation-recorder
