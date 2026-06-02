@@ -3,13 +3,13 @@ name: bug-fix
 description: Bug fix lifecycle - investigate the bug, identify root cause, implement fix, write regression tests, and validate. Works across any project (NA, DE, Galleon). Provide a project name and bug description (or Jira ticket ID).
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## bug-investigator
+## cr3w-bug-investigator
 
 output: bug-investigation.md
 progress: true
@@ -21,7 +21,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## bug-planner
+## cr3w-bug-planner
 
 reads: bug-investigation.md
 output: fix-plan.md
@@ -34,7 +34,7 @@ Original task: {task}
 Investigation findings:
 {previous}
 
-## bug-fixer
+## cr3w-bug-fixer
 
 reads: fix-plan.md
 output: fix-implementation.md
@@ -47,7 +47,7 @@ Original task: {task}
 Fix plan:
 {previous}
 
-## bug-test-writer
+## cr3w-bug-test-writer
 
 reads: bug-investigation.md, fix-plan.md, fix-implementation.md
 output: regression-tests.md
@@ -60,7 +60,7 @@ Original task: {task}
 Fix details:
 {previous}
 
-## feature-validator
+## cr3w-feature-validator
 
 reads: fix-plan.md, fix-implementation.md, regression-tests.md
 progress: true

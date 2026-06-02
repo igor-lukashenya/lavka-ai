@@ -3,13 +3,13 @@ name: investigate-design-and-implement-api
 description: End-to-end API lifecycle - resolve workspace, investigate and save research to the Knowledge Base, design and save design docs, generate Jira tickets, plan the API implementation, implement backend changes, write backend tests, and validate. Use when you want one automated API-only flow from discovery through delivery. Provide a project name and feature description.
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## scout
+## cr3w-scout
 
 output: investigation.md
 progress: true
@@ -21,7 +21,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## investigation-recorder
+## cr3w-investigation-recorder
 
 reads: investigation.md
 progress: true
@@ -33,7 +33,7 @@ Original task: {task}
 Investigation report to record:
 {previous}
 
-## designer
+## cr3w-designer
 
 reads: investigation.md
 output: design.md
@@ -46,7 +46,7 @@ Original task: {task}
 Investigation findings:
 {previous}
 
-## design-recorder
+## cr3w-design-recorder
 
 reads: investigation.md, design.md
 progress: true
@@ -58,7 +58,7 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## ticket-generator
+## cr3w-ticket-generator
 
 reads: investigation.md, design.md
 output: tickets.md
@@ -73,7 +73,7 @@ Original task: {task}
 Design document:
 {previous}
 
-## ticket-saver
+## cr3w-ticket-saver
 
 reads: tickets.md
 progress: true
@@ -83,7 +83,7 @@ Save the generated ticket(s) to the knowledge base. Resolve the output path from
 Ticket content to save:
 {previous}
 
-## feature-planner
+## cr3w-feature-planner
 
 reads: investigation.md, design.md, tickets.md
 output: plan.md
@@ -96,7 +96,7 @@ Original task: {task}
 Latest context:
 {previous}
 
-## api-worker
+## cr3w-api-worker
 
 reads: plan.md, design.md, tickets.md
 output: api-implementation.md
@@ -109,7 +109,7 @@ Original task: {task}
 Implementation plan:
 {previous}
 
-## api-test-writer
+## cr3w-api-test-writer
 
 reads: plan.md, design.md, api-implementation.md
 output: api-tests.md
@@ -122,7 +122,7 @@ Original task: {task}
 Implementation details:
 {previous}
 
-## feature-validator
+## cr3w-feature-validator
 
 reads: investigation.md, design.md, tickets.md, plan.md, api-implementation.md, api-tests.md
 progress: true

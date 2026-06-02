@@ -3,13 +3,13 @@ name: daily-standup
 description: Morning standup prep - resolves project configs and generates daily engineering logs for all active projects. Shows git activity, ticket references, and leaves space for manual notes.
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve workspace configuration for the project(s) mentioned in: {task}
 nDo not edit or create any files - return the resolved config as text output only.
 If "all projects" is specified, list all configured projects.
 
-## daily-log
+## cr3w-daily-log
 
 progress: true
 

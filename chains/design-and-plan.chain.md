@@ -3,13 +3,13 @@ name: design-and-plan
 description: Designs a feature and generates Jira tickets from existing notes in the Knowledge Base. Use when investigation already exists. Provide a project name and feature name.
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## adr-reader
+## cr3w-adr-reader
 
 progress: true
 output: kb-context.md
@@ -21,7 +21,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## designer
+## cr3w-designer
 
 reads: kb-context.md
 output: design.md
@@ -34,7 +34,7 @@ Original task: {task}
 Knowledge base context:
 {previous}
 
-## design-recorder
+## cr3w-design-recorder
 
 reads: kb-context.md, design.md
 progress: true
@@ -46,7 +46,7 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## ticket-generator
+## cr3w-ticket-generator
 
 reads: kb-context.md, design.md
 output: ticket-content.md
@@ -61,7 +61,7 @@ Original task: {task}
 Design document:
 {previous}
 
-## ticket-saver
+## cr3w-ticket-saver
 
 reads: ticket-content.md
 progress: true

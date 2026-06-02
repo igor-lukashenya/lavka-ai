@@ -3,7 +3,7 @@ name: api-feature-implementation
 description: API-only feature implementation lifecycle - research, plan, implement API, write tests, validate. For projects without a UI repo (e.g., Dairy Enteligen). Provide a project name and feature description.
 ---
 
-## clarifier
+## cr3w-clarifier
 
 output: requirements.md
 progress: false
@@ -12,7 +12,7 @@ Interview the user relentlessly about every aspect of this request until you rea
 
 Original task: {task}
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 reads: requirements.md
 
@@ -23,7 +23,7 @@ Do not edit or create any files - return the resolved config as text output only
 Refined requirements:
 {previous}
 
-## scout
+## cr3w-scout
 
 output: research.md
 progress: true
@@ -35,7 +35,7 @@ Original task: {task}
 Refined requirements and workspace context:
 {previous}
 
-## feature-planner
+## cr3w-feature-planner
 
 reads: research.md
 output: plan.md
@@ -48,7 +48,7 @@ Original task: {task}
 Research brief:
 {previous}
 
-## api-worker
+## cr3w-api-worker
 
 reads: plan.md
 output: api-implementation.md
@@ -61,7 +61,7 @@ Original task: {task}
 Implementation plan:
 {previous}
 
-## api-test-writer
+## cr3w-api-test-writer
 
 reads: plan.md, api-implementation.md
 output: api-tests.md
@@ -74,7 +74,7 @@ Original task: {task}
 Implementation results:
 {previous}
 
-## feature-validator
+## cr3w-feature-validator
 
 reads: plan.md, api-implementation.md, api-tests.md
 progress: true

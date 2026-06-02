@@ -3,13 +3,13 @@ name: investigate-and-document
 description: Investigates how an existing feature works and saves the findings to the Notes folder in the Knowledge Base. Provide a project name and feature to investigate.
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## scout
+## cr3w-scout
 
 output: investigation.md
 progress: true
@@ -21,7 +21,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## investigation-recorder
+## cr3w-investigation-recorder
 
 reads: investigation.md
 progress: true

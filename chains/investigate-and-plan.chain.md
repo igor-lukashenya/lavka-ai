@@ -3,7 +3,7 @@ name: investigate-and-plan
 description: Full feature workflow - investigate, save research, design, save design doc, then generate Jira tickets. Provide a project name and feature description.
 ---
 
-## clarifier
+## cr3w-clarifier
 
 output: requirements.md
 progress: false
@@ -12,7 +12,7 @@ Interview the user relentlessly about every aspect of this request until you rea
 
 Original task: {task}
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 reads: requirements.md
 
@@ -23,7 +23,7 @@ Do not edit or create any files - return the resolved config as text output only
 Refined requirements:
 {previous}
 
-## scout
+## cr3w-scout
 
 output: investigation.md
 progress: true
@@ -35,7 +35,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## investigation-recorder
+## cr3w-investigation-recorder
 
 reads: investigation.md
 progress: true
@@ -52,7 +52,7 @@ Original task: {task}
 Investigation findings:
 {previous}
 
-## design-recorder
+## cr3w-design-recorder
 
 reads: investigation.md, design.md
 progress: true
@@ -64,7 +64,7 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## ticket-generator
+## cr3w-ticket-generator
 
 reads: investigation.md, design.md
 output: ticket-content.md
@@ -79,7 +79,7 @@ Original task: {task}
 Design document:
 {previous}
 
-## ticket-saver
+## cr3w-ticket-saver
 
 reads: ticket-content.md
 progress: true

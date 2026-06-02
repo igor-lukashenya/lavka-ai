@@ -3,13 +3,13 @@ name: pre-release
 description: Full pre-release validation workflow - code review checklist, dependency audit, release notes generation, and Go/No-Go readiness report. Provide project name and version range (e.g., "nutrient-analysis, from 1.172.4 to 1.172.5").
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## review-checklist
+## cr3w-review-checklist
 
 progress: true
 
@@ -20,7 +20,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## dependency-check
+## cr3w-dependency-check
 
 progress: true
 
@@ -31,7 +31,7 @@ Original task: {task}
 Previous findings:
 {previous}
 
-## release-notes
+## cr3w-release-notes
 
 progress: true
 
@@ -42,7 +42,7 @@ Original task: {task}
 Previous findings:
 {previous}
 
-## readiness-report
+## cr3w-readiness-report
 
 progress: true
 

@@ -3,7 +3,7 @@ name: project-onboard
 description: Full project onboarding workflow - scans a project directory, generates CR3W configuration, registers the project, and syncs overlay files. Provide a project path and optionally a project key name.
 ---
 
-## project-scanner
+## cr3w-project-scanner
 
 output: scan-results.md
 progress: true
@@ -15,7 +15,7 @@ Project to onboard: {task}
 After scanning, generate all config files under the CR3W configs/ directory.
 Register the project in .local/machine.projects.json if the user confirms.
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 progress: true
 

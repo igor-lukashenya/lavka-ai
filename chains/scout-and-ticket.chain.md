@@ -3,7 +3,7 @@ name: scout-and-ticket
 description: Lightweight workflow - scout the codebase, generate a structured ticket, and save it.
 ---
 
-## scout
+## cr3w-scout
 output: investigation.md
 progress: true
 
@@ -17,7 +17,7 @@ Focus on:
 
 Task: {task}
 
-## ticket-generator
+## cr3w-ticket-generator
 reads: investigation.md
 output: ticket-content.md
 
@@ -30,7 +30,7 @@ Task: {task}
 Scout findings:
 {previous}
 
-## ticket-saver
+## cr3w-ticket-saver
 reads: ticket-content.md
 progress: true
 

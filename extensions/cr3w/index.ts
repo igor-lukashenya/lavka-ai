@@ -313,7 +313,7 @@ function buildReportPrompt(args: string, cwd: string): string {
   return `You are acting as the weekly report generator. Read and follow the full instructions from:
 
 \`\`\`bash
-cat "${CR3W_ROOT}/agents/reporter.md"
+cat "${CR3W_ROOT}/agents/cr3w-reporter.md"
 \`\`\`
 
 CR3W package root: ${CR3W_ROOT}

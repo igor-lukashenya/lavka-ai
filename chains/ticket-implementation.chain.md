@@ -3,13 +3,13 @@ name: ticket-implementation
 description: Implements a single Jira ticket that already has a design document in the Knowledge Base. Reads existing KB context (feature design + ticket), plans file-level changes, implements, tests, and validates. Provide a project name and ticket number or title.
 ---
 
-## workspace-resolver
+## cr3w-workspace-resolver
 
 Resolve the workspace configuration for the project mentioned in: {task}
 
 Do not edit or create any files - return the resolved config as text output only.
 
-## feature-planner
+## cr3w-feature-planner
 
 output: plan.md
 progress: true
@@ -29,7 +29,7 @@ Original task: {task}
 Workspace context:
 {previous}
 
-## ui-worker
+## cr3w-ui-worker
 
 reads: plan.md
 output: ui-implementation.md
@@ -44,7 +44,7 @@ Original task: {task}
 Implementation plan:
 {previous}
 
-## api-worker
+## cr3w-api-worker
 
 reads: plan.md, ui-implementation.md
 output: api-implementation.md
@@ -59,7 +59,7 @@ Original task: {task}
 Implementation plan:
 {previous}
 
-## ui-test-writer
+## cr3w-ui-test-writer
 
 reads: plan.md, ui-implementation.md
 output: ui-tests.md
@@ -74,7 +74,7 @@ Original task: {task}
 Implementation details:
 {previous}
 
-## api-test-writer
+## cr3w-api-test-writer
 
 reads: plan.md, api-implementation.md
 output: api-tests.md
@@ -89,7 +89,7 @@ Original task: {task}
 Implementation details:
 {previous}
 
-## feature-validator
+## cr3w-feature-validator
 
 reads: plan.md, ui-implementation.md, api-implementation.md, ui-tests.md, api-tests.md
 progress: true
