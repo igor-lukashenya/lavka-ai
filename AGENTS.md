@@ -7,6 +7,58 @@ CR3W is read as crew. This is a shared development toolkit for Pi agents.
 - Never use em dashes or en dashes. Always use regular hyphens.
 - Use plain ASCII characters for dashes in all generated text, code, documents, and messages.
 
+## Repository Structure
+
+```text
+cr3w/
+├── agents/              # 30 agent instruction sets (loaded by prompts/chains)
+│   ├── scout.md         # Codebase exploration
+│   ├── designer.md      # Feature design
+│   ├── api-worker.md    # Backend implementation
+│   ├── ui-worker.md     # Frontend implementation
+│   ├── bug-investigator.md
+│   └── ...              # See full list with: ls agents/
+├── prompts/             # 19 prompt templates (user-facing /commands)
+│   ├── scout.md         # /scout
+│   ├── implement.md     # /implement
+│   ├── ticket.md        # /ticket
+│   └── ...              # Each maps to a /command
+├── chains/              # 14 multi-step workflow definitions
+│   ├── feature-implementation.chain.md
+│   ├── bug-fix.chain.md
+│   └── ...              # Sequential agent pipelines
+├── skills/              # 8 domain skills (auto-discovered by Pi)
+│   ├── cqrs-dotnet/SKILL.md
+│   ├── service-layer-dotnet/SKILL.md
+│   ├── react-ui/SKILL.md
+│   ├── angular-ui/SKILL.md
+│   ├── dotnet-testing/SKILL.md
+│   ├── story-writer/SKILL.md
+│   ├── workspace-integration/SKILL.md
+│   └── na-search-index/SKILL.md
+├── extensions/cr3w/     # Pi extension (commands + cr3w_resolve tool)
+│   └── index.ts
+├── templates/           # Scaffolding for /cr3w:onboard
+│   ├── AGENTS.md        # Project AGENTS.md template
+│   ├── context.md       # Project context template
+│   └── workspace.yaml   # Workspace config template
+├── docs/                # Internal development docs
+├── legacy/              # Deprecated configs (do not modify)
+├── .pi/cr3w/            # This project's own CR3W config
+│   ├── workspace.yaml
+│   └── context.md
+├── package.json         # Pi package manifest (@cr3w/toolkit)
+├── Makefile             # lint, lint-fix, install, release-*
+└── README.md            # Human-facing documentation
+```
+
+### Key Relationships
+
+- A **prompt** (`prompts/scout.md`) defines a `/command` and loads an **agent** (`agents/scout.md`)
+- A **chain** (`chains/bug-fix.chain.md`) orchestrates multiple agents in sequence
+- **Skills** are standalone - they auto-attach when the task matches or are invoked inline
+- The **extension** (`extensions/cr3w/index.ts`) registers `/cr3w:*` commands and the `cr3w_resolve` tool
+
 ## How CR3W Works
 
 CR3W provides shared skills, prompts, agents, and chains as a Pi package. It can be installed globally or per-project.
