@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { resolve, join, dirname } from "node:path";
-import { existsSync, readFileSync, mkdirSync, symlinkSync, lstatSync, readlinkSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 // Resolve the package root (where this extension lives)
@@ -114,7 +114,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Event: Inject CR3W context on session start + ensure agents/chains linked
+  // Event: Inject CR3W context on session start
   // ─────────────────────────────────────────────────────────────────────────
   pi.on("session_start", async (_event, ctx) => {
     // Check if current directory has a cr3w project config
@@ -122,9 +122,6 @@ export default function (pi: ExtensionAPI) {
     if (existsSync(configPath)) {
       ctx.ui.setStatus("cr3w", "cr3w");
     }
-
-    // Ensure CR3W agents and chains are discoverable by pi-subagents
-    ensureSubagentLinks();
   });
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -323,74 +320,4 @@ CR3W package root: ${CR3W_ROOT}
 Current directory: ${cwd}
 
 Generate weekly report for: ${args || "the current project"}`;
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// Subagent integration - symlink CR3W agents/chains to discovery paths
-// ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * Ensures CR3W agents and chains are discoverable by pi-subagents.
- *
- * pi-subagents discovers agents from:
- *   - ~/.pi/agent/agents/**\/*.md (user scope, recursive)
- *   - .pi/agents/**\/*.md (project scope)
- *
- * pi-subagents discovers chains from:
- *   - ~/.pi/agent/chains/**\/*.chain.md (user scope, recursive)
- *   - .pi/chains/**\/*.chain.md (project scope)
- *
- * This function creates symlinks:
- *   ~/.pi/agent/agents/cr3w -> <cr3w-package-root>/agents
- *   ~/.pi/agent/chains/cr3w -> <cr3w-package-root>/chains
- */
-function ensureSubagentLinks(): void {
-  const agentDir = join(homedir(), ".pi", "agent");
-  const userAgentsDir = join(agentDir, "agents");
-  const userChainsDir = join(agentDir, "chains");
-
-  const cr3wAgentsSource = join(CR3W_ROOT, "agents");
-  const cr3wChainsSource = join(CR3W_ROOT, "chains");
-
-  const cr3wAgentsLink = join(userAgentsDir, "cr3w");
-  const cr3wChainsLink = join(userChainsDir, "cr3w");
-
-  try {
-    // Ensure parent directories exist
-    if (!existsSync(userAgentsDir)) mkdirSync(userAgentsDir, { recursive: true });
-    if (!existsSync(userChainsDir)) mkdirSync(userChainsDir, { recursive: true });
-
-    // Create agents symlink if not already correct
-    ensureSymlink(cr3wAgentsLink, cr3wAgentsSource);
-
-    // Create chains symlink if not already correct
-    ensureSymlink(cr3wChainsLink, cr3wChainsSource);
-  } catch {
-    // Silently ignore - non-critical, just means subagent discovery won't find CR3W agents
-  }
-}
-
-function ensureSymlink(linkPath: string, targetPath: string): void {
-  if (!existsSync(targetPath)) return;
-
-  // Check if link already exists (existsSync follows symlinks, lstatSync doesn't)
-  let linkExists = false;
-  try {
-    const stat = lstatSync(linkPath);
-    linkExists = true;
-    if (stat.isSymbolicLink()) {
-      const existing = readlinkSync(linkPath);
-      if (resolve(existing) === resolve(targetPath)) return; // Already correct
-    }
-    // Exists but not pointing to right place - don't overwrite to avoid breaking things
-    return;
-  } catch {
-    // lstatSync threw - path doesn't exist at all, safe to create
-  }
-
-  if (linkExists) return;
-
-  // Create the symlink (junction on Windows for directory compatibility)
-  const type = process.platform === "win32" ? "junction" : "dir";
-  symlinkSync(targetPath, linkPath, type);
 }
