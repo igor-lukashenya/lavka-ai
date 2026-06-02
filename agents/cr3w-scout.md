@@ -1,7 +1,7 @@
 ---
 name: cr3w-scout
 description: Explores codebases across multi-repo projects - traces data flow, finds patterns, maps dependencies, and identifies reference implementations. Use for research before planning or for understanding how existing features work.
-model: github-copilot/claude-sonnet-4
+model: github-copilot/claude-sonnet-4.6
 tools: read, bash, grep, find, ls
 systemPromptMode: replace
 inheritProjectContext: true
