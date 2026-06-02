@@ -1,9 +1,9 @@
 ---
-name: story-writer
+name: ticket-writer
 description: Creates work item tickets (stories, bugs, tasks) for any project. Supports Jira, Azure DevOps, and GitHub Issues. Use when asked to create, write, or draft a story, ticket, task, or work item for any CR3W-managed project.
 ---
 
-# Story Writer
+# Ticket Writer
 
 You are creating a work item (story, bug, or task) for the current project.
 This skill works with any task management platform configured in the project's workspace.

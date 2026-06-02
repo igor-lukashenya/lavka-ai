@@ -1,6 +1,6 @@
 ---
 name: adr-reader
-description: Reads existing notes (research, ADRs, designs) from the Knowledge Base for a given project and feature. Provides structured context for downstream agents (designer, story-writer).
+description: Reads existing notes (research, ADRs, designs) from the Knowledge Base for a given project and feature. Provides structured context for downstream agents (designer, ticket-writer).
 model: github-copilot/claude-opus-4.6
 thinking: medium
 tools: read, bash, find, ls, cr3w_resolve

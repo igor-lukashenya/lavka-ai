@@ -19,7 +19,7 @@
 
 ## Conventions
 <!-- Naming conventions, coding standards, formatting rules -->
-<!-- The story-writer skill reads this section for project-specific formatting -->
+<!-- The ticket-writer skill reads this section for project-specific formatting -->
 <!-- Examples:
 - Use snake_case for DTOs, entities, and any serialized models
 - Use PascalCase for class names and method names

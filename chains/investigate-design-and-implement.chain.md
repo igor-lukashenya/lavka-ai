@@ -72,7 +72,7 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## story-writer
+## ticket-generator
 
 reads: investigation.md, design.md
 output: tickets.md
@@ -80,11 +80,21 @@ progress: true
 
 Based on the design document, generate work item tickets (stories/tasks) to implement the designed changes. Break the work into small, implementable pieces and preserve clear UI/API separation when both are involved.
 
-IMPORTANT: Before writing tickets, check existing ticket numbers in the tickets folder to continue numbering correctly.
+Do NOT explore code - use the design document and investigation findings as-is.
 
 Original task: {task}
 
 Design document:
+{previous}
+
+## ticket-saver
+
+reads: tickets.md
+progress: true
+
+Save the generated ticket(s) to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file(s).
+
+Ticket content to save:
 {previous}
 
 ## feature-planner

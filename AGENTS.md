@@ -33,7 +33,7 @@ cr3w/
 │   ├── react-ui/SKILL.md
 │   ├── angular-ui/SKILL.md
 │   ├── dotnet-testing/SKILL.md
-│   ├── story-writer/SKILL.md
+│   ├── ticket-writer/SKILL.md
 │   ├── workspace-integration/SKILL.md
 │   └── na-search-index/SKILL.md
 ├── extensions/cr3w/     # Pi extension (commands + cr3w_resolve tool)
@@ -132,7 +132,7 @@ Skills load automatically when the task matches, or invoke with `/skill:name`:
 | `angular-ui` | Implementing Angular frontend features |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute) |
 | `workspace-integration` | Understanding project structure, repo paths, destinations |
-| `story-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
+| `ticket-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
 
 ## Working with Project Context
 
@@ -140,6 +140,19 @@ Skills load automatically when the task matches, or invoke with `/skill:name`:
 - If the current project contains `.pi/cr3w/workspace.yaml`, use it for repo names, destinations, and workspace mappings.
 - Use `cr3w_resolve` tool to get paths and config programmatically.
 - Prefer project-local context over generic assumptions.
+
+## Agent Orchestration
+
+CR3W agents run as isolated subprocesses via the `pi-sub-agent` package:
+
+- **Sequential chains**: Agents run one after another, passing output via `{previous}` placeholder
+- **Parallel execution**: Independent agents (e.g., ui-worker + api-worker) run simultaneously
+- **Mixed**: Scout -> Plan (sequential), then UI + API (parallel), then Validate (sequential)
+
+Agents are defined in `agents/*.md` with frontmatter specifying model, tools, and scope.
+Chains are defined in `chains/*.chain.md` describing multi-step workflows.
+
+For full details on creating agents, chains, and parallel workflows, see `docs/agent-development.md`.
 
 ## Conventions
 

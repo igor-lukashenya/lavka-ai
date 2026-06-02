@@ -169,7 +169,7 @@ Skills load automatically when the task matches, or invoke explicitly with `/ski
 | `angular-ui` | Implementing Angular frontend features with TypeScript |
 | `dotnet-testing` | Writing .NET tests with xUnit, NSubstitute/Moq |
 | `workspace-integration` | Understanding project structure, resolving paths and destinations |
-| `story-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
+| `ticket-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
 
 ## Architecture
 
@@ -219,7 +219,7 @@ cr3w/
     angular-ui/           Angular implementation patterns
     dotnet-testing/       .NET testing patterns
     workspace-integration/ Project config resolution
-    story-writer/          Work item ticket creation (stories, bugs, tasks)
+    ticket-writer/          Work item ticket creation (stories, bugs, tasks)
 
   prompts/              20 prompt templates (invoked with /name)
     research.md  plan.md  investigate.md  bug.md  ticket.md
@@ -227,7 +227,7 @@ cr3w/
 
   agents/               28 agent instruction sets
     feature-researcher.md  feature-planner.md  reporter.md
-    bug-investigator.md  designer.md  story-writer.md ...
+    bug-investigator.md  designer.md  ticket-writer.md ...
 
   chains/               14 multi-step workflow definitions
     feature-implementation.chain.md
