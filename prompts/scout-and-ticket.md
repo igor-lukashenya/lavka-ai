@@ -2,8 +2,10 @@
 description: Scout codebase and write a ticket - lightweight workflow for well-understood changes
 argument-hint: "<feature or task description>"
 ---
-You are orchestrating a scout-and-ticket workflow. Read the chain definition from the CR3W package root (provided in the system prompt) at path `chains/scout-and-ticket.chain.md`.
+Use the subagent tool with the chain parameter to execute this workflow:
 
-Follow each step in sequence. For each agent step referenced in the chain, read its instructions from `agents/{agent-name}.md` in the CR3W package root.
+1. First, use the "scout" agent to research and find all relevant code, patterns, and files for: $@
+2. Then, use the "ticket-generator" agent to structure the scout findings into a well-formatted ticket. Pass the scout output via {previous}.
+3. Finally, use the "ticket-saver" agent to save the generated ticket to the knowledge base. Pass the ticket content via {previous}.
 
-Feature to scout and ticket: $@
+Execute this as a chain so each step receives the previous step's output.
