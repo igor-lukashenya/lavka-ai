@@ -17,32 +17,24 @@ Focus on:
 
 Task: {task}
 
-## worker
+## ticket-generator
 reads: investigation.md
-model: github-copilot/gpt-4o
-tools: read, ls, write, cr3w_resolve
-progress: true
+output: ticket-content.md
 
-You are a ticket writer. Based on the scout findings, write a work item ticket and save it to the knowledge base.
+Generate a structured work item ticket from the scout findings. Apply ticket templates and rules. Estimate complexity. Write clear acceptance criteria.
 
-Process:
-1. Use cr3w_resolve with action "project" to get config paths
-2. Read .pi/cr3w/workspace.yaml for project key, platform, and knowledge base path
-3. Use cr3w_resolve with action "machine" to get vault path if needed
-4. List existing tickets to find next number (pattern: NNN-Title.md)
-5. Generate the ticket content from scout findings
-6. Save with proper frontmatter
-
-Ticket format:
-- Title: action-oriented (e.g., "Add bulk import endpoint")
-- Include: Description, Background, Technical Notes, Acceptance Criteria, Out of Scope
-- Frontmatter: status, tags, generated_by, feature, project, type, complexity, platform, date
-- File naming: NNN-Pascal-Case-Title.md
-- Complexity: XS (<2h), S (2-4h), M (4-8h), L (1-3d), XL (3+d) - if XL, split into multiple tickets
-
-Do NOT use em dashes. Use hyphens only.
+Do NOT explore code - use the scout findings as-is.
 
 Task: {task}
 
 Scout findings:
+{previous}
+
+## ticket-saver
+reads: ticket-content.md
+progress: true
+
+Save the generated ticket content to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file.
+
+Ticket content to save:
 {previous}
