@@ -30,6 +30,25 @@ pi list
 
 You should see cr3w in the package list.
 
+## Enable CR3W Agents for pi-subagents
+
+`pi-subagents` discovers agents from `~/.pi/agent/agents/` and chains from `~/.pi/agent/chains/`. Create symlinks so it finds CR3W's agents and chains:
+
+**macOS / Linux:**
+```bash
+mkdir -p ~/.pi/agent/agents ~/.pi/agent/chains
+ln -s ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/agents ~/.pi/agent/agents/cr3w
+ln -s ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/chains ~/.pi/agent/chains/cr3w
+```
+
+**Windows (run as admin or with developer mode enabled):**
+```cmd
+mklink /J "%USERPROFILE%\.pi\agent\agents\cr3w" "%USERPROFILE%\.pi\agent\git\github.com\igor-lukashenya\cr3w\agents"
+mklink /J "%USERPROFILE%\.pi\agent\chains\cr3w" "%USERPROFILE%\.pi\agent\git\github.com\igor-lukashenya\cr3w\chains"
+```
+
+This is a one-time step. After this, `/run-chain scout-and-ticket` and all CR3W agents work with `pi-subagents` natively.
+
 ## First-Time Machine Setup
 
 When you first install CR3W on a new machine, the machine config file (`~/.pi/agent/cr3w.json`) won't exist yet. It gets created automatically when you run `/cr3w:onboard` for the first time.
