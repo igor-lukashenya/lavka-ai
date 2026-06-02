@@ -1,6 +1,6 @@
 {
   "name": "@cr3w/toolkit",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "CR3W - shared development toolkit for Pi agents. Skills, prompts, and workflows for .NET CQRS, React, Angular projects with interactive onboarding.",
   "keywords": [
     "pi-package",
