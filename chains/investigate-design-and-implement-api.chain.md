@@ -61,7 +61,6 @@ Design document to record:
 ## cr3w-ticket-generator
 
 reads: investigation.md, design.md
-output: tickets.md
 progress: true
 
 Based on the design document, generate work item tickets (stories/tasks) to implement the designed changes. Break the work into small, implementable backend-focused pieces.
@@ -75,7 +74,6 @@ Design document:
 
 ## cr3w-ticket-saver
 
-reads: tickets.md
 progress: true
 
 Save the generated ticket(s) to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file(s).
@@ -85,7 +83,7 @@ Ticket content to save:
 
 ## cr3w-feature-planner
 
-reads: investigation.md, design.md, tickets.md
+reads: investigation.md, design.md
 output: plan.md
 progress: true
 
@@ -98,7 +96,7 @@ Latest context:
 
 ## cr3w-api-worker
 
-reads: plan.md, design.md, tickets.md
+reads: plan.md, design.md
 output: api-implementation.md
 progress: true
 
@@ -124,7 +122,7 @@ Implementation details:
 
 ## cr3w-feature-validator
 
-reads: investigation.md, design.md, tickets.md, plan.md, api-implementation.md, api-tests.md
+reads: investigation.md, design.md, plan.md, api-implementation.md, api-tests.md
 progress: true
 
 Run final validation: verify the implemented result matches the investigation/design intent, all planned items exist, builds pass, tests pass, and patterns are followed.

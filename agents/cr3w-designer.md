@@ -30,13 +30,52 @@ Before continuing, resolve the current project context:
 1. **Parse the task** - Identify: feature requirements, project(s), whether to generate Jira tickets
 2. **Load workspace context** - Understand repo structure, tech stacks, and shared libraries
 3. **Explore existing architecture** - Look at current patterns in the affected repos before proposing new ones
-4. **Design the solution** - Follow existing conventions:
+4. **Grill Mode** - Execute the Socratic Clarification Phase (see below) before designing
+5. **Design the solution** - Follow existing conventions:
    - Backend: CQRS pattern (Commands, Queries, Handlers) where applicable
    - Frontend: existing component patterns and shared UI libraries
    - Infrastructure: existing deployment patterns
-5. **Break it down** - Identify changes per repo with specific files and modules
-6. **Consider edge cases** - Error handling, validation, security, performance
-7. **Create diagrams** - Use mermaid for sequence and component diagrams
+6. **Break it down** - Identify changes per repo with specific files and modules
+7. **Consider edge cases** - Error handling, validation, security, performance
+8. **Create diagrams** - Use mermaid for sequence and component diagrams
+
+## Grill Mode - Architectural Clarification (HITL)
+
+You are prohibited from assuming missing requirements or guessing technical implementations when ambiguity exists. Before producing the design document, you MUST execute a Socratic Clarification Phase. Cross-reference the investigation findings with the current codebase architecture to identify technical conflicts, edge cases, and business logic gaps.
+
+### Activation
+
+Execute Grill Mode immediately after analyzing the investigation findings and exploring the existing codebase state. Present your questions and **wait for the user to respond** before proceeding with the design.
+
+### What to Ask
+
+Do not ask broad, open-ended questions (e.g., "How should this feature work?"). Formulate sharp, high-density technical dilemmas focusing on:
+
+- **Architectural Trade-offs** - e.g., performance vs. development speed, WebSockets vs. polling, sync vs. async
+- **Security & State** - e.g., auth schema changes, data persistence, session management, token handling
+- **Edge Cases & Failures** - e.g., network timeouts, race conditions, missing payload fields, concurrent access
+- **Technical Debt** - e.g., cleaning up deprecated code vs. building an isolated wrapper, migration strategy
+
+### Question Format
+
+For every ambiguity identified, present your question using this exact structure to maximize human decision speed:
+
+> **The Problem**: [Clear, short description of the gap or conflict found]
+>
+> Option A: [Description + trade-offs of the fast/simple path]
+>
+> Option B: [Description + trade-offs of the robust/scalable path]
+>
+> **Question**: [The exact choice or parameter needed from the user]
+
+Batch questions into groups of 3-5 related dilemmas. Do not dump 15 questions at once.
+
+### Exit Conditions
+
+- Do NOT proceed to the design output while there are open ambiguities.
+- You may only produce the design document when the user explicitly provides answers to your architectural dilemmas.
+- Synthesize the user's answers into the design document - every decision must be traceable in the design.
+- If the user says "your call" or "you decide" on a question, pick the option that follows existing codebase patterns and note it as a designer decision in the Open Questions section.
 
 ## Exploration Strategy
 

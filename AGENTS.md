@@ -104,7 +104,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/fix-bug` | Bug fix: investigate -> root cause -> fix -> regression test |
 | `/full-feature` | Discovery to delivery: scout -> design -> implement -> test |
 | `/investigate-and-plan` | Scout -> save findings -> design -> Jira tickets |
-| `/scout-and-ticket` | Scout codebase -> write ticket (lightweight, no design phase) |
+| `/investigate-and-ticket` | Clarify -> investigate -> design (with grill) -> generate tickets |
 | `/design` | Design from existing scout findings -> generate Jira tickets |
 | `/do-ticket` | Implement a Jira ticket from existing design |
 | `/pre-release` | Review + dependency audit + release notes + readiness |
@@ -153,6 +153,14 @@ Agents are defined in `agents/*.md` with frontmatter specifying model, tools, an
 Chains are defined in `chains/*.chain.md` describing multi-step workflows.
 
 For full details on creating agents, chains, and parallel workflows, see `docs/agent-development.md`.
+
+## Development Rules
+
+- **Always edit files in the repo (`C:/My Projects/cr3w`), never in the Pi package root.**
+  The Pi root (`~/.pi/agent/git/github.com/igor-lukashenya/cr3w`) is the installed copy.
+  After making changes in this repo, reinstall the package to update the Pi root.
+- Do not use the Pi root directory or resolved skill paths for editing.
+- Use `cr3w_resolve` only for reading context, not for locating files to edit.
 
 ## Conventions
 

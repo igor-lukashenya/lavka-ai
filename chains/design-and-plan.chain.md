@@ -49,7 +49,6 @@ Design document to record:
 ## cr3w-ticket-generator
 
 reads: kb-context.md, design.md
-output: ticket-content.md
 progress: true
 
 Based on the design document, generate work item tickets (stories) to implement the designed changes. Break the work into small, implementable pieces. Apply ticket templates and estimate complexity for each.
@@ -63,7 +62,6 @@ Design document:
 
 ## cr3w-ticket-saver
 
-reads: ticket-content.md
 progress: true
 
 Save the generated ticket(s) to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file(s).
