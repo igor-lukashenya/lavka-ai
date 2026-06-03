@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { resolve, join, dirname } from "node:path";
-import { existsSync, readFileSync, mkdirSync, readdirSync, copyFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, readdirSync, copyFileSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 
 // Resolve the package root (where this extension lives)
@@ -50,7 +50,7 @@ function syncAgentsAndChains(): { agents: number; chains: number; errors: string
     return { agents: 0, chains: 0, errors };
   }
 
-  // Sync agents: copy from package, strip cr3w- prefix from filename and name field
+  // Sync agents: direct copy (names stay as-is, matching chain references)
   if (existsSync(sourceAgentsDir)) {
     const sourceFiles = readdirSync(sourceAgentsDir).filter(f => f.endsWith(".md"));
     const targetFiles = new Set(readdirSync(targetAgentsDir).filter(f => f.endsWith(".md")));
@@ -58,20 +58,16 @@ function syncAgentsAndChains(): { agents: number; chains: number; errors: string
 
     for (const file of sourceFiles) {
       try {
-        const targetFile = file.replace(/^cr3w-/, "");
-        syncedFiles.add(targetFile);
+        syncedFiles.add(file);
         const source = join(sourceAgentsDir, file);
-        const target = join(targetAgentsDir, targetFile);
-        let content = readFileSync(source, "utf-8");
-        // Strip cr3w- prefix from the name field in frontmatter
-        content = content.replace(/^(name:\s*)cr3w-/m, "$1");
+        const target = join(targetAgentsDir, file);
+        const sourceContent = readFileSync(source, "utf-8");
         // Check if target needs updating
         if (existsSync(target)) {
           const existing = readFileSync(target, "utf-8");
-          if (existing === content) continue; // Already up to date
+          if (existing === sourceContent) continue; // Already up to date
         }
-        // Write with transformed content (can't use copyFileSync due to name transform)
-        writeFileSync(target, content, "utf-8");
+        copyFileSync(source, target);
         agentCount++;
       } catch (e: any) {
         errors.push(`Agent ${file}: ${e.message}`);
