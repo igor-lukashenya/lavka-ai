@@ -104,7 +104,7 @@ Machine-specific paths live in `~/.pi/agent/cr3w.json`.
 | `/fix-bug` | Bug fix: investigate -> root cause -> fix -> regression test |
 | `/full-feature` | Discovery to delivery: scout -> design -> implement -> test |
 | `/investigate-and-plan` | Scout -> save findings -> design -> Jira tickets |
-| `/investigate-and-ticket` | Clarify -> investigate -> design (with grill) -> generate tickets |
+| `/investigate-and-ticket` | Clarify -> design (with codebase exploration + grill) -> generate tickets |
 | `/design` | Design from existing scout findings -> generate Jira tickets |
 | `/do-ticket` | Implement a Jira ticket from existing design |
 | `/pre-release` | Review + dependency audit + release notes + readiness |
