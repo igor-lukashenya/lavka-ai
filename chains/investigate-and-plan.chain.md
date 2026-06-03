@@ -64,25 +64,16 @@ Original task: {task}
 Design document to record:
 {previous}
 
-## cr3w-ticket-generator
+## cr3w-ticket-writer
 
 reads: investigation.md, design.md
 progress: true
 
-Based on the design document, generate work item tickets (stories) to implement the designed changes. Break the work into small, implementable pieces. Apply ticket templates and estimate complexity for each.
+Generate structured work item tickets from the design document and save them to the knowledge base. Break the work into small, implementable pieces. Apply ticket templates, estimate complexity, and write clear acceptance criteria.
 
-Do NOT explore code - use the design document and investigation findings as-is.
+Do NOT re-explore the codebase - use the design document and investigation findings as-is.
 
 Original task: {task}
 
 Design document:
-{previous}
-
-## cr3w-ticket-saver
-
-progress: true
-
-Save the generated ticket(s) to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file(s).
-
-Ticket content to save:
 {previous}

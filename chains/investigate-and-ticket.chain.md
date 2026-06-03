@@ -36,22 +36,15 @@ Original task: {task}
 Workspace context and refined requirements:
 {previous}
 
-## cr3w-ticket-generator
+## cr3w-ticket-writer
 reads: design.md
-
-Generate structured work item tickets from the design document. Break the work into small, implementable pieces. Apply ticket templates and rules. Estimate complexity. Write clear acceptance criteria.
-
-Do NOT explore code - use the design document as-is.
-
-Task: {task}
-
-Design document:
-{previous}
-
-## cr3w-ticket-saver
 progress: true
 
-Save the generated ticket(s) to the knowledge base. Resolve the output path from workspace config, determine the next ticket number, add frontmatter, and write the file(s).
+Generate structured work item tickets from the design document below and save them to the knowledge base. Break the work into small, implementable pieces. Apply ticket templates, estimate complexity, and write clear acceptance criteria.
 
-Ticket content to save:
+Do NOT re-explore the codebase - use the design document as your sole source of technical context.
+
+Original task: {task}
+
+Design document:
 {previous}
