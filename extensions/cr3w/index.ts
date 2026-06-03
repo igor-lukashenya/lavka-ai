@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { resolve, join, dirname } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, readdirSync, copyFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 // Resolve the package root (where this extension lives)
@@ -20,6 +20,113 @@ function resolvePackageRoot(): string {
 }
 
 const CR3W_ROOT = resolvePackageRoot();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Sync agents and chains to Pi discovery directories
+// Pi packages can register extensions, skills, prompts, and themes - but NOT
+// agents or chains. Those are discovered by pi-subagents from:
+//   ~/.pi/agent/agents/**/*.md   (user scope)
+//   ~/.pi/agent/chains/**/*.chain.md   (user scope)
+// This function syncs CR3W agents and chains on every extension load.
+// ═══════════════════════════════════════════════════════════════════════════
+
+function syncAgentsAndChains(): { agents: number; chains: number; errors: string[] } {
+  const piAgentDir = join(homedir(), ".pi", "agent");
+  const targetAgentsDir = join(piAgentDir, "agents", "cr3w");
+  const targetChainsDir = join(piAgentDir, "chains", "cr3w");
+  const sourceAgentsDir = join(CR3W_ROOT, "agents");
+  const sourceChainsDir = join(CR3W_ROOT, "chains");
+
+  const errors: string[] = [];
+  let agentCount = 0;
+  let chainCount = 0;
+
+  // Ensure target directories exist
+  try {
+    mkdirSync(targetAgentsDir, { recursive: true });
+    mkdirSync(targetChainsDir, { recursive: true });
+  } catch (e: any) {
+    errors.push(`Failed to create directories: ${e.message}`);
+    return { agents: 0, chains: 0, errors };
+  }
+
+  // Sync agents: copy from package, strip cr3w- prefix from filename and name field
+  if (existsSync(sourceAgentsDir)) {
+    const sourceFiles = readdirSync(sourceAgentsDir).filter(f => f.endsWith(".md"));
+    const targetFiles = new Set(readdirSync(targetAgentsDir).filter(f => f.endsWith(".md")));
+    const syncedFiles = new Set<string>();
+
+    for (const file of sourceFiles) {
+      try {
+        const targetFile = file.replace(/^cr3w-/, "");
+        syncedFiles.add(targetFile);
+        const source = join(sourceAgentsDir, file);
+        const target = join(targetAgentsDir, targetFile);
+        let content = readFileSync(source, "utf-8");
+        // Strip cr3w- prefix from the name field in frontmatter
+        content = content.replace(/^(name:\s*)cr3w-/m, "$1");
+        // Check if target needs updating
+        if (existsSync(target)) {
+          const existing = readFileSync(target, "utf-8");
+          if (existing === content) continue; // Already up to date
+        }
+        // Write with transformed content (can't use copyFileSync due to name transform)
+        writeFileSync(target, content, "utf-8");
+        agentCount++;
+      } catch (e: any) {
+        errors.push(`Agent ${file}: ${e.message}`);
+      }
+    }
+
+    // Remove agents that no longer exist in the package (e.g., renamed/deleted)
+    for (const orphan of targetFiles) {
+      if (!syncedFiles.has(orphan)) {
+        try {
+          unlinkSync(join(targetAgentsDir, orphan));
+        } catch { /* ignore cleanup errors */ }
+      }
+    }
+  }
+
+  // Sync chains: direct copy (no name transformation needed)
+  if (existsSync(sourceChainsDir)) {
+    const sourceFiles = readdirSync(sourceChainsDir).filter(f => f.endsWith(".chain.md"));
+    const targetFiles = new Set(readdirSync(targetChainsDir).filter(f => f.endsWith(".chain.md")));
+    const syncedFiles = new Set<string>();
+
+    for (const file of sourceFiles) {
+      try {
+        syncedFiles.add(file);
+        const source = join(sourceChainsDir, file);
+        const target = join(targetChainsDir, file);
+        const sourceContent = readFileSync(source, "utf-8");
+        // Check if target needs updating
+        if (existsSync(target)) {
+          const existing = readFileSync(target, "utf-8");
+          if (existing === sourceContent) continue;
+        }
+        copyFileSync(source, target);
+        chainCount++;
+      } catch (e: any) {
+        errors.push(`Chain ${file}: ${e.message}`);
+      }
+    }
+
+    // Remove chains that no longer exist in the package
+    for (const orphan of targetFiles) {
+      if (!syncedFiles.has(orphan)) {
+        try {
+          unlinkSync(join(targetChainsDir, orphan));
+        } catch { /* ignore cleanup errors */ }
+      }
+    }
+  }
+
+  return { agents: agentCount, chains: chainCount, errors };
+}
+
+// Run sync on extension load
+const syncResult = syncAgentsAndChains();
 
 export default function (pi: ExtensionAPI) {
   // ─────────────────────────────────────────────────────────────────────────
@@ -121,6 +228,17 @@ export default function (pi: ExtensionAPI) {
     const configPath = join(ctx.cwd, ".pi", "cr3w", "workspace.yaml");
     if (existsSync(configPath)) {
       ctx.ui.setStatus("cr3w", "cr3w");
+    }
+
+    // Log sync results if anything changed
+    if (syncResult.agents > 0 || syncResult.chains > 0) {
+      const parts: string[] = [];
+      if (syncResult.agents > 0) parts.push(`${syncResult.agents} agents`);
+      if (syncResult.chains > 0) parts.push(`${syncResult.chains} chains`);
+      ctx.ui.setStatus("cr3w-sync", `cr3w synced ${parts.join(", ")}`);
+    }
+    if (syncResult.errors.length > 0) {
+      ctx.ui.setStatus("cr3w-sync-error", `cr3w sync errors: ${syncResult.errors.join("; ")}`);
     }
   });
 
