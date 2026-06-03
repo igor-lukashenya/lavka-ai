@@ -16,7 +16,7 @@ progress: false
 
 Interview the user relentlessly about every aspect of this request until you reach a shared understanding. Walk down each branch of the discussion and flow tree, resolving dependencies between decisions one-by-one. Produce a structured requirements brief when done.
 
-Use the workspace context below to ask smarter, more specific questions about the project's repos, tech stack, and architecture.
+Workspace context is already resolved below - do NOT spend time reading workspace config files yourself. Go straight to asking questions.
 
 Original task: {task}
 

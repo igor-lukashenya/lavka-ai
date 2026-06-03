@@ -51,6 +51,7 @@ Execute Grill Mode immediately after analyzing the investigation findings and ex
 
 Do not ask broad, open-ended questions (e.g., "How should this feature work?"). Formulate sharp, high-density technical dilemmas focusing on:
 
+- **Scope & Coverage** - e.g., "I found 5 endpoints that access file logs - should the filter apply to all of them or only specific ones?" Always present the full list of affected entry points you discovered.
 - **Architectural Trade-offs** - e.g., performance vs. development speed, WebSockets vs. polling, sync vs. async
 - **Security & State** - e.g., auth schema changes, data persistence, session management, token handling
 - **Edge Cases & Failures** - e.g., network timeouts, race conditions, missing payload fields, concurrent access
@@ -80,9 +81,12 @@ Batch questions into groups of 3-5 related dilemmas. Do not dump 15 questions at
 ## Exploration Strategy
 
 - Before designing, explore the repos to understand current patterns
+- **Map ALL entry points** for the affected entity/feature - list every controller action, query, command, UI route, and background job that touches it. Do not stop at the first endpoint found.
+- For cross-cutting concerns (filters, auth, validation, caching), identify every consumer that needs the change - not just the obvious one.
 - Look at existing controllers, commands, components for naming conventions
 - Check shared libraries before proposing new abstractions
 - Identify similar existing features as reference implementations
+- When a security or access control change is requested, trace every path where data flows out to users
 
 ## Output Format
 
