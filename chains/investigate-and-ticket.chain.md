@@ -3,6 +3,12 @@ name: investigate-and-ticket
 description: Clarify requirements, design the solution with codebase exploration and architectural review, generate structured tickets, and save them.
 ---
 
+## cr3w-workspace-resolver
+
+Resolve the workspace configuration for the project mentioned in: {task}
+
+Do not edit or create any files - return the resolved config as text output only.
+
 ## cr3w-clarifier
 
 output: requirements.md
@@ -10,20 +16,15 @@ progress: false
 
 Interview the user relentlessly about every aspect of this request until you reach a shared understanding. Walk down each branch of the discussion and flow tree, resolving dependencies between decisions one-by-one. Produce a structured requirements brief when done.
 
+Use the workspace context below to ask smarter, more specific questions about the project's repos, tech stack, and architecture.
+
 Original task: {task}
 
-## cr3w-workspace-resolver
-
-reads: requirements.md
-
-Resolve the workspace configuration for the project mentioned in: {task}
-
-Do not edit or create any files - return the resolved config as text output only.
-
-Refined requirements:
+Workspace context:
 {previous}
 
 ## cr3w-designer
+reads: requirements.md
 output: design.md
 progress: true
 
@@ -33,7 +34,7 @@ Do NOT save the design to the Knowledge Base - just output the design document a
 
 Original task: {task}
 
-Workspace context and refined requirements:
+Refined requirements:
 {previous}
 
 ## cr3w-ticket-writer
