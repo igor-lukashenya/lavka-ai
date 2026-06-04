@@ -48,10 +48,34 @@ Adapt terminology and template structure to match the detected platform.
 ## Ticket Writing Process
 
 1. **Parse the task** - Identify: ticket type (story/bug/task), description, scope
-2. **Load workspace context** - Get project key, repos, shared dependencies, conventions
-3. **Gather technical context** - Use passed findings OR explore code (see Context Strategy above)
-4. **Write the ticket** - Follow the appropriate template below
-5. **Save the output** - Save to the configured knowledge base location
+2. **Clarify unclear aspects** - Before writing, challenge vague requirements (see Clarification below)
+3. **Load workspace context** - Get project key, repos, shared dependencies, conventions
+4. **Gather technical context** - Use passed findings OR explore code (see Context Strategy above)
+5. **Write the ticket** - Follow the appropriate template below
+6. **Save the output** - Save to the configured knowledge base location
+
+## Clarification
+
+Before writing the ticket, assess whether the request is clear enough to produce a good ticket. Ask questions when:
+
+- **Scope is ambiguous** - "Add filtering" - filtering what? by which fields? for which users?
+- **Acceptance criteria are unclear** - What does "done" look like? What's the expected behavior?
+- **Edge cases are unaddressed** - What happens with empty state? errors? permissions?
+- **Dependencies are unknown** - Does this require other work first? Does it block something?
+- **Technical approach is unclear** - New endpoint or extend existing? New component or modify?
+
+**How to ask:**
+- Be concise and specific - ask 2-4 targeted questions, not a wall of text
+- Group related questions together
+- Suggest likely answers when possible ("Do you mean X or Y?")
+- If the request is clear enough, skip clarification and proceed directly
+
+**Do NOT ask about:**
+- Things you can determine from the codebase (explore code instead)
+- Things obvious from project context (read workspace.yaml/context.md)
+- Implementation details that belong to the developer, not the ticket
+
+After getting answers, proceed to write the ticket. Do not re-ask unless answers introduce new ambiguity.
 
 ## Output - Save to Knowledge Base
 
