@@ -1,37 +1,47 @@
 {
-  "name": "@cr3w/toolkit",
-  "version": "1.10.0",
-  "description": "CR3W - shared development toolkit for Pi agents. Skills, prompts, and workflows for .NET CQRS, React, Angular projects with interactive onboarding.",
+  "name": "@cr3w/mcp-server",
+  "version": "2.0.0",
+  "description": "CR3W MCP server - development toolkit providing skills, workflows, and project context to AI tools",
+  "type": "module",
+  "bin": {
+    "cr3w-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "start": "node dist/index.js",
+    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "prepublishOnly": "npm run build"
+  },
   "keywords": [
-    "pi-package",
+    "mcp",
+    "mcp-server",
     "cr3w",
-    "cqrs",
-    "dotnet",
-    "react",
-    "angular",
-    "toolkit"
+    "ai-toolkit",
+    "copilot",
+    "claude"
   ],
   "license": "MIT",
-  "pi": {
-    "extensions": [
-      "./extensions"
-    ],
-    "skills": [
-      "./skills"
-    ],
-    "prompts": [
-      "./prompts"
-    ]
-  },
-  "scripts": {
-    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
-    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
-    "version:patch": "npm version patch --no-git-tag-version && git add package.json package-lock.json",
-    "version:minor": "npm version minor --no-git-tag-version && git add package.json package-lock.json",
-    "version:major": "npm version major --no-git-tag-version && git add package.json package-lock.json",
-    "release": "npm version patch -m \"Release v%s\""
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
   },
   "devDependencies": {
-    "markdownlint-cli2": "^0.18.1"
-  }
+    "@types/node": "^22.0.0",
+    "markdownlint-cli2": "^0.18.1",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "agents",
+    "chains",
+    "prompts",
+    "templates"
+  ]
 }
