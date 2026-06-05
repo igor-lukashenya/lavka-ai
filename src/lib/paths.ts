@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 
+// @ts-ignore - this file is ESM at runtime, but ad-hoc single-file tsc defaults to CommonJS.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
