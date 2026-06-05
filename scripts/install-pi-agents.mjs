@@ -1,43 +1,39 @@
 #!/usr/bin/env node
 /**
- * One-time setup: creates a symlink/junction so pi-subagents discovers CR3W agents.
- * Run from anywhere - no build step required.
+ * One-time setup: copies CR3W agents to ~/.pi/agent/agents/cr3w/ so
+ * pi-subagents can discover them. Runs automatically via postinstall
+ * on `pi install` and `pi update`.
  *
- * Usage:
+ * Can also be run manually:
  *   node ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/scripts/install-pi-agents.mjs
  */
 
-import { existsSync, mkdirSync, rmSync, symlinkSync, lstatSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, readdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { homedir, platform } from "node:os";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageRoot = join(__dirname, "..");
 const sourceDir = join(packageRoot, "agents");
-const linkDir = join(homedir(), ".pi", "agent", "agents", "cr3w");
+const destDir = join(homedir(), ".pi", "agent", "agents", "cr3w");
 
 if (!existsSync(sourceDir)) {
   console.error(`Error: agents directory not found at ${sourceDir}`);
   process.exit(1);
 }
 
-// Remove existing directory or stale symlink
-if (existsSync(linkDir)) {
-  const stat = lstatSync(linkDir);
-  if (stat.isSymbolicLink() || stat.isDirectory()) {
-    rmSync(linkDir, { recursive: true, force: true });
-    console.log(`Removed existing: ${linkDir}`);
-  }
+// Remove stale destination and recreate as a real directory
+if (existsSync(destDir)) {
+  rmSync(destDir, { recursive: true, force: true });
+}
+mkdirSync(destDir, { recursive: true });
+
+// Copy each agent file
+const files = readdirSync(sourceDir).filter((f) => f.endsWith(".md"));
+for (const file of files) {
+  copyFileSync(join(sourceDir, file), join(destDir, file));
 }
 
-// Ensure parent exists
-mkdirSync(join(linkDir, ".."), { recursive: true });
-
-// Create junction on Windows, symlink on macOS/Linux
-const symlinkType = platform() === "win32" ? "junction" : "dir";
-symlinkSync(sourceDir, linkDir, symlinkType);
-
-const count = readdirSync(sourceDir).filter((f) => f.endsWith(".md")).length;
-console.log(`Done. Linked ${count} agents -> ${linkDir}`);
-console.log(`Agents auto-update whenever you run: pi update`);
+console.log(`Done. Installed ${files.length} agents -> ${destDir}`);
+console.log(`Agents refresh automatically on: pi update`);

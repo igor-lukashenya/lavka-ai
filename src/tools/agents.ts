@@ -1,6 +1,6 @@
-import { readdirSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync, lstatSync } from "node:fs";
+import { readdirSync, mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync, lstatSync } from "node:fs";
 import { join } from "node:path";
-import { homedir, platform } from "node:os";
+import { homedir } from "node:os";
 import { AGENTS_DIR, parseAgentFile, transformForCopilot } from "../lib/transform.js";
 
 export type InstallTarget = "copilot" | "pi" | "both";
@@ -16,12 +16,10 @@ function getCopilotAgentsDir(): string {
   return join(homedir(), ".copilot", "agents");
 }
 
-function getPiAgentsLinkDir(): string {
+function getPiAgentsDir(): string {
   return join(homedir(), ".pi", "agent", "agents", "cr3w");
 }
 
-// Prefer Pi's own installed copy so `pi update` keeps agents current.
-// Falls back to the npm-installed package if Pi hasn't installed it yet.
 function getPiAgentsSourceDir(): string {
   const piInstalled = join(
     homedir(),
@@ -73,36 +71,29 @@ export function installAgents(
   }
 
   if (target === "pi" || target === "both") {
-    const linkDir = getPiAgentsLinkDir();
+    const dir = getPiAgentsDir();
     const sourceDir = getPiAgentsSourceDir();
     const errors: string[] = [];
 
     try {
-      // Remove existing directory or stale symlink/junction
-      if (existsSync(linkDir)) {
-        const stat = lstatSync(linkDir);
-        if (stat.isSymbolicLink() || stat.isDirectory()) {
-          rmSync(linkDir, { recursive: true, force: true });
-        }
+      if (existsSync(dir)) {
+        rmSync(dir, { recursive: true, force: true });
       }
+      mkdirSync(dir, { recursive: true });
 
-      // Ensure parent directory exists
-      mkdirSync(join(linkDir, ".."), { recursive: true });
-
-      // Create junction on Windows, symlink on macOS/Linux
-      const symlinkType = platform() === "win32" ? "junction" : "dir";
-      symlinkSync(sourceDir, linkDir, symlinkType);
+      const sourceFiles = readdirSync(sourceDir).filter((f) => f.endsWith(".md"));
+      for (const file of sourceFiles) {
+        copyFileSync(join(sourceDir, file), join(dir, file));
+      }
     } catch (e) {
       errors.push((e as Error).message);
     }
 
-    const agentNames = errors.length === 0 && existsSync(linkDir)
-      ? readdirSync(linkDir)
-          .filter((f) => f.endsWith(".md"))
-          .map((f) => f.replace(/\.md$/, ""))
+    const agentNames = errors.length === 0 && existsSync(dir)
+      ? readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""))
       : [];
 
-    results.push({ target: "pi", path: linkDir, agents: agentNames, errors });
+    results.push({ target: "pi", path: dir, agents: agentNames, errors });
   }
 
   return results;
@@ -110,34 +101,24 @@ export function installAgents(
 
 export function listInstalledAgents(): {
   copilot: { exists: boolean; path: string; agents: string[] };
-  pi: { exists: boolean; path: string; agents: string[]; isSymlink: boolean };
+  pi: { exists: boolean; path: string; agents: string[] };
 } {
   const copilotDir = getCopilotAgentsDir();
-  const piDir = getPiAgentsLinkDir();
-
-  const piExists = existsSync(piDir);
-  const piIsSymlink = piExists
-    ? lstatSync(piDir).isSymbolicLink() || lstatSync(piDir).isFIFO()
-    : false;
+  const piDir = getPiAgentsDir();
 
   return {
     copilot: {
       exists: existsSync(copilotDir),
       path: copilotDir,
       agents: existsSync(copilotDir)
-        ? readdirSync(copilotDir)
-            .filter((f) => f.endsWith(".md"))
-            .map((f) => f.replace(/\.md$/, ""))
+        ? readdirSync(copilotDir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""))
         : [],
     },
     pi: {
-      exists: piExists,
+      exists: existsSync(piDir),
       path: piDir,
-      isSymlink: piIsSymlink,
-      agents: piExists
-        ? readdirSync(piDir)
-            .filter((f) => f.endsWith(".md"))
-            .map((f) => f.replace(/\.md$/, ""))
+      agents: existsSync(piDir)
+        ? readdirSync(piDir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""))
         : [],
     },
   };

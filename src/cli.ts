@@ -95,7 +95,6 @@ function runListAgents(): void {
 
   console.log("\nPI.DEV");
   console.log(`  Path: ${status.pi.path}`);
-  console.log(`  Symlink: ${status.pi.isSymlink ? "yes (auto-updates with pi update)" : "no (stale copy)"}`);
   if (status.pi.exists && status.pi.agents.length > 0) {
     console.log(`  Agents (${status.pi.agents.length}):`);
     for (const a of status.pi.agents) {
