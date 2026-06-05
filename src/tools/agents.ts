@@ -1,7 +1,7 @@
-import { readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { readdirSync, mkdirSync, writeFileSync, existsSync, rmSync, symlinkSync, lstatSync } from "node:fs";
 import { join } from "node:path";
-import { homedir } from "node:os";
-import { AGENTS_DIR, parseAgentFile, transformForCopilot, transformForPi } from "../lib/transform.js";
+import { homedir, platform } from "node:os";
+import { AGENTS_DIR, parseAgentFile, transformForCopilot } from "../lib/transform.js";
 
 export type InstallTarget = "copilot" | "pi" | "both";
 
@@ -16,8 +16,24 @@ function getCopilotAgentsDir(): string {
   return join(homedir(), ".copilot", "agents");
 }
 
-function getPiAgentsDir(): string {
+function getPiAgentsLinkDir(): string {
   return join(homedir(), ".pi", "agent", "agents", "cr3w");
+}
+
+// Prefer Pi's own installed copy so `pi update` keeps agents current.
+// Falls back to the npm-installed package if Pi hasn't installed it yet.
+function getPiAgentsSourceDir(): string {
+  const piInstalled = join(
+    homedir(),
+    ".pi",
+    "agent",
+    "git",
+    "github.com",
+    "igor-lukashenya",
+    "cr3w",
+    "agents"
+  );
+  return existsSync(piInstalled) ? piInstalled : AGENTS_DIR;
 }
 
 export function installAgents(
@@ -26,10 +42,8 @@ export function installAgents(
 ): InstallResult[] {
   const results: InstallResult[] = [];
 
-  // Get all agent files
+  // Get all agent files for Copilot (Pi uses a symlink, no filter needed)
   const allFiles = readdirSync(AGENTS_DIR).filter((f) => f.endsWith(".md"));
-
-  // Apply filter if provided
   const files = filter
     ? allFiles.filter((f) => {
         const name = f.replace(/\.md$/, "").replace(/^cr3w-/, "");
@@ -59,24 +73,36 @@ export function installAgents(
   }
 
   if (target === "pi" || target === "both") {
-    const dir = getPiAgentsDir();
-    mkdirSync(dir, { recursive: true });
-    const installed: string[] = [];
+    const linkDir = getPiAgentsLinkDir();
+    const sourceDir = getPiAgentsSourceDir();
     const errors: string[] = [];
 
-    for (const file of files) {
-      try {
-        const agent = parseAgentFile(join(AGENTS_DIR, file));
-        const transformed = transformForPi(agent);
-        const outPath = join(dir, transformed.fileName);
-        writeFileSync(outPath, transformed.content, "utf-8");
-        installed.push(transformed.name);
-      } catch (e) {
-        errors.push(`${file}: ${(e as Error).message}`);
+    try {
+      // Remove existing directory or stale symlink/junction
+      if (existsSync(linkDir)) {
+        const stat = lstatSync(linkDir);
+        if (stat.isSymbolicLink() || stat.isDirectory()) {
+          rmSync(linkDir, { recursive: true, force: true });
+        }
       }
+
+      // Ensure parent directory exists
+      mkdirSync(join(linkDir, ".."), { recursive: true });
+
+      // Create junction on Windows, symlink on macOS/Linux
+      const symlinkType = platform() === "win32" ? "junction" : "dir";
+      symlinkSync(sourceDir, linkDir, symlinkType);
+    } catch (e) {
+      errors.push((e as Error).message);
     }
 
-    results.push({ target: "pi", path: dir, agents: installed, errors });
+    const agentNames = errors.length === 0 && existsSync(linkDir)
+      ? readdirSync(linkDir)
+          .filter((f) => f.endsWith(".md"))
+          .map((f) => f.replace(/\.md$/, ""))
+      : [];
+
+    results.push({ target: "pi", path: linkDir, agents: agentNames, errors });
   }
 
   return results;
@@ -84,10 +110,15 @@ export function installAgents(
 
 export function listInstalledAgents(): {
   copilot: { exists: boolean; path: string; agents: string[] };
-  pi: { exists: boolean; path: string; agents: string[] };
+  pi: { exists: boolean; path: string; agents: string[]; isSymlink: boolean };
 } {
   const copilotDir = getCopilotAgentsDir();
-  const piDir = getPiAgentsDir();
+  const piDir = getPiAgentsLinkDir();
+
+  const piExists = existsSync(piDir);
+  const piIsSymlink = piExists
+    ? lstatSync(piDir).isSymbolicLink() || lstatSync(piDir).isFIFO()
+    : false;
 
   return {
     copilot: {
@@ -100,9 +131,10 @@ export function listInstalledAgents(): {
         : [],
     },
     pi: {
-      exists: existsSync(piDir),
+      exists: piExists,
       path: piDir,
-      agents: existsSync(piDir)
+      isSymlink: piIsSymlink,
+      agents: piExists
         ? readdirSync(piDir)
             .filter((f) => f.endsWith(".md"))
             .map((f) => f.replace(/\.md$/, ""))

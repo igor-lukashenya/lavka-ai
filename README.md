@@ -52,33 +52,40 @@ copilot plugin install cr3w@cr3w
 ### Pi.dev
 
 ```bash
-# Install package (global)
+# Step 1: Install the package (auto-discovers skills, prompts, and chains)
 pi install git:github.com/igor-lukashenya/cr3w
-
-# Or install to project only (shared with team)
-pi install -l git:github.com/igor-lukashenya/cr3w
 
 # Update to latest
 pi update
 ```
 
-Pi auto-discovers skills, agents, prompts, and chains from the package.
+Pi auto-discovers skills, prompts, and chains from the package automatically.
 
-## Optional: Install Agents
-
-For tools that support custom agents (Copilot CLI, Pi.dev), install agents to
-the platform-specific location:
+**To also enable agents** (required for workflows and sub-agent chains), run this
+once per machine - no build step needed:
 
 ```bash
-npx @cr3w/toolkit install-agents --target copilot
-npx @cr3w/toolkit install-agents --target pi
-npx @cr3w/toolkit install-agents --target both
+node ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/scripts/install-pi-agents.mjs
 ```
 
-List installed agents:
+This creates a symlink from `~/.pi/agent/agents/cr3w` to the Pi-installed package,
+so agents stay current automatically whenever you run `pi update`. No need to
+re-run this command after updates.
+
+## Optional: Install Agents for Copilot CLI
+
+Copilot CLI agents are installed via the plugin system and do not require this step.
+If you need to reinstall or update them manually:
 
 ```bash
-npx @cr3w/toolkit list-agents
+npm install -g ~/.pi/agent/git/github.com/igor-lukashenya/cr3w
+cr3w install-agents --target copilot
+```
+
+List installed agents and check symlink status:
+
+```bash
+cr3w list-agents
 ```
 
 ## Available Skills
@@ -115,7 +122,7 @@ Each tool handles updates through its native mechanism:
 
 - **Copilot CLI**: `copilot plugin update cr3w`
 - **Claude Code**: `/plugin update cr3w`
-- **Pi.dev**: Auto-updates on session start
+- **Pi.dev**: `pi update` (agents update automatically via symlink)
 
 ## Repository Structure
 
