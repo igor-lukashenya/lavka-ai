@@ -61,16 +61,9 @@ pi update
 
 Pi auto-discovers skills, prompts, and chains from the package automatically.
 
-**To also enable agents** (required for workflows and sub-agent chains), run this
-once per machine - no build step needed:
-
-```bash
-node ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/scripts/install-pi-agents.mjs
-```
-
-This creates a symlink from `~/.pi/agent/agents/cr3w` to the Pi-installed package,
-so agents stay current automatically whenever you run `pi update`. No need to
-re-run this command after updates.
+**To also enable agents** (required for workflows and sub-agent chains), the agent
+symlink is created automatically when Pi installs or updates the package. No extra
+steps needed.
 
 ## Optional: Install Agents for Copilot CLI
 

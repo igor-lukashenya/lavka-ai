@@ -32,14 +32,14 @@ You should see cr3w in the package list.
 
 ## Enable CR3W Agents for pi-subagents
 
-`pi-subagents` discovers agents from `~/.pi/agent/agents/`. Run this script once
-per machine - no build step or npm install needed:
+Agent setup happens automatically - the `postinstall` script runs whenever Pi
+installs or updates the package and creates the required symlink.
+
+If you need to run it manually for any reason:
 
 ```bash
 node ~/.pi/agent/git/github.com/igor-lukashenya/cr3w/scripts/install-pi-agents.mjs
 ```
-
-This creates a symlink so agents auto-update whenever you run `pi update`.
 
 ## First-Time Machine Setup
 
