@@ -1,33 +1,34 @@
 {
-  "name": "@cr3w/mcp-server",
-  "version": "2.0.0",
-  "description": "CR3W MCP server - development toolkit providing skills, workflows, and project context to AI tools",
+  "name": "@cr3w/toolkit",
+  "version": "2.1.0",
+  "description": "CR3W development toolkit - domain skills for AI coding tools (Copilot CLI, Claude Code, Pi.dev, Codex, Cursor)",
   "type": "module",
   "bin": {
-    "cr3w-mcp": "./dist/cli.js"
+    "cr3w": "./dist/cli.js"
   },
-  "main": "./dist/index.js",
+  "main": "./dist/cli.js",
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "start": "node dist/index.js",
-    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\" \"#dist\"",
-    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
-    "mcp",
-    "mcp-server",
     "cr3w",
     "ai-toolkit",
     "copilot",
-    "claude"
+    "claude",
+    "codex",
+    "cursor",
+    "pi",
+    "skills",
+    "cqrs",
+    "dotnet",
+    "react",
+    "angular"
   ],
   "license": "MIT",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "zod": "^3.25.76"
-  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "markdownlint-cli2": "^0.18.1",
@@ -43,6 +44,10 @@
     "agents",
     "chains",
     "prompts",
-    "templates"
+    "templates",
+    "hooks",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".cursor-plugin"
   ]
 }

@@ -1,10 +1,7 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
 import { readdirSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
-import { AGENTS_DIR } from "../lib/paths.js";
-import { parseAgentFile, transformForCopilot, transformForPi } from "../lib/transform.js";
+import { AGENTS_DIR, parseAgentFile, transformForCopilot, transformForPi } from "../lib/transform.js";
 
 export type InstallTarget = "copilot" | "pi" | "both";
 
@@ -114,69 +111,3 @@ export function listInstalledAgents(): {
   };
 }
 
-export function registerAgentTools(server: McpServer): void {
-  server.tool(
-    "install_agents",
-    "Install CR3W agents to Copilot CLI and/or Pi.dev. Transforms agent format for each platform.",
-    {
-      target: z
-        .enum(["copilot", "pi", "both"])
-        .describe("Target platform(s) to install agents to"),
-      filter: z
-        .array(z.string())
-        .optional()
-        .describe("Optional list of agent names to install (default: all)"),
-    },
-    async ({ target, filter }) => {
-      const results = installAgents(target, filter);
-
-      const lines: string[] = [];
-      for (const r of results) {
-        lines.push(`## ${r.target}`);
-        lines.push(`Path: ${r.path}`);
-        lines.push(`Installed: ${r.agents.length} agents`);
-        if (r.agents.length > 0) {
-          lines.push(r.agents.map((a) => `  - ${a}`).join("\n"));
-        }
-        if (r.errors.length > 0) {
-          lines.push(`Errors:`);
-          lines.push(r.errors.map((e) => `  - ${e}`).join("\n"));
-        }
-        lines.push("");
-      }
-
-      return { content: [{ type: "text", text: lines.join("\n") }] };
-    }
-  );
-
-  server.tool(
-    "list_installed_agents",
-    "Show which CR3W agents are currently installed for Copilot CLI and Pi.dev",
-    {},
-    async () => {
-      const status = listInstalledAgents();
-      const lines: string[] = [];
-
-      lines.push("## Copilot CLI");
-      lines.push(`Path: ${status.copilot.path}`);
-      if (status.copilot.exists && status.copilot.agents.length > 0) {
-        lines.push(`Agents (${status.copilot.agents.length}):`);
-        lines.push(status.copilot.agents.map((a) => `  - ${a}`).join("\n"));
-      } else {
-        lines.push("No agents installed");
-      }
-      lines.push("");
-
-      lines.push("## Pi.dev");
-      lines.push(`Path: ${status.pi.path}`);
-      if (status.pi.exists && status.pi.agents.length > 0) {
-        lines.push(`Agents (${status.pi.agents.length}):`);
-        lines.push(status.pi.agents.map((a) => `  - ${a}`).join("\n"));
-      } else {
-        lines.push("No agents installed");
-      }
-
-      return { content: [{ type: "text", text: lines.join("\n") }] };
-    }
-  );
-}

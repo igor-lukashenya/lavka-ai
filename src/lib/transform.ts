@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { parseFrontmatter } from "./content.js";
+import { dirname, resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 
 export interface AgentSource {
   filePath: string;
@@ -15,6 +17,40 @@ export interface TransformedAgent {
   name: string;
 }
 
+// Resolve the agents directory relative to this file's package root
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+function findPackageRoot(): string {
+  let dir = __dirname;
+  for (let i = 0; i < 5; i++) {
+    if (existsSync(join(dir, "package.json")) && existsSync(join(dir, "agents"))) {
+      return dir;
+    }
+    dir = dirname(dir);
+  }
+  return resolve(__dirname, "..", "..");
+}
+
+export const AGENTS_DIR = join(findPackageRoot(), "agents");
+
+export function parseFrontmatter(raw: string): { meta: Record<string, string>; body: string } {
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!match) {
+    return { meta: {}, body: raw };
+  }
+  const meta: Record<string, string> = {};
+  for (const line of match[1].split("\n")) {
+    const colonIdx = line.indexOf(":");
+    if (colonIdx > 0) {
+      const key = line.slice(0, colonIdx).trim();
+      const value = line.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, "");
+      meta[key] = value;
+    }
+  }
+  return { meta, body: match[2] };
+}
+
 // Pi tool name -> Copilot tool name mapping
 const TOOL_MAP: Record<string, string | null> = {
   read: "read",
@@ -24,7 +60,7 @@ const TOOL_MAP: Record<string, string | null> = {
   ls: null, // covered by glob/view
   write: "edit",
   edit: "edit",
-  cr3w_resolve: null, // replaced by MCP server
+  cr3w_resolve: null, // replaced by CR3W skills
 };
 
 // Pi-only frontmatter fields to strip for Copilot

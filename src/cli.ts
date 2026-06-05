@@ -1,9 +1,8 @@
 /**
- * CR3W CLI - subcommand interface for non-MCP operations.
+ * CR3W CLI - utility commands for agent installation and management.
  * Usage:
- *   cr3w-mcp                     - Start MCP server (default, stdio)
- *   cr3w-mcp install-agents      - Install agents to Copilot/Pi
- *   cr3w-mcp list-agents         - Show installed agents
+ *   cr3w install-agents      - Install agents to Copilot/Pi
+ *   cr3w list-agents         - Show installed agents
  */
 
 import { installAgents, listInstalledAgents, InstallTarget } from "./tools/agents.js";
@@ -13,9 +12,8 @@ function printUsage(): void {
 CR3W Toolkit CLI
 
 Usage:
-  cr3w-mcp                              Start MCP server (stdio transport)
-  cr3w-mcp install-agents [options]     Install agents to target platforms
-  cr3w-mcp list-agents                  Show installed agents status
+  cr3w install-agents [options]     Install agents to target platforms
+  cr3w list-agents                  Show installed agents status
 
 install-agents options:
   --target <copilot|pi|both>   Target platform (default: both)
@@ -23,9 +21,9 @@ install-agents options:
   --dry-run                    Show what would be installed without writing
 
 Examples:
-  cr3w-mcp install-agents --target copilot
-  cr3w-mcp install-agents --target both --filter reporter,weekly-status
-  cr3w-mcp list-agents
+  cr3w install-agents --target copilot
+  cr3w install-agents --target both --filter reporter,weekly-status
+  cr3w list-agents
 `);
 }
 
@@ -35,7 +33,7 @@ function parseArgs(args: string[]): {
   filter?: string[];
   dryRun: boolean;
 } {
-  const command = args[0] || "serve";
+  const command = args[0] || "help";
   let target: InstallTarget = "both";
   let filter: string[] | undefined;
   let dryRun = false;
@@ -122,10 +120,6 @@ switch (command) {
   case "--help":
   case "-h":
     printUsage();
-    break;
-  case "serve":
-    // Fall through to MCP server - import dynamically to avoid loading MCP deps for CLI commands
-    await import("./index.js");
     break;
   default:
     console.error(`Unknown command: ${command}`);

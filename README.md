@@ -1,137 +1,134 @@
-# CR3W - MCP Development Toolkit
+# CR3W Toolkit
 
-CR3W (crew) is an MCP server that provides development skills, workflows, and project context to AI tools. Install it once and get access to implementation patterns, workflow automation, and project management across .NET, React, and Angular projects.
+CR3W (read as "crew") is a shared development toolkit providing domain-specific
+skills, agents, and workflows for AI coding tools.
 
-## Quick Start
+## What It Does
 
-### 1. Build (first time)
+- **Domain Skills** - Patterns for CQRS .NET, React, Angular, xUnit testing
+- **Agents** - Specialized AI agents for reporting, scouting, implementation
+- **Workflows** - Multi-step chains (feature implementation, bug fix, weekly report)
+- **Project Context** - Per-project architecture and domain knowledge
+
+## Supported Tools
+
+| Tool | Install Method | Status |
+|------|---------------|--------|
+| Copilot CLI | Plugin marketplace | Supported |
+| Claude Code | Plugin marketplace | Supported |
+| Codex CLI | Plugin marketplace | Supported |
+| Cursor | Plugin marketplace | Supported |
+| Pi.dev | Package system | Supported |
+
+## Installation
+
+### Copilot CLI
 
 ```bash
-git clone https://github.com/igor-lukashenya/cr3w.git
-cd cr3w
-npm install
-npm run build
+# Register marketplace
+copilot plugin marketplace add igor-lukashenya/cr3w
+
+# Install plugin
+copilot plugin install cr3w@cr3w
 ```
 
-### 2. Configure in your AI tool
+### Claude Code
 
-**Copilot CLI** - add to your MCP config:
+```bash
+# Register marketplace
+/plugin marketplace add igor-lukashenya/cr3w
 
-```json
-{
-  "servers": {
-    "cr3w": {
-      "command": "node",
-      "args": ["/path/to/cr3w/dist/index.js"],
-      "env": {
-        "CR3W_OBSIDIAN_VAULT": "/path/to/vault",
-        "CR3W_GIT_AUTHOR": "your-github-username"
-      }
-    }
-  }
-}
+# Install plugin
+/plugin install cr3w@cr3w
 ```
 
-**From GitHub (no local clone needed):**
+### Codex CLI
 
-```json
-{
-  "servers": {
-    "cr3w": {
-      "command": "npx",
-      "args": ["-y", "github:igor-lukashenya/cr3w"],
-      "env": {
-        "CR3W_GIT_AUTHOR": "your-github-username"
-      }
-    }
-  }
-}
+```bash
+/plugins
+# Search for "cr3w", select Install
 ```
 
-### 3. Set up a project
+### Pi.dev
 
-Tell your AI tool: "Set up cr3w for this project" - it will scan the directory and generate `.cr3w/` config.
+CR3W is auto-discovered as a Pi package from the git repository.
 
-## What It Provides
+## Optional: Install Agents
 
-### Tools
+For tools that support custom agents (Copilot CLI, Pi.dev), install agents to
+the platform-specific location:
 
-| Tool | Purpose |
-|------|---------|
-| `get_workflow` | Get step-by-step workflow instructions |
-| `get_agent_instructions` | Get agent role instructions |
-| `list_available` | List skills, workflows, or agents |
-| `resolve_project_context` | Get project config and domain knowledge |
-| `resolve_machine_config` | Get machine-level settings |
-| `onboard_project` | Set up CR3W for a new project |
-| `finalize_onboard` | Complete interactive onboarding |
-| `doctor` | Validate setup health |
-| `generate_instructions` | Generate AI-tool instruction file |
-
-### Resources (on-demand knowledge)
-
-- `cr3w://skills/{name}` - Implementation patterns (cqrs-dotnet, react-ui, angular-ui, etc.)
-- `cr3w://agents/{name}` - Agent role instructions
-- `cr3w://workflows/{name}` - Multi-step workflow definitions
-
-### Prompts
-
-- `implement` - Full feature implementation workflow
-- `fix-bug` - Bug investigation and fix
-- `ticket` - Write a work item ticket
-- `weekly-report` - Engineering weekly report
-- `investigate` - Deep technical investigation
-
-## Configuration
-
-### Project config (committed to repo)
-
-```
-my-project/.cr3w/
-  workspace.yaml    # Tech stack, repos, conventions
-  context.md        # Domain knowledge
+```bash
+npx @cr3w/toolkit install-agents --target copilot
+npx @cr3w/toolkit install-agents --target pi
+npx @cr3w/toolkit install-agents --target both
 ```
 
-### Machine config (per-machine, not committed)
+List installed agents:
 
-`~/.cr3w/config.json`:
-
-```json
-{
-  "obsidianVault": "/path/to/vault",
-  "gitAuthor": "your-username",
-  "projects": {
-    "my-app": "/path/to/my-app"
-  }
-}
+```bash
+npx @cr3w/toolkit list-agents
 ```
-
-### Environment variable overrides
-
-- `CR3W_OBSIDIAN_VAULT` - Obsidian vault path
-- `CR3W_GIT_AUTHOR` - Git author username
-- `CR3W_PROJECTS_ROOT` - Projects root directory
 
 ## Available Skills
 
 | Skill | Use When |
 |-------|----------|
-| `cqrs-dotnet` | .NET CQRS backend features |
-| `service-layer-dotnet` | .NET service/repository pattern |
-| `react-ui` | React frontend features |
-| `angular-ui` | Angular frontend features |
-| `dotnet-testing` | .NET tests (xUnit, NSubstitute) |
-| `workspace-integration` | Project structure resolution |
+| `cqrs-dotnet` | Implementing .NET backend with CQRS (MediatR, commands, queries) |
+| `service-layer-dotnet` | Implementing .NET backend with service layer pattern |
+| `react-ui` | Building React frontend features |
+| `angular-ui` | Building Angular frontend features |
+| `dotnet-testing` | Writing xUnit tests with NSubstitute |
 | `ticket-writer` | Creating work item tickets |
+| `workspace-integration` | Understanding multi-repo project structure |
+| `na-search-index` | Nutrient Analysis search index (domain-specific) |
+| `using-cr3w` | Bootstrap - lists all available skills and when to use them |
+
+## Project Setup
+
+To add CR3W context to a project, create a `.cr3w/` folder:
+
+```
+your-project/
+├── .cr3w/
+│   ├── context.md        # Architecture, domain knowledge
+│   └── workspace.yaml    # Repos, tech stack, team
+└── ...
+```
+
+The `using-cr3w` skill tells the AI to read these files for project-specific guidance.
+
+## Updating
+
+Each tool handles updates through its native mechanism:
+
+- **Copilot CLI**: `copilot plugin update cr3w`
+- **Claude Code**: `/plugin update cr3w`
+- **Pi.dev**: Auto-updates on session start
+
+## Repository Structure
+
+```
+cr3w/
+├── skills/              # Domain skills (auto-discovered by all tools)
+├── agents/              # Agent definitions (31 agents)
+├── chains/              # Multi-step workflows (14 chains)
+├── prompts/             # Prompt templates (19 prompts)
+├── hooks/               # Session lifecycle hooks
+├── templates/           # Project scaffolding templates
+├── .claude-plugin/      # Copilot/Claude/Codex plugin manifest
+├── .codex-plugin/       # Codex-specific manifest
+├── .cursor-plugin/      # Cursor-specific manifest
+├── src/                 # CLI utility (install-agents)
+└── docs/                # Internal documentation
+```
 
 ## Development
 
 ```bash
-# Watch mode (rebuild on changes)
-npm run dev
-
-# Point your AI tool to local build:
-# "command": "node", "args": ["C:/My Projects/cr3w/dist/index.js"]
+npm install
+npm run build    # Build CLI utility
+npm run lint     # Lint markdown files
 ```
 
 ## License
