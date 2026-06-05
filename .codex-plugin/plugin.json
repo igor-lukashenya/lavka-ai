@@ -1,0 +1,34 @@
+{
+  "name": "cr3w",
+  "version": "2.1.0",
+  "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
+  "author": {
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
+  },
+  "homepage": "https://github.com/igor-lukashenya/cr3w",
+  "repository": "https://github.com/igor-lukashenya/cr3w",
+  "license": "MIT",
+  "keywords": [
+    "cqrs",
+    "dotnet",
+    "react",
+    "angular",
+    "testing",
+    "domain-skills",
+    "workflows"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "CR3W Toolkit",
+    "shortDescription": "CQRS, React, Angular, .NET testing patterns and project workflows",
+    "longDescription": "Use CR3W to get domain-specific coding guidance for .NET CQRS patterns, React/Angular components, xUnit testing, and multi-repo project workflows.",
+    "developerName": "Igor Lukashenya",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ]
+  }
+}

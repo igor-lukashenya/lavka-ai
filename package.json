@@ -1,37 +1,53 @@
 {
   "name": "@cr3w/toolkit",
-  "version": "1.10.0",
-  "description": "CR3W - shared development toolkit for Pi agents. Skills, prompts, and workflows for .NET CQRS, React, Angular projects with interactive onboarding.",
+  "version": "2.1.0",
+  "description": "CR3W development toolkit - domain skills for AI coding tools (Copilot CLI, Claude Code, Pi.dev, Codex, Cursor)",
+  "type": "module",
+  "bin": {
+    "cr3w": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
+    "prepublishOnly": "npm run build"
+  },
   "keywords": [
-    "pi-package",
     "cr3w",
+    "ai-toolkit",
+    "copilot",
+    "claude",
+    "codex",
+    "cursor",
+    "pi",
+    "skills",
     "cqrs",
     "dotnet",
     "react",
-    "angular",
-    "toolkit"
+    "angular"
   ],
   "license": "MIT",
-  "pi": {
-    "extensions": [
-      "./extensions"
-    ],
-    "skills": [
-      "./skills"
-    ],
-    "prompts": [
-      "./prompts"
-    ]
-  },
-  "scripts": {
-    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
-    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#legacy\" \"#docs/archive\" \"#.pi\"",
-    "version:patch": "npm version patch --no-git-tag-version && git add package.json package-lock.json",
-    "version:minor": "npm version minor --no-git-tag-version && git add package.json package-lock.json",
-    "version:major": "npm version major --no-git-tag-version && git add package.json package-lock.json",
-    "release": "npm version patch -m \"Release v%s\""
-  },
   "devDependencies": {
-    "markdownlint-cli2": "^0.18.1"
-  }
+    "@types/node": "^22.0.0",
+    "markdownlint-cli2": "^0.18.1",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "agents",
+    "chains",
+    "prompts",
+    "templates",
+    "hooks",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".cursor-plugin"
+  ]
 }
