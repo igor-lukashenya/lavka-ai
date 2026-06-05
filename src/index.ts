@@ -5,6 +5,7 @@ import { registerContextTools } from "./tools/context.js";
 import { registerOnboardTools } from "./tools/onboard.js";
 import { registerDoctorTool } from "./tools/doctor.js";
 import { registerInstructionsTool } from "./tools/instructions.js";
+import { registerAgentTools } from "./tools/agents.js";
 import { registerSkillResources } from "./resources/skills.js";
 import { registerAgentResources } from "./resources/agents.js";
 import { registerWorkflowResources } from "./resources/workflows.js";
@@ -21,6 +22,7 @@ registerContextTools(server);
 registerOnboardTools(server);
 registerDoctorTool(server);
 registerInstructionsTool(server);
+registerAgentTools(server);
 
 // Register resources
 registerSkillResources(server);
