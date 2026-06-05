@@ -8,7 +8,7 @@
   },
   "main": "./dist/cli.js",
   "scripts": {
-    "prepare": "npm run build",
+    "postinstall": "node scripts/install-pi-agents.mjs",
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
