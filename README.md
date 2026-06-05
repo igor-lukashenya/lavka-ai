@@ -51,7 +51,15 @@ copilot plugin install cr3w@cr3w
 
 ### Pi.dev
 
-CR3W is auto-discovered as a Pi package from the git repository.
+```bash
+# Install package
+pi package add github.com/igor-lukashenya/cr3w
+
+# Update to latest version
+pi update packages
+```
+
+Pi auto-discovers skills, agents, prompts, and chains from the package.
 
 ## Optional: Install Agents
 
