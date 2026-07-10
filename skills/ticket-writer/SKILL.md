@@ -12,24 +12,24 @@ This skill works with any task management platform configured in the project's w
 
 Before writing any ticket, you MUST gather context from these sources:
 
-1. **Resolve project config** - use `cr3w_resolve` with action `"project"` to get config paths.
-2. **Read workspace config** - read `.pi/cr3w/workspace.yaml` for:
+1. **Read workspace config** - read `.cr3w/workspace.yaml` from the current
+   project for:
    - `project` - project name
    - `repos` - affected repositories and tech stacks
    - `task_management.tool` - which platform (jira, azure-devops, github)
    - `task_management.project_key` - project key or identifier
-   - `destinations.knowledge_base` - where to save generated tickets
+   - `destinations` - where to save generated tickets (e.g. Obsidian vault/base)
    - `shared_dependencies` - shared libraries used by the project
-3. **Read project context** - read `.pi/cr3w/context.md` for:
+2. **Read project context** - read `.cr3w/context.md` for:
    - Architecture patterns and conventions
    - Tech stack details
    - Naming conventions and formatting rules
    - Shared libraries and their purpose
-4. **Resolve machine config** - use `cr3w_resolve` with action `"machine"` to get:
-   - `obsidianVault` - vault path for knowledge base output
-   - Project path mappings
-5. **Browse Knowledge Base** (if configured) - look for existing features, architecture notes,
+3. **Browse Knowledge Base** (if configured) - look for existing features, architecture notes,
    and prior tickets that relate to the story being created.
+
+If no `.cr3w/` config is present, ask the user for the project name, the target
+task-management platform, and where to save the ticket before continuing.
 
 ## Platform Detection
 
@@ -50,7 +50,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 - Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`-`) instead.
 - Use simple, clear language. Avoid overly formal phrasing.
 
-**Project-specific rules** are loaded from `.pi/cr3w/context.md`. Look for a
+**Project-specific rules** are loaded from `.cr3w/context.md`. Look for a
 "Conventions" or "Formatting Rules" section and apply any additional rules found there
 (e.g., `snake_case` for DTOs, PascalCase for classes, etc.).
 
@@ -206,7 +206,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
    - `destinations.knowledge_base.path` - the base output folder
    - `destinations.knowledge_base.tickets_folder` - subfolder for tickets (default: `Tickets`)
    - If using Obsidian: `{vault_path}/{knowledge_base.path}/{tickets_folder}/`
-   - If no KB configured: save to `.pi/cr3w/tickets/` in the project root
+   - If no KB configured: save to `.cr3w/tickets/` in the project root
 
 2. **Determine the next ticket number** by listing existing files in the tickets folder:
    - Files follow the pattern `NNN-Pascal-Case-Title.md` (e.g., `001-Fix-Login-Bug.md`)

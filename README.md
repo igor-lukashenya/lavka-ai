@@ -1,24 +1,34 @@
 # CR3W Toolkit
 
-CR3W (read as "crew") is a shared development toolkit providing domain-specific
-skills, agents, and workflows for AI coding tools.
+CR3W (read as "crew") is a portable library of domain skills for AI coding
+tools. Write a skill once, install it from GitHub, and use it in every tool you
+work in.
 
 ## What It Does
 
-- **Domain Skills** - Patterns for CQRS .NET, React, Angular, xUnit testing
-- **Agents** - Specialized AI agents for reporting, scouting, implementation
-- **Workflows** - Multi-step chains (feature implementation, bug fix, weekly report)
-- **Project Context** - Per-project architecture and domain knowledge
+- **Domain Skills** - Patterns for CQRS .NET, service-layer .NET, React,
+  Angular, and xUnit testing
+- **One source, every tool** - The same `SKILL.md` files install into Claude
+  Code, Copilot CLI, Codex, Cursor, opencode, and Pi.dev
+- **Project Context** - Skills read a project's `.cr3w/` folder for
+  architecture and domain knowledge when present
 
 ## Supported Tools
 
-| Tool | Install Method | Status |
+All six tools support the [Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+(a `SKILL.md` folder with `name` + `description` frontmatter), so the same skill
+files work everywhere. Each tool installs CR3W **directly from this GitHub repo**
+— no cloning required — through its own plugin/marketplace mechanism, all
+pointing at the single `skills/` folder:
+
+| Tool | Install source | Status |
 |------|---------------|--------|
-| Copilot CLI | Plugin marketplace | Supported |
-| Claude Code | Plugin marketplace | Supported |
-| Codex CLI | Plugin marketplace | Supported |
-| Cursor | Plugin marketplace | Supported |
-| Pi.dev | Package system | Supported |
+| Copilot CLI | Plugin marketplace (`.claude-plugin`) | Supported |
+| Claude Code | Plugin marketplace (`.claude-plugin`) | Supported |
+| Codex CLI | Plugin marketplace (`.agents/plugins` + `.codex-plugin`) | Supported |
+| Cursor | Plugin marketplace (`.cursor-plugin`) | Supported |
+| opencode | Git-backed plugin (`.opencode/`) | Supported |
+| Pi.dev | Package system (`package.json` `pi`) | Supported |
 
 ## Installation
 
@@ -45,41 +55,43 @@ copilot plugin install cr3w@cr3w
 ### Codex CLI
 
 ```bash
-/plugins
-# Search for "cr3w", select Install
+# Register marketplace, then install
+codex plugin marketplace add igor-lukashenya/cr3w
+codex plugin install cr3w
 ```
+
+Or run `/plugins`, search for "cr3w", and select Install.
+
+### Cursor
+
+In the editor, run `/add-plugin` and search for "cr3w". On Teams/Enterprise,
+add it under **Dashboard → Settings → Plugins → Team Marketplaces → Import** by
+pasting the repo URL `https://github.com/igor-lukashenya/cr3w`.
+
+### opencode
+
+Add CR3W to the `plugin` array in your `opencode.json` (global or project):
+
+```json
+{
+  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git"]
+}
+```
+
+Restart opencode. See [.opencode/INSTALL.md](.opencode/INSTALL.md) for
+verification, updating, and Windows notes.
 
 ### Pi.dev
 
 ```bash
-# Step 1: Install the package (auto-discovers skills, prompts, and chains)
+# Install the package (auto-discovers skills)
 pi install git:github.com/igor-lukashenya/cr3w
 
 # Update to latest
 pi update
 ```
 
-Pi auto-discovers skills, prompts, and chains from the package automatically.
-
-**To also enable agents** (required for workflows and sub-agent chains), the agent
-symlink is created automatically when Pi installs or updates the package. No extra
-steps needed.
-
-## Optional: Install Agents for Copilot CLI
-
-Copilot CLI agents are installed via the plugin system and do not require this step.
-If you need to reinstall or update them manually:
-
-```bash
-npm install -g ~/.pi/agent/git/github.com/igor-lukashenya/cr3w
-cr3w install-agents --target copilot
-```
-
-List installed agents and check symlink status:
-
-```bash
-cr3w list-agents
-```
+Pi discovers the skills from the package's `pi.skills` entry automatically.
 
 ## Available Skills
 
@@ -93,6 +105,7 @@ cr3w list-agents
 | `ticket-writer` | Creating work item tickets |
 | `workspace-integration` | Understanding multi-repo project structure |
 | `na-search-index` | Nutrient Analysis search index (domain-specific) |
+| `weekly-status` | Generating manager-facing weekly status reports |
 | `using-cr3w` | Bootstrap - lists all available skills and when to use them |
 
 ## Project Setup
@@ -111,35 +124,39 @@ The `using-cr3w` skill tells the AI to read these files for project-specific gui
 
 ## Updating
 
-Each tool handles updates through its native mechanism:
+Each tool pulls updates from GitHub through its native mechanism:
 
 - **Copilot CLI**: `copilot plugin update cr3w`
 - **Claude Code**: `/plugin update cr3w`
-- **Pi.dev**: `pi update` (agents update automatically via symlink)
+- **Codex CLI**: `codex plugin marketplace upgrade` (or `/plugins` → update)
+- **Cursor**: update from the plugin panel / marketplace
+- **opencode**: restart; if a new commit is not picked up, clear the package
+  cache or reinstall (see [.opencode/INSTALL.md](.opencode/INSTALL.md))
+- **Pi.dev**: `pi update`
 
 ## Repository Structure
 
 ```
 cr3w/
-├── skills/              # Domain skills (auto-discovered by all tools)
-├── agents/              # Agent definitions (31 agents)
-├── chains/              # Multi-step workflows (14 chains)
-├── prompts/             # Prompt templates (19 prompts)
-├── hooks/               # Session lifecycle hooks
-├── templates/           # Project scaffolding templates
-├── .claude-plugin/      # Copilot/Claude/Codex plugin manifest
-├── .codex-plugin/       # Codex-specific manifest
-├── .cursor-plugin/      # Cursor-specific manifest
-├── src/                 # CLI utility (install-agents)
-└── docs/                # Internal documentation
+├── skills/              # Domain skills (Agent Skills open standard) - the product
+├── .claude-plugin/      # Marketplace manifest for Copilot CLI & Claude Code
+├── .codex-plugin/       # Plugin manifest for Codex CLI
+├── .agents/plugins/     # Marketplace manifest read by Codex (cross-agent)
+├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
+├── .opencode/           # opencode plugin + install guide
+├── package.json         # opencode `main` + Pi `skills` wiring
+└── docs/                # Design specs
 ```
 
 ## Development
 
+There is no build step - skills are plain `SKILL.md` files. To add a skill,
+create `skills/<name>/SKILL.md` with `name` (matching the folder) and
+`description` frontmatter, then:
+
 ```bash
-npm install
-npm run build    # Build CLI utility
-npm run lint     # Lint markdown files
+npm install     # dev dependency: markdownlint only
+npm run lint    # Lint markdown files
 ```
 
 ## License

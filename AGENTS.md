@@ -1,6 +1,10 @@
 # CR3W Toolkit
 
-CR3W is read as crew. This is a shared development toolkit for Pi agents.
+CR3W (read as "crew") is a portable library of domain skills for AI coding
+tools. It ships **skills only** — reusable `SKILL.md` files following the
+[Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+— and per-tool manifests so the same skills install from GitHub into Claude
+Code, Copilot CLI, Codex, Cursor, opencode, and Pi.dev.
 
 ## Formatting Rules
 
@@ -11,161 +15,54 @@ CR3W is read as crew. This is a shared development toolkit for Pi agents.
 
 ```text
 cr3w/
-├── agents/              # 30 agent instruction sets (loaded by prompts/chains)
-│   ├── scout.md         # Codebase exploration
-│   ├── designer.md      # Feature design
-│   ├── api-worker.md    # Backend implementation
-│   ├── ui-worker.md     # Frontend implementation
-│   ├── bug-investigator.md
-│   └── ...              # See full list with: ls agents/
-├── prompts/             # 19 prompt templates (user-facing /commands)
-│   ├── scout.md         # /scout
-│   ├── implement.md     # /implement
-│   ├── ticket.md        # /ticket
-│   └── ...              # Each maps to a /command
-├── chains/              # 14 multi-step workflow definitions
-│   ├── feature-implementation.chain.md
-│   ├── bug-fix.chain.md
-│   └── ...              # Sequential agent pipelines
-├── skills/              # 8 domain skills (auto-discovered by Pi)
-│   ├── cqrs-dotnet/SKILL.md
-│   ├── service-layer-dotnet/SKILL.md
-│   ├── react-ui/SKILL.md
-│   ├── angular-ui/SKILL.md
-│   ├── dotnet-testing/SKILL.md
-│   ├── ticket-writer/SKILL.md
-│   ├── workspace-integration/SKILL.md
-│   └── na-search-index/SKILL.md
-├── extensions/cr3w/     # Pi extension (commands + cr3w_resolve tool)
-│   └── index.ts
-├── templates/           # Scaffolding for /cr3w:onboard
-│   ├── AGENTS.md        # Project AGENTS.md template
-│   ├── context.md       # Project context template
-│   └── workspace.yaml   # Workspace config template
-├── docs/                # Internal development docs
-├── legacy/              # Deprecated configs (do not modify)
-├── .pi/cr3w/            # This project's own CR3W config
-│   ├── workspace.yaml
-│   └── context.md
-├── package.json         # Pi package manifest (@cr3w/toolkit)
-├── Makefile             # lint, lint-fix, install, release-*
-└── README.md            # Human-facing documentation
+├── skills/              # Domain skills (SKILL.md, open standard) - the product
+│   ├── using-cr3w/      # Bootstrap skill (lists the others)
+│   ├── cqrs-dotnet/
+│   ├── service-layer-dotnet/
+│   ├── react-ui/
+│   ├── angular-ui/
+│   ├── dotnet-testing/
+│   ├── ticket-writer/
+│   ├── workspace-integration/
+│   ├── weekly-status/
+│   └── na-search-index/
+├── .claude-plugin/      # Marketplace manifest for Claude Code & Copilot CLI
+├── .codex-plugin/       # Plugin manifest for Codex CLI
+├── .agents/plugins/     # Marketplace manifest read by Codex (cross-agent)
+├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
+├── .opencode/           # opencode plugin (registers skills/) + install guide
+├── package.json         # opencode `main` + Pi `skills` wiring
+├── docs/                # Design specs
+└── README.md            # Install instructions per tool
 ```
-
-### Key Relationships
-
-- A **prompt** (`prompts/scout.md`) defines a `/command` and loads an **agent** (`agents/scout.md`)
-- A **chain** (`chains/bug-fix.chain.md`) orchestrates multiple agents in sequence
-- **Skills** are standalone - they auto-attach when the task matches or are invoked inline
-- The **extension** (`extensions/cr3w/index.ts`) registers `/cr3w:*` commands and the `cr3w_resolve` tool
 
 ## How CR3W Works
 
-CR3W provides shared skills, prompts, agents, and chains as a Pi package. It can be installed globally or per-project.
+Every supported tool implements the Agent Skills open standard, so the skill
+files in `skills/` are identical across tools. Each tool installs CR3W directly
+from this GitHub repo through its own plugin/marketplace mechanism (see
+`README.md`), and each manifest points at the single `skills/` folder. No build
+step and no per-tool skill duplication.
 
-### Quick Setup
+## Adding or Editing a Skill
 
-- **New project**: Run `/cr3w:onboard` from your project root
-- **Quick init**: Run `/cr3w:init` for defaults without questions
-- **Health check**: Run `/cr3w:doctor` to validate setup
-- **Weekly report**: Run `/cr3w:report <project>` or use `/weekly-report`
+- Each skill is a folder `skills/<name>/` containing `SKILL.md`.
+- Frontmatter requires `name` (must equal the folder name, lowercase
+  kebab-case) and `description` (say what it does and when to use it).
+- Keep `SKILL.md` focused; move long reference material into sibling files the
+  skill links to, so tools load context progressively.
+- After editing, run `npm run lint` to check markdown.
 
-### Project Configuration
+## Project Context
 
-Each project stores its own config in `.pi/cr3w/`:
+When a skill runs inside a target project, it reads that project's `.cr3w/`
+folder if present:
 
-- `workspace.yaml` - repos, tech stack, destinations
-- `context.md` - domain knowledge for agents
-
-Machine-specific paths live in `~/.pi/agent/cr3w.json`.
-
-## Available Commands
-
-### Single-Step Workflows
-
-| Command | Description |
-|---------|-------------|
-| `/onboard` | Onboard a project - scan and generate config |
-| `/scan` | Scan project structure and detect tech stack |
-| `/scout` | Explore codebase - trace code paths, find patterns, map dependencies |
-| `/clarify` | Grill me on requirements - ask probing questions until scope is clear |
-| `/bug` | Investigate a bug - trace root cause |
-| `/ticket` | Write a work item ticket (story, bug, task) |
-| `/review` | Generate a code review checklist |
-| `/standup` | Generate daily standup log from git activity |
-| `/release` | Generate release notes from git tags |
-
-### Multi-Step Workflows (Chains)
-
-| Command | Description |
-|---------|-------------|
-| `/implement` | Full feature: scout -> plan -> implement UI + API -> test |
-| `/implement-api` | API-only: scout -> plan -> implement backend -> test |
-| `/fix-bug` | Bug fix: investigate -> root cause -> fix -> regression test |
-| `/full-feature` | Discovery to delivery: scout -> design -> implement -> test |
-| `/investigate-and-plan` | Scout -> save findings -> design -> Jira tickets |
-| `/investigate-and-ticket` | Clarify -> design (with codebase exploration + grill) -> generate tickets |
-| `/design` | Design from existing scout findings -> generate Jira tickets |
-| `/do-ticket` | Implement a Jira ticket from existing design |
-| `/pre-release` | Review + dependency audit + release notes + readiness |
-| `/weekly-report` | Git-based weekly engineering report |
-| `/end-of-week` | Weekly status reports + personal synthesis |
-
-### Extension Commands
-
-| Command | Description |
-|---------|-------------|
-| `/cr3w:onboard` | Interactive onboarding wizard with questions |
-| `/cr3w:init` | Quick init with auto-detected defaults |
-| `/cr3w:doctor` | Validate CR3W setup and config health |
-| `/cr3w:report` | Generate weekly report for a project |
-
-## Available Skills
-
-Skills load automatically when the task matches, or invoke with `/skill:name`:
-
-| Skill | Use When |
-|-------|----------|
-| `cqrs-dotnet` | Implementing backend features in CQRS .NET projects |
-| `service-layer-dotnet` | Implementing backend features in service-layer .NET projects |
-| `react-ui` | Implementing React frontend features |
-| `angular-ui` | Implementing Angular frontend features |
-| `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute) |
-| `workspace-integration` | Understanding project structure, repo paths, destinations |
-| `ticket-writer` | Creating work item tickets (stories, bugs, tasks) for any project |
-
-## Working with Project Context
-
-- If the current project contains `.pi/cr3w/context.md`, read it for deep architecture and domain context.
-- If the current project contains `.pi/cr3w/workspace.yaml`, use it for repo names, destinations, and workspace mappings.
-- Use `cr3w_resolve` tool to get paths and config programmatically.
-- Prefer project-local context over generic assumptions.
-
-## Agent Orchestration
-
-CR3W agents run as isolated subprocesses via the `pi-sub-agent` package:
-
-- **Sequential chains**: Agents run one after another, passing output via `{previous}` placeholder
-- **Parallel execution**: Independent agents (e.g., ui-worker + api-worker) run simultaneously
-- **Mixed**: Scout -> Plan (sequential), then UI + API (parallel), then Validate (sequential)
-
-Agents are defined in `agents/*.md` with frontmatter specifying model, tools, and scope.
-Chains are defined in `chains/*.chain.md` describing multi-step workflows.
-
-For full details on creating agents, chains, and parallel workflows, see `docs/agent-development.md`.
-
-## Development Rules
-
-- **Always edit files in the repo (`C:/My Projects/cr3w`), never in the Pi package root.**
-  The Pi root (`~/.pi/agent/git/github.com/igor-lukashenya/cr3w`) is the installed copy.
-  After making changes in this repo, reinstall the package to update the Pi root.
-- Do not use the Pi root directory or resolved skill paths for editing.
-- Use `cr3w_resolve` only for reading context, not for locating files to edit.
+- `.cr3w/context.md` - architecture and domain knowledge
+- `.cr3w/workspace.yaml` - repos, tech stack, destinations
 
 ## Conventions
 
-- Most backend APIs use CQRS patterns. Load `cqrs-dotnet` when implementing backend features.
-- React frontends should use `react-ui`.
-- Angular work should use `angular-ui`.
-- Backend testing commonly uses xUnit. Load `dotnet-testing` when writing or updating tests.
-- For new/unregistered projects, use `/cr3w:onboard` or `/scan` to set up.
+- Backend CQRS work loads `cqrs-dotnet`; service-layer backends load `service-layer-dotnet`.
+- React frontends load `react-ui`; Angular loads `angular-ui`.
+- .NET tests (xUnit/NSubstitute) load `dotnet-testing`.

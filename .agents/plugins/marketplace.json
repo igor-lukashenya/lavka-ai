@@ -1,0 +1,21 @@
+{
+  "name": "cr3w",
+  "interface": {
+    "displayName": "CR3W Toolkit"
+  },
+  "plugins": [
+    {
+      "name": "cr3w",
+      "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

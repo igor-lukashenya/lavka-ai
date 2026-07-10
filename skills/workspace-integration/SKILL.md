@@ -10,30 +10,13 @@ It gives you the paths, repos, tech stacks, and output destinations you need.
 
 ## Quick Start
 
-### 1. Get project config using the cr3w_resolve tool
+Read the project's CR3W config directly from its `.cr3w/` folder in the current
+working directory. No special tool is required - these are plain files.
+
+### 1. Read project workspace config
 
 ```
-Use cr3w_resolve with action "project"
-```
-
-This returns the current project's config paths and whether it has CR3W config.
-
-### 2. Get machine settings
-
-```
-Use cr3w_resolve with action "machine"
-```
-
-This returns machine-level settings from `~/.pi/agent/cr3w.json`:
-
-- `obsidianVault` - Obsidian vault path
-- `gitAuthor` - Git author for log filtering
-- `projects` - map of project names to filesystem paths
-
-### 3. Read project workspace config
-
-```
-.pi/cr3w/workspace.yaml
+.cr3w/workspace.yaml
 ```
 
 This file contains:
@@ -45,10 +28,10 @@ This file contains:
 - `destinations` - where outputs go (Obsidian vault, Jira)
 - `shared_dependencies` - references to other project configs
 
-### 4. Read project context
+### 2. Read project context
 
 ```
-.pi/cr3w/context.md
+.cr3w/context.md
 ```
 
 This file contains:
@@ -57,13 +40,20 @@ This file contains:
 - Key patterns and architecture constraints
 - Relationships between repos and shared libraries
 
+If a `.cr3w/` folder is not present, ask the user for the project name, repo
+paths, and output destination before continuing.
+
 ## Placeholder Resolution
+
+Machine-specific values come from `.cr3w/workspace.yaml` (for example
+`base_path`, `destinations.obsidian.vault`). If a value is not set there, ask
+the user.
 
 | Placeholder | Resolves From | Example |
 |-------------|---------------|---------|
-| `{project_path}` | `projects.{project}` in cr3w.json | `C:/Cargill/Nutrient Analysis` |
-| `{vault_path}` | `obsidianVault` in cr3w.json | `C:/Users/.../Knowledge Base` |
-| `{git_author}` | `gitAuthor` in cr3w.json | `IgorLukashenya` |
+| `{project_path}` | `base_path` in workspace.yaml (default: current repo root) | `C:/Cargill/Nutrient Analysis` |
+| `{vault_path}` | `destinations.obsidian.vault` in workspace.yaml | `C:/Users/.../Knowledge Base` |
+| `{git_author}` | `destinations` / project config, or ask the user | `IgorLukashenya` |
 
 ## Repo Path Resolution
 
@@ -73,8 +63,9 @@ Full path to a repo:
 {project_path}/{repo.path}
 ```
 
-Where `{project_path}` comes from machine config (`~/.pi/agent/cr3w.json` -> `projects.{name}`)
-and `{repo.path}` comes from `workspace.yaml` -> `repos[].path`.
+Where `{project_path}` comes from `workspace.yaml` -> `base_path` (defaulting to
+the current repo root) and `{repo.path}` comes from `workspace.yaml` ->
+`repos[].path`.
 
 ## Project Layout Types
 
@@ -118,8 +109,8 @@ repos:
 
 ## Output Destination Resolution
 
-1. Get Obsidian vault path from machine config: `obsidianVault`
-2. Get project's Obsidian base from workspace.yaml: `destinations.obsidian.base`
+1. Get the Obsidian vault path from workspace.yaml: `destinations.obsidian.vault`
+2. Get the project's Obsidian base from workspace.yaml: `destinations.obsidian.base`
 3. Combine: `{vault_path}/{obsidian_base}/{subfolder}`
 
 ## Knowledge Base Structure
@@ -135,14 +126,14 @@ repos:
   Jira Tickets/
 ```
 
-## Onboarding a New Project
+## Setting Up a New Project
 
-Run `/cr3w:onboard` from the project root. This will:
+Create a `.cr3w/` folder at the project root with two files:
 
-1. Scan the directory structure
-2. Ask questions about the project
-3. Generate `.pi/cr3w/workspace.yaml` and `.pi/cr3w/context.md`
-4. Generate `AGENTS.md` at the project root
-5. Register the project in `~/.pi/agent/cr3w.json`
+1. `.cr3w/workspace.yaml` - project name, `base_path`, `repos` (name, path,
+   tech, type), and `destinations` (Obsidian vault/base, task management).
+2. `.cr3w/context.md` - tech stack, architecture patterns, and repo
+   relationships.
 
-For quick setup without questions, use `/cr3w:init`.
+Populate them by scanning the directory structure and asking the user about
+anything that cannot be inferred.

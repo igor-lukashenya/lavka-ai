@@ -1,4 +1,0 @@
-#!/bin/sh
-# CR3W session-start hook
-# Loads the using-cr3w bootstrap skill at session start
-echo "CR3W toolkit loaded. Use 'skill' tool to invoke domain skills."

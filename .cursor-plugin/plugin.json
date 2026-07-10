@@ -18,6 +18,5 @@
     "domain-skills",
     "workflows"
   ],
-  "skills": "./skills/",
-  "agents": "./agents/"
+  "skills": "./skills/"
 }

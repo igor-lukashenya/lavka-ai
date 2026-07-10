@@ -384,6 +384,7 @@ private/org toolkit. If we later add more plugins (e.g., a separate
 analytics-skills repo), we can extract the marketplace to its own repo then.
 
 The Copilot CLI install command becomes:
+
 ```bash
 copilot plugin marketplace add igor-lukashenya/cr3w
 copilot plugin install cr3w@cr3w
@@ -392,3 +393,28 @@ copilot plugin install cr3w@cr3w
 ## Open Questions
 
 None. Design is complete.
+
+## Addendum (2026-07-11): GitHub-native install for every tool
+
+Requirement clarified: users must install CR3W **directly from the GitHub repo,
+without cloning**, in every supported tool — modeled on how
+[obra/superpowers](https://github.com/obra/superpowers) ships one repo to many
+tools. Skill content is unchanged (all tools implement the Agent Skills open
+standard, `SKILL.md` with `name` + `description`); only the per-tool manifests
+matter. Each tool's plugin/marketplace installer fetches the repo and reads the
+single repo-root `skills/` folder.
+
+| Tool | Manifest in repo | User install |
+|------|------------------|--------------|
+| Claude Code | `.claude-plugin/marketplace.json` (`source: "./"`) + `plugin.json` | `/plugin marketplace add igor-lukashenya/cr3w` → `/plugin install cr3w@cr3w` |
+| Copilot CLI | same `.claude-plugin/` | `copilot plugin marketplace add igor-lukashenya/cr3w` → `copilot plugin install cr3w@cr3w` |
+| Codex | `.agents/plugins/marketplace.json` + `.codex-plugin/plugin.json` (`skills: ./skills/`) | `codex plugin marketplace add igor-lukashenya/cr3w` → `codex plugin install cr3w` |
+| Cursor | `.cursor-plugin/marketplace.json` + `.cursor-plugin/plugin.json` (`skills: ./skills/`) | `/add-plugin`, or Team Marketplace → import repo URL |
+| opencode | `.opencode/plugins/cr3w.js` + `package.json` `main` | add `"@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git"` to `opencode.json` `plugin` |
+| Pi.dev | `package.json` `pi.skills` | `pi install git:github.com/igor-lukashenya/cr3w` |
+
+Corrections to earlier notes: `.cursor-plugin/` **is** a real Cursor format
+(Cursor plugin spec: `cursor/plugins`, `cursor.com/docs/plugins`) and stays; the
+opencode plugin registers `skills/` via a `config` hook (no symlinks). The
+discarded interim idea of a `cr3w install-skills` CLI required a clone and was
+dropped.

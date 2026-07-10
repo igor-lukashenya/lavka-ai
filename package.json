@@ -1,27 +1,27 @@
 {
   "name": "@cr3w/toolkit",
   "version": "2.1.0",
-  "description": "CR3W development toolkit - domain skills for AI coding tools (Copilot CLI, Claude Code, Pi.dev, Codex, Cursor)",
+  "description": "CR3W development toolkit - portable domain skills for AI coding tools (Copilot CLI, Claude Code, Codex, Cursor, opencode, Pi.dev)",
   "type": "module",
-  "bin": {
-    "cr3w": "./dist/cli.js"
+  "main": ".opencode/plugins/cr3w.js",
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
   },
-  "main": "./dist/cli.js",
   "scripts": {
-    "postinstall": "node scripts/install-pi-agents.mjs",
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
-    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\" \"#docs/archive\" \"#.pi\" \"#dist\"",
-    "prepublishOnly": "npm run build"
+    "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
+    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\""
   },
   "keywords": [
     "cr3w",
     "ai-toolkit",
+    "agent-skills",
     "copilot",
     "claude",
     "codex",
     "cursor",
+    "opencode",
     "pi",
     "skills",
     "cqrs",
@@ -31,24 +31,17 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "markdownlint-cli2": "^0.18.1",
-    "tsup": "^8.4.0",
-    "typescript": "^5.7.0"
+    "markdownlint-cli2": "^0.18.1"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "files": [
-    "dist",
     "skills",
-    "agents",
-    "chains",
-    "prompts",
-    "templates",
-    "hooks",
     ".claude-plugin",
     ".codex-plugin",
-    ".cursor-plugin"
+    ".cursor-plugin",
+    ".opencode",
+    ".agents"
   ]
 }

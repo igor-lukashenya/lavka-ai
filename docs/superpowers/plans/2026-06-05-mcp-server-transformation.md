@@ -51,6 +51,7 @@ cr3w/
 ### Task 1: Project Setup - Move Pi Extension to Legacy and Initialize MCP Package
 
 **Files:**
+
 - Move: `extensions/cr3w/index.ts` -> `legacy/extensions/cr3w/index.ts`
 - Modify: `package.json`
 - Create: `tsconfig.json`
@@ -197,6 +198,7 @@ git commit -m "feat: initialize MCP server project structure
 ### Task 2: Core Library - Path Resolution and Content Utilities
 
 **Files:**
+
 - Create: `src/lib/paths.ts`
 - Create: `src/lib/content.ts`
 - Create: `src/lib/config.ts`
@@ -518,6 +520,7 @@ git commit -m "feat: add core library - paths, content, and config modules
 ### Task 3: MCP Server Entry Point
 
 **Files:**
+
 - Create: `src/index.ts`
 
 - [ ] **Step 1: Create src/index.ts**
@@ -584,6 +587,7 @@ Registers all tools, resources, and prompts, starts stdio transport."
 ### Task 4: Workflow Tools (get_workflow, get_agent_instructions, list_available)
 
 **Files:**
+
 - Create: `src/tools/workflow.ts`
 
 - [ ] **Step 1: Create src/tools/workflow.ts**
@@ -795,6 +799,7 @@ git commit -m "feat: add workflow tools (get_workflow, get_agent_instructions, l
 ### Task 5: Context Tools (resolve_project_context, resolve_machine_config)
 
 **Files:**
+
 - Create: `src/tools/context.ts`
 
 - [ ] **Step 1: Create src/tools/context.ts**
@@ -886,6 +891,7 @@ git commit -m "feat: add context tools (resolve_project_context, resolve_machine
 ### Task 6: Onboard Tools (onboard_project, finalize_onboard)
 
 **Files:**
+
 - Create: `src/tools/onboard.ts`
 
 - [ ] **Step 1: Create src/tools/onboard.ts**
@@ -1195,6 +1201,7 @@ git commit -m "feat: add onboard tools (onboard_project, finalize_onboard)
 ### Task 7: Doctor Tool
 
 **Files:**
+
 - Create: `src/tools/doctor.ts`
 
 - [ ] **Step 1: Create src/tools/doctor.ts**
@@ -1324,6 +1331,7 @@ skills readability, and package version."
 ### Task 8: Instructions Generator Tool
 
 **Files:**
+
 - Create: `src/tools/instructions.ts`
 
 - [ ] **Step 1: Create src/tools/instructions.ts**
@@ -1471,6 +1479,7 @@ listing available workflows and skills."
 ### Task 9: Resource Providers (Skills, Agents, Workflows)
 
 **Files:**
+
 - Create: `src/resources/skills.ts`
 - Create: `src/resources/agents.ts`
 - Create: `src/resources/workflows.ts`
@@ -1598,6 +1607,7 @@ that AI tools can pull on-demand for token-efficient context loading."
 ### Task 10: MCP Prompts
 
 **Files:**
+
 - Create: `src/prompts/index.ts`
 
 - [ ] **Step 1: Create src/prompts/index.ts**
@@ -1724,6 +1734,7 @@ as MCP prompts for clients that support them."
 ### Task 11: Build, Test, and Verify
 
 **Files:**
+
 - Modify: `src/index.ts` (if needed for import fixes)
 
 - [ ] **Step 1: Run the build**
@@ -1737,6 +1748,7 @@ Expected: Successful build producing `dist/index.js` with the shebang line.
 - [ ] **Step 2: Fix any build errors**
 
 If there are type errors or import issues, fix them. Common issues:
+
 - Missing `.js` extensions on relative imports (ESM requires them)
 - Type mismatches with MCP SDK API
 
@@ -1770,6 +1782,7 @@ git commit -m "fix: resolve build errors and verify MCP server starts"
 ### Task 12: Update README and Finalize
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 1: Replace README.md with MCP-focused documentation**
@@ -1795,6 +1808,7 @@ npm run build
 ### 2. Configure in your AI tool
 
 **Copilot CLI** - add to your MCP config:
+
 ```json
 {
   "servers": {
@@ -1811,6 +1825,7 @@ npm run build
 ```
 
 **From GitHub (no local clone needed):**
+
 ```json
 {
   "servers": {
@@ -1872,6 +1887,7 @@ my-project/.cr3w/
 ### Machine config (per-machine)
 
 `~/.cr3w/config.json`:
+
 ```json
 {
   "obsidianVault": "/path/to/vault",
@@ -1913,6 +1929,7 @@ npm run dev
 ## License
 
 MIT
+
 ```
 
 - [ ] **Step 2: Final commit**

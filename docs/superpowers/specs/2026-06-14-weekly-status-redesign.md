@@ -44,6 +44,7 @@ Bug-related stories that cannot be grouped under any feature epic go into a sing
 #### Business Value Framing
 
 Every bullet MUST explain:
+
 1. **What** was done (in plain English)
 2. **Why** it matters (business impact, efficiency gain, risk reduction)
 3. **What it enables** for the team or customers (new capability, improved experience)

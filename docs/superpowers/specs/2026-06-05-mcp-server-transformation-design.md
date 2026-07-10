@@ -139,6 +139,7 @@ my-project/
 ```
 
 **workspace.yaml schema:**
+
 ```yaml
 project: my-app
 stack:
@@ -158,6 +159,7 @@ conventions:
 ### Layer 2: Machine Config (NOT committed)
 
 **Primary:** `~/.cr3w/config.json`
+
 ```json
 {
   "obsidianVault": "C:/Users/igor/Vault",
@@ -170,6 +172,7 @@ conventions:
 ```
 
 **Override:** Environment variables in MCP server config take precedence:
+
 - `CR3W_OBSIDIAN_VAULT` overrides `obsidianVault`
 - `CR3W_GIT_AUTHOR` overrides `gitAuthor`
 - `CR3W_PROJECTS_ROOT` overrides project path resolution
@@ -189,7 +192,7 @@ env vars > ~/.cr3w/config.json > defaults
 3. MCP server scans directory, detects tech stack
 4. Returns detected info + questions for AI to ask user
 5. AI asks questions one by one, collects answers
-6. AI calls `finalize_onboard({ answers })` 
+6. AI calls `finalize_onboard({ answers })`
 7. MCP server writes `.cr3w/workspace.yaml` and `.cr3w/context.md`
 
 ### Non-interactive:
@@ -219,6 +222,7 @@ and reports to the AI what needs configuration.
 | `version` | Reports current version |
 
 **Output format:**
+
 ```json
 {
   "status": "healthy | warnings | errors",
@@ -236,6 +240,7 @@ the `generate_instructions` tool.
 **Location:** `~/.copilot/copilot-instructions.md` (global) or `.github/copilot-instructions.md` (per-project)
 
 **Content (~200 tokens):**
+
 ```markdown
 # CR3W Toolkit
 
@@ -318,6 +323,7 @@ cr3w/
 | Transport | stdio | Standard for CLI MCP servers |
 
 **Dependencies (minimal):**
+
 ```json
 {
   "dependencies": {
@@ -334,6 +340,7 @@ cr3w/
 ## Installation
 
 ### For daily use (from GitHub):
+
 ```json
 // .copilot/mcp.json or equivalent
 {
@@ -350,6 +357,7 @@ cr3w/
 ```
 
 ### For development (local):
+
 ```json
 {
   "servers": {
@@ -362,6 +370,7 @@ cr3w/
 ```
 
 ### After npm publish:
+
 ```json
 {
   "servers": {

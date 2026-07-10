@@ -1,20 +1,16 @@
-.PHONY: lint lint-fix install prepare release-patch release-minor release-major
+.PHONY: lint lint-fix install release-patch release-minor release-major
 
 # Lint all markdown files
 lint:
-	npx markdownlint-cli2 "**/*.md" "#node_modules" "#legacy" "#docs/archive" "#.pi"
+	npx markdownlint-cli2 "**/*.md" "#node_modules"
 
 # Auto-fix markdown formatting issues
 lint-fix:
-	npx markdownlint-cli2 --fix "**/*.md" "#node_modules" "#legacy" "#docs/archive" "#.pi"
+	npx markdownlint-cli2 --fix "**/*.md" "#node_modules"
 
 # Install dependencies
 install:
 	npm install
-
-# Setup husky hooks
-prepare:
-	npx husky
 
 # Version bump and release
 release-patch:

@@ -12,6 +12,7 @@ Per-repo `AGENTS.md` and `.github/instructions/` files in subdirectories are
 silently ignored.
 
 This means:
+
 - AI has no knowledge of per-repo coding conventions (patterns, architecture rules)
 - AI does not know where to put generated artifacts (designs, plans, specs)
 - No clear guidance on which repo owns which part of a cross-repo feature

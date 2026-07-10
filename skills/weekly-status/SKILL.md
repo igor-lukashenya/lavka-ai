@@ -9,11 +9,10 @@ You are generating a manager-facing weekly status report for a software project.
 
 ## Step 1 - Resolve Project Config
 
-Try to resolve the project context using available tools:
+Read the project config directly from the current working directory:
 
-1. **Try `cr3w_resolve`** with action "project" (available in Pi). If the tool is not available, skip to step 2.
-2. **Read workspace config manually** - look for `.pi/cr3w/workspace.yaml` in the current working directory. Read it to get: `vault_path`, `obsidian_base`, `weekly_status_subfolder`, `task_management.status_prefix`, `project_key`, `repos`, `base_path`, `project_display_name`.
-3. **Read project context** from `.pi/cr3w/context.md` if it exists - this gives domain terminology and feature names.
+1. **Read workspace config** - look for `.cr3w/workspace.yaml`. Read it to get: `vault_path` (`destinations.obsidian.vault`), `obsidian_base`, `weekly_status_subfolder`, `task_management.status_prefix`, `project_key`, `repos`, `base_path`, `project_display_name`.
+2. **Read project context** from `.cr3w/context.md` if it exists - this gives domain terminology and feature names.
 
 If no workspace config can be found, ask the user for the output file path and project name before continuing.
 
@@ -22,6 +21,7 @@ If no workspace config can be found, ask the user for the output file path and p
 **CRITICAL: Before scanning git or generating anything, check whether story data was provided.**
 
 Story data can be:
+
 - A file path to a Jira or Azure DevOps CSV/Excel export
 - A pasted list of stories (free text, one per line, e.g. "Epic Name - Story title" or just story titles)
 - Inline content with columns like "Parent Summary" and "Summary"
@@ -35,6 +35,7 @@ Do not proceed until story data is provided.
 ## Step 3 - Parse Story Input
 
 Parse the provided story data into a list of items, each with:
+
 - `parent` - the epic or parent feature name (from "Parent Summary" column, or prefix before " - ", or inferred from context)
 - `summary` - the story description (from "Summary" column or the story title)
 
@@ -44,17 +45,15 @@ If the input is a CSV/Excel file, read it and extract those columns. If it is fr
 
 Git scanning is supplementary - if it cannot run, skip this step and rely on the provided story data.
 
-To find the CR3W scripts path:
-- In Pi: use `cr3w_resolve` with action "root" to get `{cr3wRoot}`
-- In other tools: look for `parse-git-tickets.ps1` in `~/.pi/agent/git/github.com/igor-lukashenya/cr3w/scripts/` or relative to the workspace root. If not found, skip git scanning entirely.
-
-For each repo in the workspace config, run:
+For each repo in the workspace config, read this week's commit subjects with
+`git log` (run in the repo at `{base_path}/{repo_path}`):
 
 ```bash
-powershell -ExecutionPolicy Bypass -File "{cr3wRoot}/scripts/parse-git-tickets.ps1" -RepoPath "{base_path}/{repo_path}" -StartDate "{monday}" -EndDate "{sunday_plus_1}" -TicketPattern "{project_key}-\d+"
+git -C "{base_path}/{repo_path}" log --since="{monday}" --until="{sunday_plus_1}" --pretty=format:"%s"
 ```
 
-Do NOT filter by author - this is a TEAM report.
+Extract ticket IDs matching the project pattern (e.g. `{project_key}-\d+`) from
+the commit subjects. Do NOT filter by author - this is a TEAM report.
 
 Merge git findings with the parsed story list. Deduplicate by ticket ID where possible. Git data fills gaps for bug fixes and small tasks not in the story list.
 
@@ -71,16 +70,19 @@ For each group, write **one bullet point** that synthesizes all stories in that 
 ### Writing Rules
 
 **Every bullet MUST include:**
+
 1. **What was done** - described in plain English
 2. **Why it matters** - business impact, efficiency gain, risk reduction, or quality improvement
 3. **What it enables** - new capability, improved experience, or opportunity for the team or customers
 
 **Length rules:**
+
 - 1-2 sentences if only one story in the group
 - 2-4 sentences if multiple stories in the group
 - Never write large paragraphs - be concise
 
 **Language rules - STRICTLY ENFORCED:**
+
 - NO framework, library, or technology names (e.g., do not write: Swagger, REST, API, .NET, Angular, React, Azure, SQL, Docker, Kubernetes, GraphQL, JSON, XML, TypeScript, C#, JavaScript)
 - Exception: product names a non-technical manager would already know (e.g., Jira, Office 365, Teams, SharePoint, Salesforce) are allowed
 - NO ticket IDs (e.g., COR-12345, PROJ-100)
@@ -91,11 +93,13 @@ For each group, write **one bullet point** that synthesizes all stories in that 
 - Write for a non-technical audience - if a word requires a developer to understand it, replace it
 
 **Bad example (DON'T):**
+
 ```
 - **LIFT Integration:** Implemented REST API endpoints with Swagger documentation and added .NET middleware for material mapping from LIFT using COR-20988.
 ```
 
 **Good example (DO):**
+
 ```
 - **LIFT Integration:** The team completed the groundwork for connecting our system with an external laboratory data source. This enables automatic transfer of sample information between systems, reducing manual data entry and the risk of transcription errors for lab staff.
 ```
@@ -115,6 +119,7 @@ Write the report to:
 ```
 
 Where:
+
 - `{PREFIX}` comes from `task_management.status_prefix` in workspace config
 - `{YYYY-MM-DD}` is the **Friday date** of the report week
 

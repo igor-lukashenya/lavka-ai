@@ -1,18 +1,5 @@
 # Machine-specific local config (each user creates their own)
 .local/
 
-# Pi sessions
-.pi/sessions/
-
-# Node modules (installed by pi on package install)
+# Node modules (installed on package install)
 node_modules/
-
-# Backups created by old sync scripts
-cr3w-backups/
-
-# Legacy files kept for migration reference
-# (uncomment to exclude from git if no longer needed)
-# legacy/
-# docs/archive/
-
-dist/
