@@ -18,18 +18,21 @@ Before writing any ticket, you MUST gather context from these sources:
    - `repos` - affected repositories and tech stacks
    - `task_management.tool` - which platform (jira, azure-devops, github)
    - `task_management.project_key` - project key or identifier
-   - `destinations` - where to save generated tickets (e.g. Obsidian vault/base)
+   - `destinations.tickets.path` - optional override for where to save generated
+     tickets (defaults to `docs/cr3w/tickets/` in the repo)
    - `shared_dependencies` - shared libraries used by the project
 2. **Read project context** - read `.cr3w/context.md` for:
    - Architecture patterns and conventions
    - Tech stack details
    - Naming conventions and formatting rules
    - Shared libraries and their purpose
-3. **Browse Knowledge Base** (if configured) - look for existing features, architecture notes,
-   and prior tickets that relate to the story being created.
+3. **Browse existing tickets** - look in `docs/cr3w/tickets/` (or the configured
+   `destinations.tickets.path`) for prior tickets that relate to the story being
+   created, so you stay consistent and avoid duplicates.
 
-If no `.cr3w/` config is present, ask the user for the project name, the target
-task-management platform, and where to save the ticket before continuing.
+If no `.cr3w/` config is present, ask the user for the project name and the target
+task-management platform before continuing. Tickets are saved to `docs/cr3w/tickets/`
+in the repository by default.
 
 ## Platform Detection
 
@@ -76,7 +79,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 
 ### Background
 
-[Context from Knowledge Base and discussions. Explain WHY this is needed.]
+[Context from project docs and discussions. Explain WHY this is needed.]
 
 ### Technical Notes
 
@@ -104,7 +107,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 
 ### Notes
 
-[Additional information, links to Knowledge Base notes, or references]
+[Additional information, links to related tickets or docs, or references]
 ```
 
 ## Bug Template
@@ -198,15 +201,16 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 [Additional context]
 ```
 
-## Output - Save to Knowledge Base
+## Output - Save to Repository
 
-**Always save generated tickets to the configured knowledge base location.**
+**Always save generated tickets as markdown files in the `docs/cr3w` folder of
+the current repository.**
 
-1. Resolve the output path from workspace.yaml:
-   - `destinations.knowledge_base.path` - the base output folder
-   - `destinations.knowledge_base.tickets_folder` - subfolder for tickets (default: `Tickets`)
-   - If using Obsidian: `{vault_path}/{knowledge_base.path}/{tickets_folder}/`
-   - If no KB configured: save to `.cr3w/tickets/` in the project root
+1. Resolve the output path:
+   - Default: `docs/cr3w/tickets/` in the current repository root.
+   - If `destinations.tickets.path` is set in workspace.yaml, use that path
+     (relative to the repo root) instead.
+   - Create the folder if it does not already exist.
 
 2. **Determine the next ticket number** by listing existing files in the tickets folder:
    - Files follow the pattern `NNN-Pascal-Case-Title.md` (e.g., `001-Fix-Login-Bug.md`)
@@ -222,7 +226,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
      - ai-generated
      - ticket
    generated_by: cr3w
-   feature: "[[{Feature Name}]]"
+   feature: "{Feature Name}"
    project: {project}
    type: story | bug | task
    complexity: XS | S | M | L | XL
@@ -253,7 +257,7 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 - Title should be action-oriented: "Add bulk import endpoint" not "Bulk import"
 - Each acceptance criterion must be independently testable
 - Reference specific repos and file paths where possible
-- Reference relevant Knowledge Base notes for additional context
+- Reference relevant `.cr3w/context.md` notes and existing tickets for additional context
 - If the story is XL, suggest breaking it into smaller stories
 - Include shared library references from `shared_dependencies` in workspace.yaml
 - Pull architecture patterns from `context.md` for the Technical Notes section
