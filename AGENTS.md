@@ -1,10 +1,14 @@
 # CR3W Toolkit
 
 CR3W (read as "crew") is a portable library of domain skills for AI coding
-tools. It ships **skills only** — reusable `SKILL.md` files following the
-[Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)
-— and per-tool manifests so the same skills install from GitHub into Claude
-Code, Copilot CLI, Codex, Cursor, opencode, and Pi.dev.
+tools. It is an
+[Agent Plugins 1.0.0](https://github.com/agentplugins/agent-plugins-spec)
+package - a root `plugin.json` manifest plus **skills only** (reusable
+`SKILL.md` files following the
+[Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)).
+Per-tool manifests are kept alongside it as compatibility shims so the same
+skills install from GitHub into Claude Code, Copilot CLI, Codex, Cursor,
+opencode, and Pi.dev.
 
 ## Formatting Rules
 
@@ -15,6 +19,7 @@ Code, Copilot CLI, Codex, Cursor, opencode, and Pi.dev.
 
 ```text
 cr3w/
+├── plugin.json          # Agent Plugins 1.0.0 manifest (portable, canonical)
 ├── skills/              # Domain skills (SKILL.md, open standard) - the product
 │   ├── using-cr3w/      # Bootstrap skill (lists the others)
 │   ├── cqrs-dotnet/
@@ -32,17 +37,31 @@ cr3w/
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin (registers skills/) + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
+├── scripts/             # validate-plugin.mjs (Agent Plugins conformance)
 ├── docs/                # Design specs
 └── README.md            # Install instructions per tool
 ```
 
 ## How CR3W Works
 
+Root `plugin.json` is the canonical manifest. It targets Agent Plugins 1.0.0
+(the published release), whose manifest schema is closed: only `$schema`,
+`name`, `version`, `description`, `author`, `homepage`, `repository`,
+`license`, `keywords`, and `extensions` are allowed. Never add a tool-specific
+field there - client-specific data goes under `extensions` keyed by a
+reverse-domain namespace, and client-specific files go in a top-level
+reverse-domain directory (for example `com.github.copilot/`).
+
 Every supported tool implements the Agent Skills open standard, so the skill
-files in `skills/` are identical across tools. Each tool installs CR3W directly
-from this GitHub repo through its own plugin/marketplace mechanism (see
-`README.md`), and each manifest points at the single `skills/` folder. No build
-step and no per-tool skill duplication.
+files in `skills/` are identical across tools. Clients that read the portable
+manifest load `plugin.json` + `skills/` directly; the rest install from this
+GitHub repo through their own plugin/marketplace mechanism (see `README.md`),
+and each of those manifests points at the same `skills/` folder. Plugin
+discovery and marketplaces are outside the Agent Plugins spec, which is why the
+per-tool manifests stay. No build step and no per-tool skill duplication.
+
+When bumping the version, update it in `plugin.json`, `package.json`, and each
+per-tool manifest together - `npm run validate` warns when they drift.
 
 ## Adding or Editing a Skill
 
@@ -51,7 +70,7 @@ step and no per-tool skill duplication.
   kebab-case) and `description` (say what it does and when to use it).
 - Keep `SKILL.md` focused; move long reference material into sibling files the
   skill links to, so tools load context progressively.
-- After editing, run `npm run lint` to check markdown.
+- After editing, run `npm run check` (Agent Plugins validation + markdown lint).
 
 ## Project Context
 

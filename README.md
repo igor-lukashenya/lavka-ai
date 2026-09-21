@@ -13,13 +13,24 @@ work in.
 - **Project Context** - Skills read a project's `.cr3w/` folder for
   architecture and domain knowledge when present
 
+## Standards
+
+CR3W is an [Agent Plugins 1.0.0](https://github.com/agentplugins/agent-plugins-spec)
+package: a root `plugin.json` manifest plus skills discovered from `skills/`.
+The skills themselves follow the
+[Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)
+(a `SKILL.md` folder with `name` + `description` frontmatter).
+
+Any client that implements Agent Plugins can install CR3W straight from this
+repo with no tool-specific wiring. The per-tool manifests below are kept as
+compatibility shims for clients that still read their own manifest location,
+and for marketplace listings - plugin discovery and marketplaces are outside
+the Agent Plugins spec. Every manifest points at the same `skills/` folder.
+
 ## Supported Tools
 
-All six tools support the [Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)
-(a `SKILL.md` folder with `name` + `description` frontmatter), so the same skill
-files work everywhere. Each tool installs CR3W **directly from this GitHub repo**
-— no cloning required — through its own plugin/marketplace mechanism, all
-pointing at the single `skills/` folder:
+Each tool installs CR3W **directly from this GitHub repo** - no cloning
+required:
 
 | Tool | Install source | Status |
 |------|---------------|--------|
@@ -29,6 +40,9 @@ pointing at the single `skills/` folder:
 | Cursor | Plugin marketplace (`.cursor-plugin`) | Supported |
 | opencode | Git-backed plugin (`.opencode/`) | Supported |
 | Pi.dev | Package system (`package.json` `pi`) | Supported |
+
+Clients that read the portable manifest use root `plugin.json` and `skills/`
+directly.
 
 ## Installation
 
@@ -138,6 +152,7 @@ Each tool pulls updates from GitHub through its native mechanism:
 
 ```
 cr3w/
+├── plugin.json          # Agent Plugins 1.0.0 manifest (the portable one)
 ├── skills/              # Domain skills (Agent Skills open standard) - the product
 ├── .claude-plugin/      # Marketplace manifest for Copilot CLI & Claude Code
 ├── .codex-plugin/       # Plugin manifest for Codex CLI
@@ -145,8 +160,13 @@ cr3w/
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
+├── scripts/             # Agent Plugins conformance validator
 └── docs/                # Design specs
 ```
+
+Client-specific files, if CR3W ever needs them, belong in a top-level
+reverse-domain directory (for example `com.github.copilot/`) per Agent Plugins
+section 8.
 
 ## Development
 
@@ -155,9 +175,16 @@ create `skills/<name>/SKILL.md` with `name` (matching the folder) and
 `description` frontmatter, then:
 
 ```bash
-npm install     # dev dependency: markdownlint only
-npm run lint    # Lint markdown files
+npm install       # dev dependency: markdownlint only
+npm run validate  # Check Agent Plugins 1.0.0 conformance
+npm run lint      # Lint markdown files
+npm run check     # Both
 ```
+
+`npm run validate` checks the root manifest against the closed Agent Plugins
+manifest schema, verifies every `skills/*/SKILL.md` is discoverable and names
+itself after its folder, and warns when a compatibility manifest's version
+drifts from `plugin.json`.
 
 ## License
 

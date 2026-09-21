@@ -11,11 +11,14 @@
   },
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
-    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\""
+    "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\"",
+    "validate": "node scripts/validate-plugin.mjs",
+    "check": "npm run validate && npm run lint"
   },
   "keywords": [
     "cr3w",
     "ai-toolkit",
+    "agent-plugins",
     "agent-skills",
     "copilot",
     "claude",
@@ -37,11 +40,13 @@
     "node": ">=18.0.0"
   },
   "files": [
+    "plugin.json",
     "skills",
     ".claude-plugin",
     ".codex-plugin",
     ".cursor-plugin",
     ".opencode",
-    ".agents"
+    ".agents",
+    "scripts"
   ]
 }
