@@ -1,6 +1,6 @@
 {
   "name": "@cr3w/toolkit",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "CR3W development toolkit - portable domain skills for AI coding tools (Copilot CLI, Claude Code, Codex, Cursor, opencode, Pi.dev)",
   "type": "module",
   "main": ".opencode/plugins/cr3w.js",
