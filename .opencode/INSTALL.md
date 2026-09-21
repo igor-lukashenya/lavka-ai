@@ -1,4 +1,4 @@
-# Installing CR3W for OpenCode
+# Installing cr3w plugins for OpenCode
 
 ## Prerequisites
 
@@ -6,7 +6,7 @@
 
 ## Installation
 
-Add CR3W to the `plugin` array in your `opencode.json` (global at
+Add the cr3w loader to the `plugin` array in your `opencode.json` (global at
 `~/.config/opencode/opencode.json`, or project-level):
 
 ```json
@@ -15,13 +15,34 @@ Add CR3W to the `plugin` array in your `opencode.json` (global at
 }
 ```
 
-Restart OpenCode. The plugin installs through OpenCode's plugin manager,
-registers the CR3W skills directory, and bootstraps the `using-cr3w` skill.
+Restart OpenCode. The loader registers the skills of the selected plugins and
+injects their bootstrap skills into the first message of the session.
 
-Verify by asking: "What CR3W skills do you have?"
+Verify by asking: "What cr3w skills do you have?"
+
+## Choosing which plugins load
+
+OpenCode installs this repo as a single git-backed package, so it cannot pick
+one plugin out of the marketplace the way Claude Code or Cursor can. The loader
+handles that with the `CR3W_PLUGINS` environment variable:
+
+| Value | Loads |
+|-------|-------|
+| unset | `cr3w` only (the general-purpose toolkit) |
+| `cr3w,nutrient-analysis` | those two plugins |
+| `*` | every plugin in the repo |
+
+```bash
+CR3W_PLUGINS=cr3w,nutrient-analysis opencode
+```
+
+Set it per project rather than globally, so a project-specific plugin stays out
+of unrelated sessions. A name that is not a plugin in the repo is skipped with
+a warning.
 
 OpenCode installs plugins independently of other tools. If you also use Claude
-Code, Codex, Cursor, or Copilot CLI, install CR3W separately for each one.
+Code, Codex, Cursor, or Copilot CLI, install from the marketplace separately
+for each one.
 
 ## Usage
 
@@ -34,15 +55,17 @@ use skill tool to load cqrs-dotnet
 
 ## Updating
 
-OpenCode resolves the plugin from a git-backed package spec, which some OpenCode
-and Bun versions pin in a lockfile or cache. If a new CR3W commit does not show
-up after restart, clear OpenCode's package cache or reinstall the plugin.
+OpenCode resolves the plugin from a git-backed package spec, which some
+OpenCode and Bun versions pin in a lockfile or cache. If a new commit does not
+show up after restart, clear OpenCode's package cache or reinstall the plugin.
 
-To pin a specific version (tag):
+To pin a specific version, use a tag. Plugins version independently, so the
+tags are per plugin (`cr3w-v2.3.0`, `nutrient-analysis-v0.1.0`) and pinning one
+pins the whole package to that commit:
 
 ```json
 {
-  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git#v2.1.0"]
+  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git#cr3w-v2.3.0"]
 }
 ```
 
@@ -56,9 +79,9 @@ To pin a specific version (tag):
 
 ### Windows install issues
 
-Some Windows OpenCode builds have trouble with `git+https` plugin specs (Bun not
-finding `git.exe`, cache path issues). If OpenCode cannot install the plugin,
-install it with system npm and point OpenCode at the local package:
+Some Windows OpenCode builds have trouble with `git+https` plugin specs (Bun
+not finding `git.exe`, cache path issues). If OpenCode cannot install the
+plugin, install it with system npm and point OpenCode at the local package:
 
 ```powershell
 npm install "@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git" --prefix "$HOME\.config\opencode"
@@ -75,5 +98,6 @@ Then reference the installed package in `opencode.json`:
 ### Skills not found
 
 1. Use the `skill` tool to list what OpenCode discovered.
-2. Confirm the plugin is loading (see above) — the plugin registers the skills
-   directory via its `config` hook.
+2. Confirm the plugin is loading (see above) - the loader registers each
+   selected plugin's skills directory via its `config` hook.
+3. Check `CR3W_PLUGINS` actually names the plugin you expect.

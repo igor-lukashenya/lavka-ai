@@ -8,6 +8,11 @@ description: Bootstrap CR3W toolkit - establishes available domain skills and wh
 CR3W (read as "crew") is a domain-specific development toolkit. It provides
 skills for building software using internal patterns and frameworks.
 
+It is one plugin in the cr3w marketplace. Project-specific plugins install
+separately and bring their own skills and their own `using-*` bootstrap, so
+whatever is loaded in this session is what is available - do not assume a
+skill from another plugin is present.
+
 ## Available Domain Skills
 
 Load these based on your current task:
@@ -21,7 +26,6 @@ Load these based on your current task:
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
 | `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker |
 | `workspace-integration` | Understanding multi-repo project structure and config |
-| `na-search-index` | Working with Nutrient Analysis search index (domain-specific) |
 | `weekly-status` | Generating manager-facing weekly status reports |
 
 ### Ticket Writing Notes

@@ -1,56 +1,62 @@
-.PHONY: agents agents-check validate check lint lint-fix install bump bump-patch bump-minor bump-major sync-version release-patch release-minor release-major
+.PHONY: help validate agents agents-check manifests manifests-check check lint lint-fix install list new-plugin bump
 
-# Validate the repo against the Agent Plugins Specification 1.0.0
-validate:
-	node scripts/validate-plugin.mjs
+# Show the available targets
+help:
+	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t24
 
-# Regenerate the per-client agent files from agent-sources/
-agents:
+# Validate every plugin against the Agent Plugins Specification 1.0.0
+validate: ## Validate every plugin against Agent Plugins 1.0.0
+	node scripts/validate.mjs
+
+# Regenerate the per-client agent files for every plugin
+agents: ## Regenerate per-client agent files
 	node scripts/generate-agents.mjs
 
-# Fail if the generated agent files are out of date
-agents-check:
+agents-check: ## Fail if the generated agent files are out of date
 	node scripts/generate-agents.mjs --check
 
-# Validate manifests and generated agents, then lint markdown
-check: validate agents-check lint
+# Regenerate the per-client plugin shims and marketplace catalogs
+manifests: ## Regenerate plugin shims and marketplace catalogs
+	node scripts/generate-manifests.mjs
 
-# Lint all markdown files
-lint:
+manifests-check: ## Fail if the generated manifests are out of date
+	node scripts/generate-manifests.mjs --check
+
+# Validate, verify nothing generated has drifted, then lint markdown
+check: validate manifests-check agents-check lint ## Run every check
+
+lint: ## Lint all markdown files
 	npx markdownlint-cli2 "**/*.md" "#node_modules"
 
-# Auto-fix markdown formatting issues
-lint-fix:
+lint-fix: ## Auto-fix markdown formatting issues
 	npx markdownlint-cli2 --fix "**/*.md" "#node_modules"
 
-# Install dependencies
-install:
+install: ## Install dependencies
 	npm install
 
-# Bump the version across every manifest, then commit and tag.
-# The npm `version` lifecycle hook runs scripts/sync-version.mjs and stages the
-# per-tool manifests, so all of them land in the single release commit.
-bump-patch:
-	npm version patch -m "Release v%s"
+# Print the catalog, or one plugin's install commands: make list PLUGIN=cr3w
+list: ## List plugins (PLUGIN=<name> for install commands)
+	@node scripts/list.mjs $(PLUGIN)
 
-bump-minor:
-	npm version minor -m "Release v%s"
-
-bump-major:
-	npm version major -m "Release v%s"
-
-# Bump to an explicit version: make bump VERSION=2.2.0
-bump:
-ifndef VERSION
-	$(error VERSION is required, e.g. make bump VERSION=2.2.0)
+# Scaffold a new plugin: make new-plugin NAME=obsidian DESC="..."
+new-plugin: ## Scaffold a new plugin (NAME= required; DESC=, DISPLAY_NAME=, CATEGORY= optional)
+ifndef NAME
+	$(error NAME is required, e.g. make new-plugin NAME=obsidian DESC="My notes")
 endif
-	npm version $(VERSION) -m "Release v%s"
+	node scripts/new-plugin.mjs $(NAME) $(if $(DESC),--desc "$(DESC)") $(if $(DISPLAY_NAME),--display "$(DISPLAY_NAME)") $(if $(CATEGORY),--category "$(CATEGORY)")
 
-# Rewrite every manifest to match package.json's version (no commit or tag)
-sync-version:
-	node scripts/sync-version.mjs
-
-# Deprecated aliases for the bump targets
-release-patch: bump-patch
-release-minor: bump-minor
-release-major: bump-major
+# Bump one plugin, regenerate, commit and tag:
+#   make bump PLUGIN=cr3w LEVEL=minor
+#   make bump PLUGIN=cr3w VERSION=2.4.0
+bump: ## Bump one plugin (PLUGIN= with LEVEL= or VERSION=)
+ifndef PLUGIN
+	$(error PLUGIN is required, e.g. make bump PLUGIN=cr3w LEVEL=minor)
+endif
+ifdef VERSION
+	node scripts/bump.mjs $(PLUGIN) --version $(VERSION)
+else
+ifndef LEVEL
+	$(error LEVEL or VERSION is required, e.g. make bump PLUGIN=cr3w LEVEL=minor)
+endif
+	node scripts/bump.mjs $(PLUGIN) $(LEVEL)
+endif

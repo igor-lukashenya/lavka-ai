@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nutrient-analysis",
+  "version": "0.1.0",
+  "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
+  "author": {
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
+  },
+  "homepage": "https://github.com/igor-lukashenya/cr3w",
+  "repository": "https://github.com/igor-lukashenya/cr3w",
+  "license": "MIT",
+  "keywords": [
+    "nutrient-analysis",
+    "search-index",
+    "project-skills"
+  ],
+  "extensions": {
+    "dev.cr3w.marketplace": {
+      "displayName": "Nutrient Analysis",
+      "category": "Project Skills"
+    },
+    "com.openai.codex": {
+      "interface": {
+        "displayName": "Nutrient Analysis",
+        "shortDescription": "Nutrient Analysis search index and domain conventions",
+        "longDescription": "Project-specific skills for the Nutrient Analysis codebase, covering the search index structure, query patterns, and domain conventions.",
+        "developerName": "Igor Lukashenya",
+        "category": "Coding",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ]
+      }
+    }
+  }
+}
