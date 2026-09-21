@@ -107,6 +107,68 @@ pi update
 
 Pi discovers the skills from the package's `pi.skills` entry automatically.
 
+## Agents
+
+Agent Plugins 1.0.0 defines only two portable component types, skills and MCP
+servers, so agents are a **client extension** (spec section 8): every client has
+its own agent location, model IDs, and tool names. CR3W therefore keeps one
+definition per agent and generates the per-client files, so no vendor model ID
+is ever hardcoded in an agent.
+
+| Agent | Delegates to | Tier |
+|-------|--------------|------|
+| `cr3w-weekly-status` | `weekly-status` skill | `balanced` |
+
+A generated agent is a thin delegator - it loads the skill and follows it. The
+skill stays the single source of truth and keeps working on its own in all six
+tools, with or without the agent. What the agent adds is a separate context
+window and a pinned model tier.
+
+### Choosing the model
+
+Agents declare an abstract tier (`cheap`, `balanced`, `frontier`), never a
+model ID. `agent-sources/targets.json` maps each tier to a concrete model per
+client:
+
+```json
+{
+  "targets": {
+    "claude-code": {
+      "output": "./agents",
+      "models": { "cheap": "haiku", "balanced": "sonnet", "frontier": "opus" }
+    }
+  }
+}
+```
+
+To run reports on a different model, edit one mapping entry and run
+`make agents`. To make an agent cheaper, change its `tier` in
+`agent-sources/agents.json`. Never edit a file in `agents/` by hand - it is
+generated and `make check` fails when it drifts.
+
+### Adding a client
+
+Add a target with that client's output directory, model IDs, and tool names.
+A client whose best report model is a GPT model is just a different `models`
+map - the agent definition does not change:
+
+```json
+{
+  "targets": {
+    "copilot": {
+      "output": "./com.github.copilot/agents",
+      "models": { "cheap": "gpt-5-mini", "balanced": "gpt-5", "frontier": "gpt-5" },
+      "tools": { "skill": "skill", "read": "read", "write": "write",
+                 "bash": "bash", "grep": "grep", "glob": "glob" }
+    }
+  }
+}
+```
+
+Client-specific directories use the reverse-domain namespace the client owns
+(`com.github.copilot/`), per spec section 8.2. Verify a client's real model IDs,
+tool names, and agent directory against its own docs before adding it.
+
 ## Available Skills
 
 | Skill | Use When |
@@ -154,13 +216,15 @@ Each tool pulls updates from GitHub through its native mechanism:
 cr3w/
 ├── plugin.json          # Agent Plugins 1.0.0 manifest (the portable one)
 ├── skills/              # Domain skills (Agent Skills open standard) - the product
+├── agents/              # Generated Claude Code agents (do not edit by hand)
+├── agent-sources/       # Agent definitions + tier -> model mapping per client
 ├── .claude-plugin/      # Marketplace manifest for Copilot CLI & Claude Code
 ├── .codex-plugin/       # Plugin manifest for Codex CLI
 ├── .agents/plugins/     # Marketplace manifest read by Codex (cross-agent)
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
-├── scripts/             # Conformance validator + version sync
+├── scripts/             # Conformance validator, version sync, agent generator
 └── docs/                # Design specs
 ```
 
@@ -175,10 +239,12 @@ create `skills/<name>/SKILL.md` with `name` (matching the folder) and
 `description` frontmatter, then:
 
 ```bash
-npm install       # dev dependency: markdownlint only
-npm run validate  # Check Agent Plugins 1.0.0 conformance
-npm run lint      # Lint markdown files
-npm run check     # Both
+npm install          # dev dependency: markdownlint only
+npm run validate     # Check Agent Plugins 1.0.0 conformance
+npm run agents       # Regenerate agents from agent-sources/
+npm run agents:check # Fail if generated agents are out of date
+npm run lint         # Lint markdown files
+npm run check        # All of the above
 ```
 
 `npm run validate` checks the root manifest against the closed Agent Plugins

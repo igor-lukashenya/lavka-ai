@@ -1,0 +1,25 @@
+{
+  "$comment": "Per-client mapping for generated agents. Agents are a client extension in Agent Plugins 1.0.0 (section 8), not a portable component type, so each client needs its own output location, model IDs, and tool names. Changing which model writes reports means editing one `models` entry here - no agent file is touched by hand.",
+  "tiers": ["cheap", "balanced", "frontier"],
+  "targets": {
+    "claude-code": {
+      "output": "./agents",
+      "docs": "https://code.claude.com/docs/en/sub-agents",
+      "models": {
+        "cheap": "haiku",
+        "balanced": "sonnet",
+        "frontier": "opus"
+      },
+      "tools": {
+        "skill": "Skill",
+        "read": "Read",
+        "write": "Write",
+        "edit": "Edit",
+        "bash": "Bash",
+        "grep": "Grep",
+        "glob": "Glob",
+        "webfetch": "WebFetch"
+      }
+    }
+  }
+}

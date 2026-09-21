@@ -1,11 +1,19 @@
-.PHONY: validate check lint lint-fix install bump bump-patch bump-minor bump-major sync-version release-patch release-minor release-major
+.PHONY: agents agents-check validate check lint lint-fix install bump bump-patch bump-minor bump-major sync-version release-patch release-minor release-major
 
 # Validate the repo against the Agent Plugins Specification 1.0.0
 validate:
 	node scripts/validate-plugin.mjs
 
-# Validate the plugin manifest and lint markdown
-check: validate lint
+# Regenerate the per-client agent files from agent-sources/
+agents:
+	node scripts/generate-agents.mjs
+
+# Fail if the generated agent files are out of date
+agents-check:
+	node scripts/generate-agents.mjs --check
+
+# Validate manifests and generated agents, then lint markdown
+check: validate agents-check lint
 
 # Lint all markdown files
 lint:

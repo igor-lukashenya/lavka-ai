@@ -21,6 +21,8 @@ opencode, and Pi.dev.
 cr3w/
 ├── plugin.json          # Agent Plugins 1.0.0 manifest (portable, canonical)
 ├── skills/              # Domain skills (SKILL.md, open standard) - the product
+├── agents/              # Generated client agents (never edit by hand)
+├── agent-sources/       # agents.json + targets.json (tier -> model per client)
 │   ├── using-cr3w/      # Bootstrap skill (lists the others)
 │   ├── cqrs-dotnet/
 │   ├── service-layer-dotnet/
@@ -37,7 +39,7 @@ cr3w/
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin (registers skills/) + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
-├── scripts/             # conformance validator + version sync
+├── scripts/             # conformance validator, version sync, agent generator
 ├── docs/                # Design specs
 └── README.md            # Install instructions per tool
 ```
@@ -72,7 +74,28 @@ them without committing. `npm run validate` warns when any of them drift.
   kebab-case) and `description` (say what it does and when to use it).
 - Keep `SKILL.md` focused; move long reference material into sibling files the
   skill links to, so tools load context progressively.
-- After editing, run `npm run check` (Agent Plugins validation + markdown lint).
+- After editing, run `npm run check` (manifest validation, agent generation
+  check, and markdown lint).
+
+## Adding or Editing an Agent
+
+Agents are a client extension in Agent Plugins 1.0.0 (section 8), not a
+portable component type, so they are generated rather than written:
+
+- Define the agent in `agent-sources/agents.json`: `name`, the `skill` it
+  delegates to, an abstract `tier` (`cheap`, `balanced`, `frontier`),
+  `description`, and canonical lowercase `tools`.
+- Never put a model ID in an agent definition. Tiers map to concrete models per
+  client in `agent-sources/targets.json`; that mapping is the only place a
+  vendor model name appears.
+- Never hand-edit files in `agents/` or any `com.<vendor>.<client>/agents/`
+  directory. Run `make agents` (or `npm run agents`); `make check` fails when a
+  generated file has drifted.
+- Keep the agent body thin. Logic belongs in the skill so it stays portable
+  across all six tools - an agent that restates the skill's steps will drift
+  from it.
+- Client-specific files go in a top-level reverse-domain directory owned by that
+  client (for example `com.github.copilot/`), per spec section 8.2.
 
 ## Project Context
 

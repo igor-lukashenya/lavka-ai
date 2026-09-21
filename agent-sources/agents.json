@@ -1,0 +1,12 @@
+{
+  "$comment": "Source of truth for CR3W agents. Each agent is a thin delegator to a skill; the skill holds the logic. Model tiers are abstract - agent-sources/targets.json maps them to per-client model IDs. Run `make agents` after editing.",
+  "agents": [
+    {
+      "name": "cr3w-weekly-status",
+      "skill": "weekly-status",
+      "tier": "balanced",
+      "description": "Generates manager-facing weekly status reports for a project. Accepts Jira/Azure DevOps exports or a pasted story list, supplements with git activity, and saves a polished non-technical report. Use when asked to generate a weekly report, weekly status, or manager update.",
+      "tools": ["skill", "read", "write", "bash", "grep", "glob"]
+    }
+  ]
+}

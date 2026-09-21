@@ -14,8 +14,10 @@
     "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\"",
     "sync-version": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs && git add package.json plugin.json .claude-plugin .codex-plugin .cursor-plugin",
+    "agents": "node scripts/generate-agents.mjs",
+    "agents:check": "node scripts/generate-agents.mjs --check",
     "validate": "node scripts/validate-plugin.mjs",
-    "check": "npm run validate && npm run lint"
+    "check": "npm run validate && npm run agents:check && npm run lint"
   },
   "keywords": [
     "cr3w",
@@ -44,6 +46,7 @@
   "files": [
     "plugin.json",
     "skills",
+    "agents",
     ".claude-plugin",
     ".codex-plugin",
     ".cursor-plugin",
