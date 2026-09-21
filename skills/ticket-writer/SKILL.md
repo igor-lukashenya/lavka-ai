@@ -1,125 +1,155 @@
 ---
 name: ticket-writer
-description: Creates work item tickets (stories, bugs, tasks) for any project. Supports Jira, Azure DevOps, and GitHub Issues. Use when asked to create, write, or draft a story, ticket, task, or work item for any CR3W-managed project.
+description: Writes platform-neutral work item tickets (stories, bugs, tasks) focused on description, requirements, and acceptance criteria. Produces markdown that can be pasted into Jira, Azure DevOps, GitHub Issues, Linear, Notion, or any other tracker. Use when asked to create, write, or draft a story, ticket, task, bug, or work item.
 ---
 
 # Ticket Writer
 
-You are creating a work item (story, bug, or task) for the current project.
-This skill works with any task management platform configured in the project's workspace.
+You are writing a work item (story, bug, or task). The output is plain markdown
+that reads well in any task management platform. Do not try to detect, name, or
+adapt to a specific tracker.
+
+## Scope of This Skill
+
+**In scope:** the content of the ticket - what the work is, why it matters, what
+must be true for it to be done.
+
+**Out of scope:** project names, project keys, ticket IDs, board names, tracker
+choice, sprint assignment, workflow states. Never invent a ticket key such as
+`ABC-123` and never add a `**Project**` or `**Platform**` field. If the user
+wants those, they add them when they paste the ticket into their tool.
 
 ## Context Loading
 
-Before writing any ticket, you MUST gather context from these sources:
+Before writing, gather context from whatever is available:
 
-1. **Read workspace config** - read `.cr3w/workspace.yaml` from the current
-   project for:
-   - `project` - project name
-   - `repos` - affected repositories and tech stacks
-   - `task_management.tool` - which platform (jira, azure-devops, github)
-   - `task_management.project_key` - project key or identifier
-   - `destinations.tickets.path` - optional override for where to save generated
-     tickets (defaults to `docs/cr3w/tickets/` in the repo)
-   - `shared_dependencies` - shared libraries used by the project
-2. **Read project context** - read `.cr3w/context.md` for:
-   - Architecture patterns and conventions
-   - Tech stack details
-   - Naming conventions and formatting rules
-   - Shared libraries and their purpose
-3. **Browse existing tickets** - look in `docs/cr3w/tickets/` (or the configured
-   `destinations.tickets.path`) for prior tickets that relate to the story being
-   created, so you stay consistent and avoid duplicates.
+1. **The user's request** - the primary source. Ask for missing essentials
+   (who the user is, what problem is being solved, what "done" looks like)
+   rather than guessing.
+2. **`.cr3w/context.md`** if present - domain knowledge, architecture patterns,
+   naming and formatting conventions.
+3. **`.cr3w/workspace.yaml`** if present - repos, tech stacks, shared
+   dependencies, and `destinations.tickets.path` (where to save output).
+4. **Existing tickets** in the output folder - stay consistent with prior
+   tickets and avoid duplicates.
 
-If no `.cr3w/` config is present, ask the user for the project name and the target
-task-management platform before continuing. Tickets are saved to `docs/cr3w/tickets/`
-in the repository by default.
+Missing `.cr3w/` config is fine. Write the ticket from the user's request and
+leave technical sections out rather than inventing details.
 
-## Platform Detection
+## Language Rules
 
-The platform is determined from `task_management.tool` in workspace.yaml:
+**Separate business language from technical language.**
 
-| Value | Platform | Ticket ID Format |
-|-------|----------|-----------------|
-| `jira` | Jira | `{project_key}-NNN` |
-| `azure-devops` | Azure DevOps | `#{number}` |
-| `github` | GitHub Issues | `#{number}` |
-| `none` (or missing) | No tracker | Sequential numbering only |
+If the ticket is about a feature, business rule, user-facing behavior, or
+domain logic:
+
+- **Title, Description, Background, Notes, Out of Scope, and Acceptance
+  Criteria contain no technical vocabulary.** No class, table, endpoint,
+  component, service, or library names. No API routes, file paths, SQL, code
+  snippets, framework names, or repository names.
+- Describe behavior the way a user or business stakeholder would observe it:
+  "the user sees their saved filters when reopening the list", not "the
+  `FiltersController` returns the persisted `FilterDto`".
+- All implementation detail goes in **Technical Notes** (or **Technical
+  Analysis** for bugs). That is the only place technical terms and links belong.
+
+If the ticket is itself technical - a dependency upgrade, refactor,
+infrastructure change, build or pipeline work, tech debt - then technical terms
+and links are correct everywhere, including Background and Description, because
+they *are* the subject of the work.
+
+When unsure which kind a ticket is, ask: would a non-technical stakeholder care
+about the outcome? If yes, it is a business ticket - keep the narrative sections
+technology-free.
 
 ## Formatting Rules
 
-**Base rules (always apply):**
-
 - Do NOT use em dashes or en dashes. Use hyphens (-) or rewrite the sentence.
-- Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`-`) instead.
+- Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`-`).
 - Use simple, clear language. Avoid overly formal phrasing.
+- Titles are action-oriented: "Add bulk import of contacts", not "Bulk import".
+- Omit any section that has no real content. An empty heading is noise.
+- Apply extra rules from a "Conventions" or "Formatting Rules" section in
+  `.cr3w/context.md` if present.
 
-**Project-specific rules** are loaded from `.cr3w/context.md`. Look for a
-"Conventions" or "Formatting Rules" section and apply any additional rules found there
-(e.g., `snake_case` for DTOs, PascalCase for classes, etc.).
+## Section Order
+
+Every template follows the same order, so Notes and Out of Scope always come
+before Acceptance Criteria, and Acceptance Criteria always close the ticket:
+
+1. Description
+2. Background
+3. Requirements / Steps to Reproduce / Steps
+4. Design / Mockups or Evidence and Impact
+5. Technical Notes / Technical Analysis
+6. Notes
+7. Out of Scope
+8. Acceptance Criteria
 
 ## Story Template
 
 ```markdown
-## {PROJECT_KEY}-XXX: [Action verb] [what] [where]
+## [Action verb] [what] [where]
 
 **Type**: Story
-**Project**: {project_key}
-**Epic**: [epic name if applicable]
-**Labels**: [relevant labels]
 **Complexity**: [XS | S | M | L | XL]
-**Sprint**: Backlog
+**Labels**: [relevant labels]
 
 ---
 
 ### Description
 
 **As a** [user role],
-**I want to** [action/capability],
-**So that** [business value/benefit].
+**I want to** [capability],
+**So that** [business value].
 
 ### Background
 
-[Context from project docs and discussions. Explain WHY this is needed.]
+[Why this is needed. The problem today, who it affects, what changes for them.
+Business language only, unless the ticket is itself technical.]
 
-### Technical Notes
+### Requirements
 
-- **Repos affected**: [from workspace.yaml repos list]
-- **Key modules**: [specific areas of code]
-- **Dependencies**: [other tickets, shared libs from shared_dependencies]
-- **Patterns to follow**: [from context.md - existing similar features to reference]
+- [Behavior the solution must provide, stated in business terms]
+- [Rules, edge cases, and validation expressed as observable behavior]
 
 ### Design / Mockups
 
-[Link to designs, screenshots, or describe the expected UI if applicable]
+[Links to designs or a description of the expected experience, if applicable.]
 
-### Acceptance Criteria
+### Technical Notes
 
-- [Specific, testable criterion with clear pass/fail]
-- [Another criterion]
-- Unit tests written and passing
-- Integration tests for cross-repo interactions (if applicable)
-- Code reviewed and approved
-- Documentation updated (if applicable)
+[The only place for implementation detail. Omit entirely if not applicable.]
 
-### Out of Scope
-
-[Explicitly list what this ticket does NOT cover to prevent scope creep]
+- **Repos affected**: [from workspace.yaml]
+- **Key modules**: [areas of code]
+- **Dependencies**: [related work, shared libraries]
+- **Patterns to follow**: [from context.md - similar existing features]
 
 ### Notes
 
-[Additional information, links to related tickets or docs, or references]
+[Related tickets, decisions, open questions, references.]
+
+### Out of Scope
+
+[What this ticket explicitly does not cover, to prevent scope creep.]
+
+### Acceptance Criteria
+
+- [Specific, observable, independently testable criterion with clear pass/fail]
+- [Another criterion]
+- [Cover the main flow, the important edge cases, and error handling]
 ```
 
 ## Bug Template
 
 ```markdown
-## {PROJECT_KEY}-XXX: [BUG] [What is broken] in [where]
+## [What is broken] in [where]
 
 **Type**: Bug
-**Project**: {project_key}
 **Priority**: [Critical | High | Medium | Low]
 **Labels**: bug, [additional labels]
-**Environment**: [Dev | Test | Stage | Prod]
+**Environment**: [where it was observed]
 
 ---
 
@@ -128,119 +158,111 @@ The platform is determined from `task_management.tool` in workspace.yaml:
 **Current behavior**: [What happens now]
 **Expected behavior**: [What should happen]
 
+### Background
+
+[When it started, what changed, who reported it, if known.]
+
 ### Steps to Reproduce
 
 1. [Precise step 1]
 2. [Precise step 2]
-3. [Observe: specific incorrect behavior]
+3. [Observe: the specific incorrect behavior]
 
 ### Evidence
 
-[Screenshots, error messages, log snippets]
-
-### Technical Analysis
-
-- **Likely cause**: [Analysis of why this happens]
-- **Repos affected**: [from workspace.yaml repos list]
-- **Key files**: [specific files where the bug likely lives]
+[Screenshots, messages shown to the user, log snippets.]
 
 ### Impact
 
-- **Users affected**: [All users / specific role / specific tenant]
-- **Frequency**: [Always / intermittent / under specific conditions]
-- **Workaround**: [Exists / none]
+- **Users affected**: [all users / a specific role / a specific tenant]
+- **Frequency**: [always / intermittent / under specific conditions]
+- **Workaround**: [exists and what it is / none]
 
-### Acceptance Criteria
+### Technical Analysis
 
-- Bug is fixed and verified
-- Root cause documented
-- Regression test added
-- No side effects on related functionality
-- Code reviewed and approved
+[The only place for implementation detail. Omit entirely if unknown.]
+
+- **Likely cause**: [analysis]
+- **Repos affected**: [from workspace.yaml]
+- **Key files**: [where the defect likely lives]
 
 ### Notes
 
-[Additional context]
+[Related tickets, prior incidents, references.]
+
+### Out of Scope
+
+[Adjacent problems this ticket does not fix.]
+
+### Acceptance Criteria
+
+- [The reported steps now produce the expected behavior]
+- [Named edge cases and related flows still behave correctly]
+- Regression test added that fails before the fix and passes after
+- Root cause documented
 ```
 
 ## Task Template
 
+Use for work with no direct user-facing behavior: technical chores, upgrades,
+refactors, infrastructure, documentation. Technical vocabulary is expected here.
+
 ```markdown
-## {PROJECT_KEY}-XXX: [Action verb] [what]
+## [Action verb] [what]
 
 **Type**: Task
-**Project**: {project_key}
-**Labels**: [relevant labels]
 **Complexity**: [XS | S | M | L | XL]
-**Sprint**: Backlog
+**Labels**: [relevant labels]
 
 ---
 
 ### Description
 
-[Clear description of what needs to be done]
+[What needs to be done and why.]
+
+### Background
+
+[The trigger for this work: a deprecation, a known limitation, a decision made,
+with links to the relevant documentation or changelog.]
 
 ### Steps
 
 - [Step 1]
 - [Step 2]
-- [Step 3]
 
 ### Technical Notes
 
-- **Repos affected**: [from workspace.yaml repos list]
-- **Key files**: [specific files to modify]
-
-### Done When
-
-- [Completion criterion 1]
-- [Completion criterion 2]
+- **Repos affected**: [from workspace.yaml]
+- **Key files**: [files to modify]
+- **References**: [docs, migration guides, changelogs]
 
 ### Notes
 
-[Additional context]
+[Related tickets, decisions, references.]
+
+### Out of Scope
+
+[What this task does not cover.]
+
+### Acceptance Criteria
+
+- [Verifiable end state, not a restatement of the steps]
+- [Existing behavior is unchanged where it should be]
+- [Build, tests, and checks pass]
 ```
 
-## Output - Save to Repository
+## Writing Acceptance Criteria
 
-**Always save generated tickets as markdown files in the `docs/cr3w` folder of
-the current repository.**
+Every ticket type ends with Acceptance Criteria. There is no "Done When",
+"Definition of Done", or other variant - use this heading everywhere.
 
-1. Resolve the output path:
-   - Default: `docs/cr3w/tickets/` in the current repository root.
-   - If `destinations.tickets.path` is set in workspace.yaml, use that path
-     (relative to the repo root) instead.
-   - Create the folder if it does not already exist.
-
-2. **Determine the next ticket number** by listing existing files in the tickets folder:
-   - Files follow the pattern `NNN-Pascal-Case-Title.md` (e.g., `001-Fix-Login-Bug.md`)
-   - Find the highest existing number and increment by 1
-   - If the folder is empty, start at `001`
-
-3. Save each ticket as a separate numbered file with frontmatter:
-
-   ```yaml
-   ---
-   status: draft
-   tags:
-     - ai-generated
-     - ticket
-   generated_by: cr3w
-   feature: "{Feature Name}"
-   project: {project}
-   type: story | bug | task
-   complexity: XS | S | M | L | XL
-   platform: jira | azure-devops | github | none
-   date: {YYYY-MM-DD}
-   ---
-   ```
-
-4. After saving, report the full path(s) of the saved file(s) to the user.
-
-### File Naming Convention
-
-- Ticket files: `NNN-Pascal-Case-Title.md` (e.g., `001-Setup-Permission-State.md`)
-- Overview files: `Overview.md`
+- Each criterion is independently verifiable, with an unambiguous pass or fail.
+- Describe the observable outcome, not the implementation that produces it.
+- For business tickets, keep them technology-free. "The report shows only the
+  current user's orders", not "the query filters by `UserId`".
+- Cover the main flow, meaningful edge cases, and error handling.
+- Do not pad with generic process items such as "code reviewed" or
+  "documentation updated" unless the team explicitly tracks them per ticket.
 
 ## Complexity Guidelines
 
@@ -250,15 +272,67 @@ the current repository.**
 | S | 2-4h | Proceed |
 | M | 4-8h | Proceed |
 | L | 1-3 days | Consider splitting |
-| XL | 3+ days | Must split into smaller stories |
+| XL | 3+ days | Must split into smaller tickets |
+
+## Output - Save to Repository
+
+Save generated tickets as markdown files in the repository.
+
+1. Resolve the output path:
+   - Default: `docs/cr3w/tickets/` in the current repository root.
+   - If `destinations.tickets.path` is set in `.cr3w/workspace.yaml`, use that
+     path instead (relative to the repo root).
+   - Create the folder if it does not exist.
+
+2. Determine the next number by listing existing files in that folder:
+   - Files follow the pattern `NNN-Pascal-Case-Title.md`.
+   - Take the highest existing number and increment by 1. Start at `001` if the
+     folder is empty. This number orders local drafts only; it is not a ticket
+     ID from any tracker.
+
+3. Save each ticket as a separate file with frontmatter:
+
+   ```yaml
+   ---
+   status: draft
+   tags:
+     - ai-generated
+     - ticket
+   generated_by: cr3w
+   feature: "{Feature Name}"
+   type: story | bug | task
+   complexity: XS | S | M | L | XL
+   date: {YYYY-MM-DD}
+   ---
+   ```
+
+4. Report the full path of each saved file to the user.
+
+### File Naming Convention
+
+- Ticket files: `NNN-Pascal-Case-Title.md` (e.g., `001-Setup-Permission-State.md`)
+- Overview files: `Overview.md`
 
 ## Guidelines
 
-- Title should be action-oriented: "Add bulk import endpoint" not "Bulk import"
-- Each acceptance criterion must be independently testable
-- Reference specific repos and file paths where possible
-- Reference relevant `.cr3w/context.md` notes and existing tickets for additional context
-- If the story is XL, suggest breaking it into smaller stories
-- Include shared library references from `shared_dependencies` in workspace.yaml
-- Pull architecture patterns from `context.md` for the Technical Notes section
-- Bug priority: Critical = system down, High = major feature broken, Medium = degraded, Low = cosmetic
+- Write the ticket so someone outside the conversation can act on it.
+- Prefer asking one clarifying question over inventing a requirement.
+- If a story comes out XL, propose a split into smaller tickets before writing.
+- Reference existing tickets and `.cr3w/context.md` notes for continuity.
+- Bug priority: Critical = system down, High = major feature broken,
+  Medium = degraded, Low = cosmetic.
+
+## After Writing - Recommend Brainstorming
+
+Close your response to the user with a short recommendation to pressure-test the
+ticket through a brainstorming skill before it goes into the backlog, for
+example `superpowers:brainstorming` (or any equivalent brainstorming skill the
+user has installed). Phrase it as a suggestion, not a step you perform.
+
+Point out what brainstorming is most likely to improve for this specific ticket,
+such as:
+
+- unstated requirements and edge cases the acceptance criteria miss
+- whether the scope is one ticket or should be split
+- alternative solutions that were not considered
+- assumptions in the background that nobody has validated

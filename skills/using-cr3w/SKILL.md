@@ -19,10 +19,20 @@ Load these based on your current task:
 | `react-ui` | Building React frontend components, pages, or hooks |
 | `angular-ui` | Building Angular frontend components, services, or modules |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
-| `ticket-writer` | Creating work item tickets (user stories, bugs, tasks) |
+| `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker |
 | `workspace-integration` | Understanding multi-repo project structure and config |
 | `na-search-index` | Working with Nutrient Analysis search index (domain-specific) |
 | `weekly-status` | Generating manager-facing weekly status reports |
+
+### Ticket Writing Notes
+
+`ticket-writer` is tracker-agnostic. It produces the content of a work item -
+description, background, requirements, and acceptance criteria - as plain
+markdown for any platform, and never invents a project name, project key,
+ticket ID, or sprint. Keep business tickets free of technical vocabulary
+outside the Technical Notes section, end every ticket type with Acceptance
+Criteria, and offer a brainstorming skill such as `superpowers:brainstorming`
+as a follow-up review.
 
 ## How to Use Skills
 
@@ -31,7 +41,7 @@ provides patterns, conventions, and reference implementations specific to the
 organization's codebase.
 
 All CR3W skills follow the Agent Skills open standard, so every supported tool
-loads them the same way — by matching your task to the skill's description, or
+loads them the same way - by matching your task to the skill's description, or
 on explicit request:
 
 **In Claude Code:** Use the `Skill` tool.

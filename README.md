@@ -178,11 +178,36 @@ tool names, and agent directory against its own docs before adding it.
 | `react-ui` | Building React frontend features |
 | `angular-ui` | Building Angular frontend features |
 | `dotnet-testing` | Writing xUnit tests with NSubstitute |
-| `ticket-writer` | Creating work item tickets |
+| `ticket-writer` | Writing platform-neutral tickets (stories, bugs, tasks) |
 | `workspace-integration` | Understanding multi-repo project structure |
 | `na-search-index` | Nutrient Analysis search index (domain-specific) |
 | `weekly-status` | Generating manager-facing weekly status reports |
 | `using-cr3w` | Bootstrap - lists all available skills and when to use them |
+
+### Ticket Writing
+
+`ticket-writer` is deliberately tracker-agnostic. It writes the content of a
+work item - description, background, requirements, and acceptance criteria -
+as plain markdown you paste into Jira, Azure DevOps, GitHub Issues, Linear,
+Notion, or anything else. It never invents a project name, project key, ticket
+ID, or sprint.
+
+Two rules shape the output:
+
+- **Business language stays separate from technical language.** For a feature
+  or business-rule ticket, the title, description, background, notes, out of
+  scope, and acceptance criteria describe observable behaviour with no class,
+  endpoint, table, or library names. Implementation detail lives only in
+  Technical Notes (Technical Analysis for bugs). A ticket that is itself
+  technical, such as a dependency upgrade or refactor, uses technical terms
+  throughout, because that is the subject of the work.
+- **Every type ends with Acceptance Criteria.** Stories, bugs, and tasks all
+  use the same closing section and the same order, with Notes and Out of Scope
+  placed before it.
+
+After drafting, the skill suggests pressure-testing the ticket with a
+brainstorming skill such as `superpowers:brainstorming` to surface missing edge
+cases, hidden scope, and unvalidated assumptions.
 
 ## Project Setup
 
