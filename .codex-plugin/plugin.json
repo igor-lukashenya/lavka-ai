@@ -1,6 +1,6 @@
 {
   "name": "cr3w",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
   "author": {
     "name": "Igor Lukashenya",

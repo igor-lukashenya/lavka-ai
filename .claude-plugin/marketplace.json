@@ -12,7 +12,7 @@
       "name": "cr3w",
       "source": "./",
       "description": "Domain-specific development toolkit for .NET CQRS, React, Angular, and testing patterns",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "strict": true
     }
   ]
