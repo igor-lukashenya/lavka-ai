@@ -37,7 +37,7 @@ cr3w/
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin (registers skills/) + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
-├── scripts/             # validate-plugin.mjs (Agent Plugins conformance)
+├── scripts/             # conformance validator + version sync
 ├── docs/                # Design specs
 └── README.md            # Install instructions per tool
 ```
@@ -60,8 +60,10 @@ and each of those manifests points at the same `skills/` folder. Plugin
 discovery and marketplaces are outside the Agent Plugins spec, which is why the
 per-tool manifests stay. No build step and no per-tool skill duplication.
 
-When bumping the version, update it in `plugin.json`, `package.json`, and each
-per-tool manifest together - `npm run validate` warns when they drift.
+Never hand-edit a version. `make bump-patch` / `bump-minor` / `bump-major`, or
+`make bump VERSION=x.y.z`, rewrite it across `package.json`, `plugin.json`, and
+every per-tool manifest in one commit and tag; `make sync-version` realigns
+them without committing. `npm run validate` warns when any of them drift.
 
 ## Adding or Editing a Skill
 

@@ -160,7 +160,7 @@ cr3w/
 ├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
 ├── .opencode/           # opencode plugin + install guide
 ├── package.json         # opencode `main` + Pi `skills` wiring
-├── scripts/             # Agent Plugins conformance validator
+├── scripts/             # Conformance validator + version sync
 └── docs/                # Design specs
 ```
 
@@ -185,6 +185,24 @@ npm run check     # Both
 manifest schema, verifies every `skills/*/SKILL.md` is discoverable and names
 itself after its folder, and warns when a compatibility manifest's version
 drifts from `plugin.json`.
+
+### Releasing
+
+The version lives in seven manifests, so bump it with make rather than by hand:
+
+```bash
+make bump-patch            # 2.1.0 -> 2.1.1
+make bump-minor            # 2.1.0 -> 2.2.0
+make bump-major            # 2.1.0 -> 3.0.0
+make bump VERSION=2.5.0    # explicit version
+
+make sync-version          # realign manifests, no commit or tag
+```
+
+Each `bump` target rewrites `package.json`, `plugin.json`, and every per-tool
+manifest, then creates one `Release vX.Y.Z` commit and tag. A marketplace's own
+`metadata.version` is the catalog version and is left alone. Push the tag with
+`git push --follow-tags`.
 
 ## License
 

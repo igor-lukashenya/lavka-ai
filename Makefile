@@ -1,4 +1,4 @@
-.PHONY: validate check lint lint-fix install release-patch release-minor release-major
+.PHONY: validate check lint lint-fix install bump bump-patch bump-minor bump-major sync-version release-patch release-minor release-major
 
 # Validate the repo against the Agent Plugins Specification 1.0.0
 validate:
@@ -19,12 +19,30 @@ lint-fix:
 install:
 	npm install
 
-# Version bump and release
-release-patch:
+# Bump the version across every manifest, then commit and tag.
+# The npm `version` lifecycle hook runs scripts/sync-version.mjs and stages the
+# per-tool manifests, so all of them land in the single release commit.
+bump-patch:
 	npm version patch -m "Release v%s"
 
-release-minor:
+bump-minor:
 	npm version minor -m "Release v%s"
 
-release-major:
+bump-major:
 	npm version major -m "Release v%s"
+
+# Bump to an explicit version: make bump VERSION=2.2.0
+bump:
+ifndef VERSION
+	$(error VERSION is required, e.g. make bump VERSION=2.2.0)
+endif
+	npm version $(VERSION) -m "Release v%s"
+
+# Rewrite every manifest to match package.json's version (no commit or tag)
+sync-version:
+	node scripts/sync-version.mjs
+
+# Deprecated aliases for the bump targets
+release-patch: bump-patch
+release-minor: bump-minor
+release-major: bump-major

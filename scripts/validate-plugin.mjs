@@ -108,13 +108,27 @@ if (!fs.existsSync(skillsDir) || !fs.statSync(skillsDir).isDirectory()) {
   }
 }
 
-// Compatibility manifests must not drift from the portable one.
-for (const rel of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
-                   '.cursor-plugin/plugin.json', 'package.json']) {
+// Compatibility manifests must not drift from the portable one. Run
+// `npm run sync-version` (or `make sync-version`) to realign them.
+const compatManifests = [
+  ['package.json', (m) => [['version', m.version]]],
+  ['.claude-plugin/plugin.json', (m) => [['version', m.version]]],
+  ['.codex-plugin/plugin.json', (m) => [['version', m.version]]],
+  ['.cursor-plugin/plugin.json', (m) => [['version', m.version]]],
+  // A marketplace's own metadata.version is the catalog version, not the
+  // plugin's, so only the per-plugin entries are compared.
+  ['.claude-plugin/marketplace.json',
+    (m) => (m.plugins || []).map((p, i) => [`plugins[${i}].version`, p.version])],
+  ['.cursor-plugin/marketplace.json',
+    (m) => (m.plugins || []).map((p, i) => [`plugins[${i}].version`, p.version])],
+];
+
+for (const [rel, extract] of compatManifests) {
   if (!fs.existsSync(path.join(root, rel))) continue;
-  const other = readJson(rel);
-  if (other.version !== manifest.version) {
-    warn(`${rel}: version ${other.version} does not match plugin.json ${manifest.version}`);
+  for (const [field, value] of extract(readJson(rel))) {
+    if (value !== manifest.version) {
+      warn(`${rel}: ${field} is ${JSON.stringify(value)}, expected ${manifest.version}`);
+    }
   }
 }
 

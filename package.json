@@ -12,6 +12,8 @@
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
     "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\"",
+    "sync-version": "node scripts/sync-version.mjs",
+    "version": "node scripts/sync-version.mjs && git add package.json plugin.json .claude-plugin .codex-plugin .cursor-plugin",
     "validate": "node scripts/validate-plugin.mjs",
     "check": "npm run validate && npm run lint"
   },
