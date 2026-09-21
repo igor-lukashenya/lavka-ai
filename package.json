@@ -49,7 +49,7 @@
   },
   "files": [
     "plugins",
-    "marketplace.json",
+    "catalog.json",
     "agent-targets.json",
     ".claude-plugin",
     ".cursor-plugin",

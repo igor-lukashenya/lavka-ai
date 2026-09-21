@@ -19,7 +19,7 @@ Cursor, opencode, and Pi.dev.
 
 ```text
 cr3w/
-├── marketplace.json                   # catalog identity + externally hosted plugins
+├── catalog.json                       # catalog identity + externally hosted plugins
 ├── agent-targets.json                 # tier -> model mapping per client
 ├── plugins/                           # one directory per plugin
 │   ├── cr3w/                          # general-purpose toolkit
@@ -34,7 +34,7 @@ cr3w/
 ├── .agents/plugins/marketplace.json   # GENERATED (Codex)
 ├── .opencode/                         # opencode loader + install guide
 ├── package.json                       # opencode `main`, generated `pi.skills`
-├── scripts/                           # validator, generators, scaffolder, bump, list
+├── scripts/                           # validator, generators, scaffolder, bump, list, install
 ├── docs/                              # design specs
 └── README.md                          # install instructions per plugin per tool
 ```
@@ -66,7 +66,10 @@ duplication.
 - **Never hand-edit a generated file.** That means anything in `agents/`, any
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
   `.cursor-plugin/plugin.json`, any `marketplace.json` under a dot-directory,
-  and `pi.skills` in `package.json`. Run `make manifests` / `make agents`;
+  and `pi.skills` in `package.json`. The hand-edited catalog is `catalog.json`
+  at the root - never a root `marketplace.json`, which would shadow
+  `.claude-plugin/marketplace.json` and make Copilot CLI reject the repo.
+  Run `make manifests` / `make agents`;
   `make check` fails when a generated file has drifted.
 - **Never hand-edit a version.** `make bump PLUGIN=<name> LEVEL=patch|minor|major`
   (or `VERSION=x.y.z`) rewrites the plugin manifest, regenerates everything
@@ -91,7 +94,7 @@ Choose the plugin by scope: general, reusable patterns belong in `cr3w`;
 anything tied to one project, client, or personal system gets its own plugin so
 it stays out of unrelated sessions. A plugin holding confidential material can
 live in a separate repo and be listed in the `external` array of
-`marketplace.json` instead.
+`catalog.json` instead.
 
 ## Adding or Editing a Skill
 

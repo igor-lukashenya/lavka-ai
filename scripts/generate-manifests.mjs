@@ -7,7 +7,7 @@
  *
  * Inputs:
  *   plugins/<name>/plugin.json   the portable Agent Plugins 1.0.0 manifest
- *   marketplace.json             catalog identity + externally hosted plugins
+ *   catalog.json                 catalog identity + externally hosted plugins
  *
  * Outputs:
  *   plugins/<name>/.claude-plugin/plugin.json   compatibility shims

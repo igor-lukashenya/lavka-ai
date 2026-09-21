@@ -34,23 +34,59 @@ all generated from each plugin's `plugin.json` - see
 
 ## Installation
 
-Add the marketplace once, then install the plugins you want.
+### Quick install (SSH)
 
-### Claude Code
-
-```text
-/plugin marketplace add igor-lukashenya/cr3w
-/plugin install cr3w@cr3w
-```
-
-### Copilot CLI
+Clone the repo over SSH once, then let the script register the marketplace and
+install the plugins into every AI tool it finds:
 
 ```bash
-copilot plugin marketplace add igor-lukashenya/cr3w
+git clone git@github.com:igor-lukashenya/cr3w.git
+cd cr3w
+./scripts/install.sh                      # every plugin, every detected tool
+./scripts/install.sh cr3w                 # just the toolkit
+./scripts/install.sh --tool claude cr3w   # one tool
+./scripts/install.sh --list               # what is available
+```
+
+The clients clone the marketplace over SSH (`git@github.com:...`), so this
+works even if the repo is private, as long as `ssh -T git@github.com`
+authenticates. The script checks that first and tells you to use `--https` if
+it does not.
+
+Other flags: `--https` to fetch over HTTPS instead, and `--local` to register
+this working copy rather than GitHub, which is what you want while developing
+a plugin. `make install-plugins PLUGINS=cr3w TOOL=claude` wraps the same
+script.
+
+Re-running it is safe: an already-registered marketplace is refreshed rather
+than re-added, and an already-installed plugin is left alone.
+
+### Manual install
+
+Add the marketplace once, then install the plugins you want. Both `claude` and
+`copilot` accept an SSH URL directly, so no clone is needed.
+
+#### Claude Code
+
+```bash
+claude plugin marketplace add git@github.com:igor-lukashenya/cr3w.git
+claude plugin install cr3w@cr3w
+claude plugin install nutrient-analysis@cr3w
+```
+
+The same works in-session as `/plugin marketplace add` and `/plugin install`.
+For a large marketplace, `--sparse .claude-plugin plugins` limits the checkout.
+
+#### Copilot CLI
+
+Copilot needs the `ssh://` URL form rather than the `git@host:path` form:
+
+```bash
+copilot plugin marketplace add ssh://git@github.com/igor-lukashenya/cr3w.git
 copilot plugin install cr3w@cr3w
 ```
 
-### Codex CLI
+#### Codex CLI
 
 ```bash
 codex plugin marketplace add igor-lukashenya/cr3w
@@ -59,13 +95,13 @@ codex plugin install cr3w
 
 Or run `/plugins`, search for the plugin, and select Install.
 
-### Cursor
+#### Cursor
 
 Run `/add-plugin` and search for the plugin name. On Teams/Enterprise, add it
 under **Dashboard -> Settings -> Plugins -> Team Marketplaces -> Import** by
 pasting `https://github.com/igor-lukashenya/cr3w`.
 
-### opencode
+#### opencode
 
 opencode installs this repo as a single git-backed package, so it cannot pick
 one plugin out of the monorepo the way the marketplace clients can. Add the
@@ -73,7 +109,7 @@ loader once:
 
 ```json
 {
-  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git"]
+  "plugin": ["@cr3w/toolkit@git+ssh://git@github.com/igor-lukashenya/cr3w.git"]
 }
 ```
 
@@ -88,7 +124,7 @@ CR3W_PLUGINS='*' opencode                      # every plugin in the repo
 See [.opencode/INSTALL.md](.opencode/INSTALL.md) for verification, updating,
 and Windows notes.
 
-### Pi.dev
+#### Pi.dev
 
 ```bash
 pi install git:github.com/igor-lukashenya/cr3w
@@ -96,6 +132,15 @@ pi install git:github.com/igor-lukashenya/cr3w
 
 Pi has no per-plugin selection, so it loads the skills of every plugin in the
 repo from the package's `pi.skills` entry.
+
+### Updating
+
+```bash
+claude plugin marketplace update cr3w && claude plugin update cr3w
+copilot plugin marketplace update cr3w && copilot plugin update cr3w
+```
+
+Or just re-run `./scripts/install.sh`.
 
 ## Creating a plugin
 
@@ -117,8 +162,8 @@ Optional flags: `DISPLAY_NAME=`, `CATEGORY=`. Pass `--no-bootstrap` to
 ### Plugins in another repository
 
 A plugin holding confidential domain knowledge does not have to live here. Add
-it to the `external` array in `marketplace.json` and it appears in every
-catalog without its contents being in this repo:
+it to the `external` array in `catalog.json` and it appears in every catalog
+without its contents being in this repo:
 
 ```json
 {
@@ -151,7 +196,7 @@ plugin.
 
 ```text
 cr3w/
-├── marketplace.json                   # catalog identity + externally hosted plugins
+├── catalog.json                       # catalog identity + externally hosted plugins
 ├── agent-targets.json                 # tier -> model mapping per client
 ├── plugins/<name>/
 │   ├── plugin.json                    # canonical manifest, owns the version
@@ -163,7 +208,7 @@ cr3w/
 ├── .cursor-plugin/marketplace.json    # generated
 ├── .agents/plugins/marketplace.json   # generated (Codex)
 ├── .opencode/plugins/cr3w.js          # opencode loader, reads CR3W_PLUGINS
-└── scripts/                           # validator, generators, scaffolder, bump, list
+└── scripts/                           # validator, generators, scaffolder, bump, list, install
 ```
 
 Everything marked generated comes from a plugin's `plugin.json`. Never edit one
@@ -236,8 +281,9 @@ folder if present:
 ## Development
 
 ```bash
-make install        # install dependencies
-make check          # validate, verify nothing generated has drifted, lint
-make list           # show the catalog
-make help           # all targets
+make install          # install dependencies
+make check            # validate, verify nothing generated has drifted, lint
+make list             # show the catalog
+make install-plugins  # install plugins into the tools on this machine
+make help             # all targets
 ```

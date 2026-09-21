@@ -152,12 +152,12 @@ for (const plugin of plugins) {
 const catalog = readCatalog();
 const names = new Set(plugins.map((p) => p.manifest.name));
 for (const entry of catalog.external) {
-  if (!entry.name) fail('marketplace.json: an external entry has no name');
+  if (!entry.name) fail('catalog.json: an external entry has no name');
   if (names.has(entry.name)) {
-    fail(`marketplace.json: external entry "${entry.name}" collides with an in-repo plugin`);
+    fail(`catalog.json: external entry "${entry.name}" collides with an in-repo plugin`);
   }
   if (!entry.source?.repo && !entry.source?.url) {
-    fail(`marketplace.json: external entry "${entry.name}" needs source.repo or source.url`);
+    fail(`catalog.json: external entry "${entry.name}" needs source.repo or source.url`);
   }
   names.add(entry.name);
 }

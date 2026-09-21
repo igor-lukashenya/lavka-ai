@@ -1,4 +1,4 @@
-.PHONY: help validate agents agents-check manifests manifests-check check lint lint-fix install list new-plugin bump
+.PHONY: help validate agents agents-check manifests manifests-check check lint lint-fix install install-plugins list new-plugin bump
 
 # Show the available targets
 help:
@@ -33,6 +33,14 @@ lint-fix: ## Auto-fix markdown formatting issues
 
 install: ## Install dependencies
 	npm install
+
+# Install plugins into the AI tools on this machine, cloning over SSH.
+#   make install-plugins                        every plugin, every tool
+#   make install-plugins PLUGINS=cr3w           one plugin
+#   make install-plugins TOOL=claude            one tool
+#   make install-plugins LOCAL=1                register this working copy
+install-plugins: ## Install plugins locally (PLUGINS=, TOOL=, LOCAL=1, HTTPS=1)
+	./scripts/install.sh $(if $(TOOL),--tool $(TOOL)) $(if $(LOCAL),--local) $(if $(HTTPS),--https) $(PLUGINS)
 
 # Print the catalog, or one plugin's install commands: make list PLUGIN=cr3w
 list: ## List plugins (PLUGIN=<name> for install commands)

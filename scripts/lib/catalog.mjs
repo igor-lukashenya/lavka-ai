@@ -45,9 +45,13 @@ export const writeJson = (rel, value, { check = false } = {}) => {
   return true;
 };
 
-/** Reads the root catalog file (identity plus externally hosted plugins). */
+/**
+ * Reads the root catalog file (identity plus externally hosted plugins).
+ * Deliberately NOT named marketplace.json: a root file of that name shadows
+ * .claude-plugin/marketplace.json for Copilot CLI, which then rejects the repo.
+ */
 export const readCatalog = () => {
-  const catalog = readJson('marketplace.json');
+  const catalog = readJson('catalog.json');
   catalog.external = catalog.external || [];
   return catalog;
 };
