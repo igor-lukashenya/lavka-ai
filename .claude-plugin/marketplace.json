@@ -1,18 +1,28 @@
 {
   "name": "cr3w",
   "owner": {
-    "name": "Igor Lukashenya"
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
   },
   "metadata": {
-    "description": "CR3W development toolkit plugins",
-    "version": "1.0.0"
+    "description": "Igor Lukashenya's plugin marketplace for AI coding tools",
+    "version": "3.0.0"
   },
   "plugins": [
     {
       "name": "cr3w",
-      "source": "./",
-      "description": "Domain-specific development toolkit for .NET CQRS, React, Angular, and testing patterns",
+      "source": "./plugins/cr3w",
+      "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
       "version": "2.3.0",
+      "category": "Developer Tools",
+      "strict": true
+    },
+    {
+      "name": "nutrient-analysis",
+      "source": "./plugins/nutrient-analysis",
+      "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
+      "version": "0.1.0",
+      "category": "Project Skills",
       "strict": true
     }
   ]

@@ -1,0 +1,4 @@
+{
+  "$comment": "Agent definitions for the nutrient-analysis plugin. See agent-targets.json at the repo root for the tier -> model mapping. Run `make agents` after editing.",
+  "agents": []
+}

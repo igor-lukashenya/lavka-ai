@@ -1,23 +1,27 @@
 {
   "name": "@cr3w/toolkit",
-  "version": "2.3.0",
-  "description": "CR3W development toolkit - portable domain skills for AI coding tools (Copilot CLI, Claude Code, Codex, Cursor, opencode, Pi.dev)",
+  "version": "3.0.0",
+  "description": "cr3w marketplace - plugins of portable domain skills for AI coding tools (Claude Code, Copilot CLI, Codex, Cursor, opencode, Pi.dev)",
   "type": "module",
   "main": ".opencode/plugins/cr3w.js",
   "pi": {
     "skills": [
-      "./skills"
+      "./plugins/cr3w/skills",
+      "./plugins/nutrient-analysis/skills"
     ]
   },
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
     "lint:fix": "markdownlint-cli2 --fix \"**/*.md\" \"#node_modules\"",
-    "sync-version": "node scripts/sync-version.mjs",
-    "version": "node scripts/sync-version.mjs && git add package.json plugin.json .claude-plugin .codex-plugin .cursor-plugin",
+    "validate": "node scripts/validate.mjs",
+    "manifests": "node scripts/generate-manifests.mjs",
+    "manifests:check": "node scripts/generate-manifests.mjs --check",
     "agents": "node scripts/generate-agents.mjs",
     "agents:check": "node scripts/generate-agents.mjs --check",
-    "validate": "node scripts/validate-plugin.mjs",
-    "check": "npm run validate && npm run agents:check && npm run lint"
+    "new-plugin": "node scripts/new-plugin.mjs",
+    "bump": "node scripts/bump.mjs",
+    "list": "node scripts/list.mjs",
+    "check": "npm run validate && npm run manifests:check && npm run agents:check && npm run lint"
   },
   "keywords": [
     "cr3w",
@@ -44,11 +48,10 @@
     "node": ">=18.0.0"
   },
   "files": [
-    "plugin.json",
-    "skills",
-    "agents",
+    "plugins",
+    "marketplace.json",
+    "agent-targets.json",
     ".claude-plugin",
-    ".codex-plugin",
     ".cursor-plugin",
     ".opencode",
     ".agents",

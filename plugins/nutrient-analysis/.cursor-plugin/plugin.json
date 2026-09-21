@@ -1,0 +1,19 @@
+{
+  "name": "nutrient-analysis",
+  "displayName": "Nutrient Analysis",
+  "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
+  "version": "0.1.0",
+  "author": {
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
+  },
+  "homepage": "https://github.com/igor-lukashenya/cr3w",
+  "repository": "https://github.com/igor-lukashenya/cr3w",
+  "license": "MIT",
+  "keywords": [
+    "nutrient-analysis",
+    "search-index",
+    "project-skills"
+  ],
+  "skills": "./skills/"
+}

@@ -1,9 +1,10 @@
 {
   "name": "cr3w",
-  "displayName": "CR3W Toolkit",
-  "description": "CR3W development toolkit: domain skills for CQRS, React, Angular, .NET testing, and project workflows",
+  "displayName": "CR3W Marketplace",
+  "description": "Igor Lukashenya's plugin marketplace for AI coding tools",
   "owner": {
-    "name": "Igor Lukashenya"
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
   },
   "plugins": [
     {
@@ -11,9 +12,21 @@
       "displayName": "CR3W Toolkit",
       "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
       "version": "2.3.0",
-      "source": "./",
+      "source": "./plugins/cr3w",
       "author": {
-        "name": "Igor Lukashenya"
+        "name": "Igor Lukashenya",
+        "url": "https://github.com/igor-lukashenya"
+      }
+    },
+    {
+      "name": "nutrient-analysis",
+      "displayName": "Nutrient Analysis",
+      "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
+      "version": "0.1.0",
+      "source": "./plugins/nutrient-analysis",
+      "author": {
+        "name": "Igor Lukashenya",
+        "url": "https://github.com/igor-lukashenya"
       }
     }
   ]

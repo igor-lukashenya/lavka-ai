@@ -1,5 +1,5 @@
 {
-  "$comment": "Source of truth for CR3W agents. Each agent is a thin delegator to a skill; the skill holds the logic. Model tiers are abstract - agent-sources/targets.json maps them to per-client model IDs. Run `make agents` after editing.",
+  "$comment": "Agent definitions for the cr3w plugin. Each agent is a thin delegator to a skill in this plugin; the skill holds the logic. Model tiers are abstract - agent-targets.json at the repo root maps them to per-client model IDs. Run `make agents` after editing.",
   "agents": [
     {
       "name": "cr3w-weekly-status",

@@ -1,8 +1,19 @@
 /**
- * CR3W plugin for OpenCode.ai
+ * cr3w marketplace plugin for OpenCode.ai
  *
- * Registers the CR3W skills directory with OpenCode (no symlinks needed) and
- * injects the `using-cr3w` bootstrap into the first user message of a session.
+ * OpenCode installs this repo as a single git-backed package, so unlike the
+ * marketplace clients it cannot install one plugin out of the monorepo. This
+ * loader fills that gap: it registers the skills directory of each *selected*
+ * plugin and injects their `using-*` bootstraps into the first user message.
+ *
+ * Selection comes from the CR3W_PLUGINS environment variable:
+ *
+ *   (unset)                        -> cr3w only, the general-purpose toolkit
+ *   CR3W_PLUGINS=cr3w,obsidian     -> those two
+ *   CR3W_PLUGINS=*                 -> every plugin in the repo
+ *
+ * Project-specific plugins therefore stay out of unrelated sessions unless you
+ * opt in, usually per project rather than globally.
  */
 
 import path from 'path';
@@ -10,6 +21,9 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pluginsDir = path.resolve(__dirname, '../../plugins');
+
+const DEFAULT_PLUGINS = ['cr3w'];
 
 // Minimal frontmatter stripper (avoids a dependency for the bootstrap text).
 const stripFrontmatter = (content) => {
@@ -17,54 +31,89 @@ const stripFrontmatter = (content) => {
   return match ? match[1] : content;
 };
 
-// Cache bootstrap text for the session: undefined = not loaded, null = missing.
-let _bootstrapCache = undefined;
+const allPlugins = () => {
+  if (!fs.existsSync(pluginsDir)) return [];
+  return fs
+    .readdirSync(pluginsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()
+      && fs.existsSync(path.join(pluginsDir, entry.name, 'plugin.json')))
+    .map((entry) => entry.name)
+    .sort();
+};
+
+/** Resolves CR3W_PLUGINS to the plugin directories that actually exist. */
+const selectedPlugins = () => {
+  const available = allPlugins();
+  const raw = (process.env.CR3W_PLUGINS || '').trim();
+
+  if (raw === '*') return available;
+
+  const requested = raw
+    ? raw.split(',').map((name) => name.trim()).filter(Boolean)
+    : DEFAULT_PLUGINS;
+
+  return requested.filter((name) => {
+    if (available.includes(name)) return true;
+    console.warn(`cr3w: CR3W_PLUGINS names "${name}", which is not a plugin in this repo`);
+    return false;
+  });
+};
 
 export const Cr3wPlugin = async () => {
-  const skillsDir = path.resolve(__dirname, '../../skills');
+  const plugins = selectedPlugins();
+
+  // Cached per instance, not per module: the text depends on the selection,
+  // which CR3W_PLUGINS can change between sessions in the same process.
+  // undefined = not built yet, null = no bootstrap skill among the selection.
+  let bootstrapCache;
+  const skillDirs = plugins
+    .map((name) => path.join(pluginsDir, name, 'skills'))
+    .filter((dir) => fs.existsSync(dir));
 
   const getBootstrap = () => {
-    if (_bootstrapCache !== undefined) return _bootstrapCache;
+    if (bootstrapCache !== undefined) return bootstrapCache;
 
-    const skillPath = path.join(skillsDir, 'using-cr3w', 'SKILL.md');
-    if (!fs.existsSync(skillPath)) {
-      _bootstrapCache = null;
+    const sections = plugins
+      .map((name) => path.join(pluginsDir, name, 'skills', `using-${name}`, 'SKILL.md'))
+      .filter((skillPath) => fs.existsSync(skillPath))
+      .map((skillPath) => stripFrontmatter(fs.readFileSync(skillPath, 'utf8')));
+
+    if (!sections.length) {
+      bootstrapCache = null;
       return null;
     }
 
-    const body = stripFrontmatter(fs.readFileSync(skillPath, 'utf8'));
-
     const toolMapping = `**Tool mapping for OpenCode:**
-- Invoke a skill → OpenCode's native \`skill\` tool
-- Read files → \`read\`
-- Create, edit, or delete files → \`apply_patch\`
-- Run shell commands → \`bash\`
-- Search files → \`grep\`, \`glob\`
-- Fetch a URL → \`webfetch\`
+- Invoke a skill -> OpenCode's native \`skill\` tool
+- Read files -> \`read\`
+- Create, edit, or delete files -> \`apply_patch\`
+- Run shell commands -> \`bash\`
+- Search files -> \`grep\`, \`glob\`
+- Fetch a URL -> \`webfetch\`
 
-Use OpenCode's native \`skill\` tool to list and load CR3W skills.`;
+Use OpenCode's native \`skill\` tool to list and load these skills.`;
 
-    _bootstrapCache = `<EXTREMELY_IMPORTANT>
-You have CR3W.
+    bootstrapCache = `<EXTREMELY_IMPORTANT>
+You have the following cr3w plugins loaded: ${plugins.join(', ')}.
 
-The using-cr3w skill content is included below — it is ALREADY LOADED, so do
-NOT call the skill tool to load "using-cr3w" again.
+Their bootstrap skills are included below - they are ALREADY LOADED, so do NOT
+call the skill tool to load any \`using-*\` skill again.
 
-${body}
+${sections.join('\n\n---\n\n')}
 
 ${toolMapping}
 </EXTREMELY_IMPORTANT>`;
-    return _bootstrapCache;
+    return bootstrapCache;
   };
 
   return {
-    // Register the CR3W skills path in the live config so OpenCode discovers
-    // the skills without any manual symlink or config edit.
+    // Register each selected plugin's skills path in the live config so
+    // OpenCode discovers the skills without any manual symlink or config edit.
     config: async (config) => {
       config.skills = config.skills || {};
       config.skills.paths = config.skills.paths || [];
-      if (!config.skills.paths.includes(skillsDir)) {
-        config.skills.paths.push(skillsDir);
+      for (const dir of skillDirs) {
+        if (!config.skills.paths.includes(dir)) config.skills.paths.push(dir);
       }
     },
 

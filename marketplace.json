@@ -1,0 +1,11 @@
+{
+  "$comment": "Canonical catalog for this marketplace. In-repo plugins are discovered from plugins/*/plugin.json - do not list them here. This file carries the catalog identity plus entries for plugins hosted in other repositories. Run `make manifests` to regenerate the per-client marketplace files.",
+  "name": "cr3w",
+  "description": "Igor Lukashenya's plugin marketplace for AI coding tools",
+  "repository": "https://github.com/igor-lukashenya/cr3w",
+  "owner": {
+    "name": "Igor Lukashenya",
+    "url": "https://github.com/igor-lukashenya"
+  },
+  "external": []
+}

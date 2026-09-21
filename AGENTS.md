@@ -1,14 +1,14 @@
-# CR3W Toolkit
+# cr3w Marketplace
 
-CR3W (read as "crew") is a portable library of domain skills for AI coding
-tools. It is an
+cr3w (read as "crew") is a **plugin marketplace** for AI coding tools. The repo
+root is a catalog, not a plugin. Each plugin under `plugins/<name>/` is an
 [Agent Plugins 1.0.0](https://github.com/agentplugins/agent-plugins-spec)
-package - a root `plugin.json` manifest plus **skills only** (reusable
+package - a `plugin.json` at the plugin root plus **skills** (reusable
 `SKILL.md` files following the
 [Agent Skills open standard](https://code.visualstudio.com/docs/agent-customization/agent-skills)).
-Per-tool manifests are kept alongside it as compatibility shims so the same
-skills install from GitHub into Claude Code, Copilot CLI, Codex, Cursor,
-opencode, and Pi.dev.
+Per-client manifests are generated alongside them as compatibility shims, so
+the same skills install from GitHub into Claude Code, Copilot CLI, Codex,
+Cursor, opencode, and Pi.dev.
 
 ## Formatting Rules
 
@@ -19,83 +19,104 @@ opencode, and Pi.dev.
 
 ```text
 cr3w/
-├── plugin.json          # Agent Plugins 1.0.0 manifest (portable, canonical)
-├── skills/              # Domain skills (SKILL.md, open standard) - the product
-├── agents/              # Generated client agents (never edit by hand)
-├── agent-sources/       # agents.json + targets.json (tier -> model per client)
-│   ├── using-cr3w/      # Bootstrap skill (lists the others)
-│   ├── cqrs-dotnet/
-│   ├── service-layer-dotnet/
-│   ├── react-ui/
-│   ├── angular-ui/
-│   ├── dotnet-testing/
-│   ├── ticket-writer/
-│   ├── workspace-integration/
-│   ├── weekly-status/
-│   └── na-search-index/
-├── .claude-plugin/      # Marketplace manifest for Claude Code & Copilot CLI
-├── .codex-plugin/       # Plugin manifest for Codex CLI
-├── .agents/plugins/     # Marketplace manifest read by Codex (cross-agent)
-├── .cursor-plugin/      # Plugin + marketplace manifest for Cursor
-├── .opencode/           # opencode plugin (registers skills/) + install guide
-├── package.json         # opencode `main` + Pi `skills` wiring
-├── scripts/             # conformance validator, version sync, agent generator
-├── docs/                # Design specs
-└── README.md            # Install instructions per tool
+├── marketplace.json                   # catalog identity + externally hosted plugins
+├── agent-targets.json                 # tier -> model mapping per client
+├── plugins/                           # one directory per plugin
+│   ├── cr3w/                          # general-purpose toolkit
+│   │   ├── plugin.json                # canonical manifest, owns the version
+│   │   ├── agents.json                # agent definitions for this plugin
+│   │   ├── skills/<skill>/SKILL.md    # the product
+│   │   ├── agents/                    # GENERATED
+│   │   └── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # GENERATED
+│   └── nutrient-analysis/             # project-specific plugin, same shape
+├── .claude-plugin/marketplace.json    # GENERATED (Claude Code, Copilot CLI)
+├── .cursor-plugin/marketplace.json    # GENERATED
+├── .agents/plugins/marketplace.json   # GENERATED (Codex)
+├── .opencode/                         # opencode loader + install guide
+├── package.json                       # opencode `main`, generated `pi.skills`
+├── scripts/                           # validator, generators, scaffolder, bump, list
+├── docs/                              # design specs
+└── README.md                          # install instructions per plugin per tool
 ```
 
-## How CR3W Works
+## How It Works
 
-Root `plugin.json` is the canonical manifest. It targets Agent Plugins 1.0.0
-(the published release), whose manifest schema is closed: only `$schema`,
-`name`, `version`, `description`, `author`, `homepage`, `repository`,
-`license`, `keywords`, and `extensions` are allowed. Never add a tool-specific
-field there - client-specific data goes under `extensions` keyed by a
-reverse-domain namespace, and client-specific files go in a top-level
-reverse-domain directory (for example `com.github.copilot/`).
+Each plugin's `plugin.json` is the single source of truth. Everything else a
+client needs is generated from it:
+
+- the per-plugin shims (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`)
+- the three marketplace catalogs at the repo root
+- the `pi.skills` array in `package.json`
+- the per-client agent files in `plugins/<name>/agents/`
+
+The manifest schema is closed: only `$schema`, `name`, `version`,
+`description`, `author`, `homepage`, `repository`, `license`, `keywords`, and
+`extensions` are allowed. Never add a tool-specific field. Client-specific data
+goes under `extensions` keyed by a reverse-domain namespace
+(`dev.cr3w.marketplace`, `com.openai.codex`, `com.cursor`), and client-specific
+files go in a top-level reverse-domain directory (for example
+`com.github.copilot/`), per spec section 8.
 
 Every supported tool implements the Agent Skills open standard, so the skill
-files in `skills/` are identical across tools. Clients that read the portable
-manifest load `plugin.json` + `skills/` directly; the rest install from this
-GitHub repo through their own plugin/marketplace mechanism (see `README.md`),
-and each of those manifests points at the same `skills/` folder. Plugin
-discovery and marketplaces are outside the Agent Plugins spec, which is why the
-per-tool manifests stay. No build step and no per-tool skill duplication.
+files are identical across tools. No build step and no per-tool skill
+duplication.
 
-Never hand-edit a version. `make bump-patch` / `bump-minor` / `bump-major`, or
-`make bump VERSION=x.y.z`, rewrite it across `package.json`, `plugin.json`, and
-every per-tool manifest in one commit and tag; `make sync-version` realigns
-them without committing. `npm run validate` warns when any of them drift.
+## Rules
+
+- **Never hand-edit a generated file.** That means anything in `agents/`, any
+  `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
+  `.cursor-plugin/plugin.json`, any `marketplace.json` under a dot-directory,
+  and `pi.skills` in `package.json`. Run `make manifests` / `make agents`;
+  `make check` fails when a generated file has drifted.
+- **Never hand-edit a version.** `make bump PLUGIN=<name> LEVEL=patch|minor|major`
+  (or `VERSION=x.y.z`) rewrites the plugin manifest, regenerates everything
+  derived, commits, and tags `<plugin>-v<x.y.z>`. Plugins version independently;
+  the `package.json` version is the repo tooling version and tracks no plugin.
+- **The repo root is not a plugin.** No `plugin.json`, `skills/`, or `agents/`
+  at the root - `make check` fails on them.
+- After any change, run `make check` (validation, generator drift, markdown
+  lint).
+
+## Adding a Plugin
+
+```bash
+make new-plugin NAME=obsidian DESC="Skills for my Obsidian knowledge base"
+```
+
+This writes the only file that cannot be derived (`plugin.json`) plus an empty
+`agents.json`, a `using-<name>` bootstrap skill, and a `README.md`, then
+regenerates every shim and catalog. Optional: `DISPLAY_NAME=`, `CATEGORY=`.
+
+Choose the plugin by scope: general, reusable patterns belong in `cr3w`;
+anything tied to one project, client, or personal system gets its own plugin so
+it stays out of unrelated sessions. A plugin holding confidential material can
+live in a separate repo and be listed in the `external` array of
+`marketplace.json` instead.
 
 ## Adding or Editing a Skill
 
-- Each skill is a folder `skills/<name>/` containing `SKILL.md`.
+- Each skill is a folder `plugins/<plugin>/skills/<name>/` containing `SKILL.md`.
 - Frontmatter requires `name` (must equal the folder name, lowercase
   kebab-case) and `description` (say what it does and when to use it).
 - Keep `SKILL.md` focused; move long reference material into sibling files the
   skill links to, so tools load context progressively.
-- After editing, run `npm run check` (manifest validation, agent generation
-  check, and markdown lint).
+- List the skill in that plugin's `using-<plugin>` bootstrap skill and README.
 
 ## Adding or Editing an Agent
 
 Agents are a client extension in Agent Plugins 1.0.0 (section 8), not a
 portable component type, so they are generated rather than written:
 
-- Define the agent in `agent-sources/agents.json`: `name`, the `skill` it
-  delegates to, an abstract `tier` (`cheap`, `balanced`, `frontier`),
-  `description`, and canonical lowercase `tools`.
+- Define the agent in the owning plugin's `agents.json`: `name`, the `skill` it
+  delegates to (which must exist in the same plugin), an abstract `tier`
+  (`cheap`, `balanced`, `frontier`), `description`, and canonical lowercase
+  `tools`.
 - Never put a model ID in an agent definition. Tiers map to concrete models per
-  client in `agent-sources/targets.json`; that mapping is the only place a
-  vendor model name appears.
-- Never hand-edit files in `agents/` or any `com.<vendor>.<client>/agents/`
-  directory. Run `make agents` (or `npm run agents`); `make check` fails when a
-  generated file has drifted.
+  client in `agent-targets.json`; that mapping is the only place a vendor model
+  name appears.
 - Keep the agent body thin. Logic belongs in the skill so it stays portable
   across all six tools - an agent that restates the skill's steps will drift
   from it.
-- Client-specific files go in a top-level reverse-domain directory owned by that
-  client (for example `com.github.copilot/`), per spec section 8.2.
 
 ## Project Context
 
