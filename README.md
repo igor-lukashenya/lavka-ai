@@ -103,26 +103,25 @@ pasting `https://github.com/igor-lukashenya/cr3w`.
 
 #### opencode
 
-opencode installs this repo as a single git-backed package, so it cannot pick
-one plugin out of the monorepo the way the marketplace clients can. Add the
-loader once:
-
-```json
-{
-  "plugin": ["@cr3w/toolkit@git+ssh://git@github.com/igor-lukashenya/cr3w.git"]
-}
-```
-
-It registers the `cr3w` plugin by default. Opt into more with `CR3W_PLUGINS`,
-usually per project rather than globally:
+opencode v2 installs plugins as packages. Each plugin in this repo is one, so
+select it with the `::path:` subdirectory selector:
 
 ```bash
-CR3W_PLUGINS=cr3w,nutrient-analysis opencode   # these two
-CR3W_PLUGINS='*' opencode                      # every plugin in the repo
+opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/cr3w'
+opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/nutrient-analysis'
 ```
 
-See [.opencode/INSTALL.md](.opencode/INSTALL.md) for verification, updating,
-and Windows notes.
+Add `#<tag>` before `::path:` to pin a release, for example
+`github:igor-lukashenya/cr3w#cr3w-v3.0.0::path:plugins/cr3w`. For SSH, use
+`git+ssh://git@github.com/igor-lukashenya/cr3w.git#main::path:plugins/cr3w`.
+
+Each plugin registers its skills and injects its `using-*` bootstrap into the
+session context. Use `opencode plugin list`, `update`, and `remove` to manage
+them.
+
+On opencode v1, use the git-backed loader instead; see
+[.opencode/INSTALL.md](.opencode/INSTALL.md), which also covers selecting
+plugins with `CR3W_PLUGINS`.
 
 #### Pi.dev
 
@@ -203,11 +202,11 @@ cr3w/
 │   ├── agents.json                    # agent definitions for this plugin
 │   ├── skills/<skill>/SKILL.md        # the product
 │   ├── agents/                        # generated
-│   └── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # generated
+│   └── .claude-plugin|.codex-plugin|.cursor-plugin/package.json, opencode/index.js   # generated
 ├── .claude-plugin/marketplace.json    # generated (Claude Code, Copilot CLI)
 ├── .cursor-plugin/marketplace.json    # generated
 ├── .agents/plugins/marketplace.json   # generated (Codex)
-├── .opencode/plugins/cr3w.js          # opencode loader, reads CR3W_PLUGINS
+├── .opencode/plugins/cr3w.js          # opencode v1 loader, reads CR3W_PLUGINS
 └── scripts/                           # validator, generators, scaffolder, bump, list, install
 ```
 

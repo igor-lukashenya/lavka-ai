@@ -27,12 +27,13 @@ cr3w/
 │   │   ├── agents.json                # agent definitions for this plugin
 │   │   ├── skills/<skill>/SKILL.md    # the product
 │   │   ├── agents/                    # GENERATED
-│   │   └── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # GENERATED
+│   │   ├── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # GENERATED
+│   │   └── package.json, opencode/index.js   # GENERATED (opencode v2)
 │   └── nutrient-analysis/             # project-specific plugin, same shape
 ├── .claude-plugin/marketplace.json    # GENERATED (Claude Code, Copilot CLI)
 ├── .cursor-plugin/marketplace.json    # GENERATED
 ├── .agents/plugins/marketplace.json   # GENERATED (Codex)
-├── .opencode/                         # opencode loader + install guide
+├── .opencode/                         # opencode v1 loader + install guide
 ├── package.json                       # opencode `main`, generated `pi.skills`
 ├── scripts/                           # validator, generators, scaffolder, bump, list, install
 ├── docs/                              # design specs
@@ -45,6 +46,8 @@ Each plugin's `plugin.json` is the single source of truth. Everything else a
 client needs is generated from it:
 
 - the per-plugin shims (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`)
+- the per-plugin opencode v2 package (`package.json`, `opencode/index.js`, from
+  `scripts/templates/opencode-entry.js`)
 - the three marketplace catalogs at the repo root
 - the `pi.skills` array in `package.json`
 - the per-client agent files in `plugins/<name>/agents/`
@@ -65,7 +68,8 @@ duplication.
 
 - **Never hand-edit a generated file.** That means anything in `agents/`, any
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
-  `.cursor-plugin/plugin.json`, any `marketplace.json` under a dot-directory,
+  `.cursor-plugin/plugin.json`, a plugin's `package.json` or `opencode/`, any
+  `marketplace.json` under a dot-directory,
   and `pi.skills` in `package.json`. The hand-edited catalog is `catalog.json`
   at the root - never a root `marketplace.json`, which would shadow
   `.claude-plugin/marketplace.json` and make Copilot CLI reject the repo.

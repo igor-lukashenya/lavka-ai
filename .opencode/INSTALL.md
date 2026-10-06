@@ -1,5 +1,13 @@
 # Installing cr3w plugins for OpenCode
 
+On OpenCode v2, skip this guide and install one plugin at a time:
+
+```bash
+opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/cr3w'
+```
+
+The rest of this guide covers the v1 git-backed loader.
+
 ## Prerequisites
 
 - [OpenCode.ai](https://opencode.ai) installed

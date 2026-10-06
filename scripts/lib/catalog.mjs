@@ -45,6 +45,18 @@ export const writeJson = (rel, value, { check = false } = {}) => {
   return true;
 };
 
+/** Text counterpart of writeJson, with the same write-only-on-change contract. */
+export const writeText = (rel, content, { check = false } = {}) => {
+  const filePath = abs(rel);
+  const current = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
+  if (current === content) return false;
+  if (!check) {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, content);
+  }
+  return true;
+};
+
 /**
  * Reads the root catalog file (identity plus externally hosted plugins).
  * Deliberately NOT named marketplace.json: a root file of that name shadows

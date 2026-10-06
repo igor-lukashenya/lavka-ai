@@ -1,0 +1,14 @@
+{
+  "name": "@cr3w/cr3w",
+  "version": "3.0.0",
+  "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
+  "type": "module",
+  "exports": {
+    ".": "./opencode/index.js"
+  },
+  "repository": "https://github.com/igor-lukashenya/cr3w",
+  "license": "MIT",
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}

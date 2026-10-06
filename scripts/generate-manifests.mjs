@@ -13,6 +13,8 @@
  *   plugins/<name>/.claude-plugin/plugin.json   compatibility shims
  *   plugins/<name>/.codex-plugin/plugin.json
  *   plugins/<name>/.cursor-plugin/plugin.json
+ *   plugins/<name>/package.json                 opencode v2 package
+ *   plugins/<name>/opencode/index.js            opencode v2 entry
  *   .claude-plugin/marketplace.json             catalogs (Claude Code, Copilot CLI)
  *   .cursor-plugin/marketplace.json
  *   .agents/plugins/marketplace.json            (Codex)
@@ -23,8 +25,9 @@
  * needs exactly one hand-written file.
  */
 
+import fs from 'fs';
 import {
-  NS, discoverPlugins, displayName, ext, readCatalog, readJson, writeJson,
+  NS, abs, discoverPlugins, displayName, ext, readCatalog, readJson, writeJson, writeText,
 } from './lib/catalog.mjs';
 
 const check = process.argv.includes('--check');
@@ -39,6 +42,15 @@ const record = (rel, value) => {
     if (!check) console.log(`${rel}: written`);
   }
 };
+
+const recordText = (rel, content) => {
+  if (writeText(rel, content, { check })) {
+    stale.push(rel);
+    if (!check) console.log(`${rel}: written`);
+  }
+};
+
+const opencodeEntry = fs.readFileSync(abs('scripts/templates/opencode-entry.js'), 'utf8');
 
 /** Shared metadata every client shim repeats. */
 const common = (manifest) => ({
@@ -80,6 +92,21 @@ for (const { rel, manifest } of plugins) {
     ...(manifest.keywords ? { keywords: manifest.keywords } : {}),
     skills: './skills/',
   });
+
+  // opencode v2 installs a plugin as an npm package, so each plugin dir gets a
+  // package.json and an entry module. `opencode plugin add
+  // 'github:<owner>/<repo>::path:plugins/<name>'` then installs just this one.
+  record(`${rel}/package.json`, {
+    name: `@cr3w/${manifest.name}`,
+    version: manifest.version,
+    description: manifest.description,
+    type: 'module',
+    exports: { '.': './opencode/index.js' },
+    ...(manifest.repository ? { repository: manifest.repository } : {}),
+    ...(manifest.license ? { license: manifest.license } : {}),
+    dependencies: { '@opencode/plugin': 'latest' },
+  });
+  recordText(`${rel}/opencode/index.js`, opencodeEntry);
 }
 
 // ------------------------------------------------------------------ catalogs
