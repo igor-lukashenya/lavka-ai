@@ -67,10 +67,34 @@ technology-free.
 - Do NOT use em dashes or en dashes. Use hyphens (-) or rewrite the sentence.
 - Do NOT use checkboxes (`- [ ]`). Use plain bullet points (`-`).
 - Use simple, clear language. Avoid overly formal phrasing.
-- Titles are action-oriented: "Add bulk import of contacts", not "Bulk import".
+- Titles say what to do, as an imperative starting with an action verb. See
+  Title Rules.
+- Never list affected repositories (no "Repos affected" line) and never list
+  related commits, commit hashes, or PR links. They go stale and the tracker
+  or version control already links them.
 - Omit any section that has no real content. An empty heading is noise.
 - Apply extra rules from a "Conventions" or "Formatting Rules" section in
   `.cr3w/context.md` if present.
+
+## Title Rules
+
+The title (summary) is an instruction to the person picking up the ticket, not
+a description of the problem or topic.
+
+- Start with an imperative verb: Fix, Implement, Add, Update, Remove, Replace,
+  Migrate, Upgrade, Refactor, Investigate, Document.
+- Bugs start with "Fix" (or "Investigate" when the cause is unknown and the
+  work is diagnosis).
+- Name the outcome and where it applies, in business terms for business
+  tickets.
+- Keep it under about 80 characters, no trailing period, no ticket keys.
+
+| Not this | This |
+|----------|------|
+| Issue with samples resolving | Fix resolving of samples in the sample list |
+| Bulk import | Add bulk import of contacts |
+| Permission state | Implement permission state for report editing |
+| Slow search | Fix slow response when searching samples |
 
 ## Section Order
 
@@ -121,7 +145,6 @@ Business language only, unless the ticket is itself technical.]
 
 [The only place for implementation detail. Omit entirely if not applicable.]
 
-- **Repos affected**: [from workspace.yaml]
 - **Key modules**: [areas of code]
 - **Dependencies**: [related work, shared libraries]
 - **Patterns to follow**: [from context.md - similar existing features]
@@ -144,7 +167,7 @@ Business language only, unless the ticket is itself technical.]
 ## Bug Template
 
 ```markdown
-## [What is broken] in [where]
+## Fix [what is broken] in [where]
 
 **Type**: Bug
 **Priority**: [Critical | High | Medium | Low]
@@ -183,7 +206,6 @@ Business language only, unless the ticket is itself technical.]
 [The only place for implementation detail. Omit entirely if unknown.]
 
 - **Likely cause**: [analysis]
-- **Repos affected**: [from workspace.yaml]
 - **Key files**: [where the defect likely lives]
 
 ### Notes
@@ -232,7 +254,6 @@ with links to the relevant documentation or changelog.]
 
 ### Technical Notes
 
-- **Repos affected**: [from workspace.yaml]
 - **Key files**: [files to modify]
 - **References**: [docs, migration guides, changelogs]
 
@@ -322,17 +343,25 @@ Save generated tickets as markdown files in the repository.
 - Bug priority: Critical = system down, High = major feature broken,
   Medium = degraded, Low = cosmetic.
 
-## After Writing - Recommend Brainstorming
+## After Writing - Review, Then Publish
 
-Close your response to the user with a short recommendation to pressure-test the
-ticket through a brainstorming skill before it goes into the backlog, for
-example `superpowers:brainstorming` (or any equivalent brainstorming skill the
-user has installed). Phrase it as a suggestion, not a step you perform.
+Do not publish the ticket yourself. Close your response with two short
+suggestions, in this order. Phrase them as suggestions, not steps you perform.
 
-Point out what brainstorming is most likely to improve for this specific ticket,
-such as:
+1. **Review the ticket document.** Give the saved path and ask the user to read
+   it and edit anything wrong. Point out what most deserves a second look for
+   this specific ticket, such as:
 
-- unstated requirements and edge cases the acceptance criteria miss
-- whether the scope is one ticket or should be split
-- alternative solutions that were not considered
-- assumptions in the background that nobody has validated
+   - unstated requirements and edge cases the acceptance criteria miss
+   - whether the scope is one ticket or should be split
+   - assumptions in the background that nobody has validated
+   - business sections that picked up technical vocabulary
+
+   If the ticket is still fuzzy, optionally suggest a brainstorming skill such
+   as `superpowers:brainstorming` before the review.
+
+2. **Publish when the review is done.** Suggest the `ticket-publisher` skill,
+   which detects the project's tracker (Jira, Azure DevOps, GitHub Issues,
+   Linear), looks for an available MCP server or CLI, and creates the ticket
+   with each section in the right field, including Acceptance Criteria in its
+   own field.

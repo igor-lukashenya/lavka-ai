@@ -25,6 +25,7 @@ Load these based on your current task:
 | `angular-ui` | Building Angular frontend components, services, or modules |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
 | `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker |
+| `ticket-publisher` | Creating a reviewed, drafted ticket in the project's tracker (Jira, Azure DevOps, GitHub, Linear) |
 | `workspace-integration` | Understanding multi-repo project structure and config |
 | `weekly-status` | Generating manager-facing weekly status reports |
 
@@ -34,9 +35,10 @@ Load these based on your current task:
 description, background, requirements, and acceptance criteria - as plain
 markdown for any platform, and never invents a project name, project key,
 ticket ID, or sprint. Keep business tickets free of technical vocabulary
-outside the Technical Notes section, end every ticket type with Acceptance
-Criteria, and offer a brainstorming skill such as `superpowers:brainstorming`
-as a follow-up review.
+outside the Technical Notes section, and end every ticket type with Acceptance
+Criteria. After drafting, suggest the user review the document, then suggest
+`ticket-publisher`, which finds the tracker and an MCP server or CLI for it and
+creates the ticket with each section in the matching field.
 
 ## How to Use Skills
 
