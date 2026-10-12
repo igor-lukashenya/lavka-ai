@@ -13,7 +13,7 @@
       "name": "cr3w",
       "source": "./plugins/cr3w",
       "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "category": "Developer Tools",
       "strict": true
     },
