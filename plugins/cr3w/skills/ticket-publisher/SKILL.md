@@ -83,20 +83,80 @@ rules that apply everywhere:
   top of the description, using what the tracker supports (Jira info panel,
   GitHub `> [!NOTE]` alert, otherwise a bold-labelled blockquote). Check the
   tracker's create fields to know which case applies.
-- **Other metadata lines** (`Type`, `Complexity`, `Priority`, `Labels`)
-  become tracker fields (issue type, estimate or custom size,
-  priority, labels). Do not leave them as text in the body. If a value has no
-  matching field, keep it in the body rather than dropping it.
+- **Complexity** is mapped to the tracker's estimate field (story points, size,
+  effort, estimate), not left as text. See Step 5.
+- **Other metadata lines** (`Type`, `Priority`, `Labels`) become tracker
+  fields (issue type, priority, labels). Do not leave them as text in the body.
+  If a value has no matching field, keep it in the body rather than dropping it.
 - Drop the `---` rule under the metadata block and the local frontmatter.
 - Convert markdown to what the tracker accepts (for example Jira wiki markup
   or ADF if the tool requires it) without changing wording.
 
-## Step 5 - Confirm, Then Create
+## Step 5 - Resolve Estimate and Parent
+
+Do both before the confirmation preview so the user sees the result.
+
+### Estimate from Complexity
+
+1. Inspect the tracker's create fields for an estimate field: Jira Story
+   Points (a custom field, name varies) or Original Estimate, Azure DevOps
+   Story Points, Effort or Size, Linear Estimate, GitHub has none (use a
+   `size:` label if the project uses them, otherwise omit).
+2. Pick the scale in this order:
+   - `destinations.tickets.estimate` in `.cr3w/workspace.yaml`, a map such as
+     `XS: 1, S: 2, M: 3, L: 5, XL: 8`.
+   - The scale the project already uses, seen in a few recent tickets of the
+     same type.
+   - The default below.
+3. If the field only accepts certain values (Linear team scale, a dropdown),
+   use the nearest allowed value.
+4. If there is no estimate field, keep `Complexity` as a labelled line in the
+   description rather than dropping it. If the project has no scale and the
+   default does not fit, ask the user.
+
+| Complexity | Default story points | Time-based field |
+|------------|----------------------|------------------|
+| XS | 1 | up to 2h |
+| S | 2 | 2h to 4h |
+| M | 3 | 4h to 8h |
+| L | 5 | 1 to 3 days |
+| XL | 8 | split first, see below |
+
+An XL ticket should have been split by `ticket-writer`. If one arrives
+anyway, flag it and ask whether to publish it as is.
+
+### Parent or Epic
+
+Try to attach the ticket to the right parent so it does not land orphaned.
+
+1. Use an explicit parent first: the user's request, `destinations.tickets.parent`
+   in `.cr3w/workspace.yaml`, or a parent key in the ticket file or its
+   `Overview.md`.
+2. Otherwise search the tracker for open candidates through the same MCP tool
+   or CLI as Step 3. Match on the `feature` value in the frontmatter, the
+   title, and the key nouns of the Description. Look for the tracker's grouping
+   type: Jira Epic, Azure DevOps Feature or Epic, Linear Project or parent
+   issue, GitHub parent issue or milestone.
+3. Rank the candidates by how well the title and summary match. Never attach
+   automatically on a weak match.
+   - One clear match: propose it.
+   - Several plausible matches: list up to five with key and title and let
+     the user choose.
+   - No match: say so and offer to publish without a parent. Do not create an
+     epic unless the user asks.
+4. Use the right link for the tracker (Jira `parent` field, or Epic Link on
+   older projects; Azure DevOps parent link; GitHub sub-issue or milestone;
+   Linear parent or project). See [field-mapping.md](field-mapping.md).
+
+The user always confirms the parent in the preview.
+
+## Step 6 - Confirm, Then Create
 
 Creating a ticket is visible to other people, so confirm first.
 
 1. Show a short preview: tracker, destination (project/repo/team), issue type,
-   title, and which content lands in which field.
+   title, estimate (and the complexity it came from), parent, and which
+   content lands in which field.
 2. Wait for an explicit yes. Approval to draft is not approval to publish.
 3. Create the ticket with the chosen MCP tool or CLI. Create one ticket at a
    time and report each result.
@@ -105,11 +165,11 @@ Creating a ticket is visible to other people, so confirm first.
    required custom field value. Do not retry blindly or alter content to make
    it pass.
 
-## Step 6 - Record the Result
+## Step 7 - Record the Result
 
 1. Tell the user the new ticket key and URL.
 2. Update the local file's frontmatter: set `status: published`, and add
-   `tracker`, `key`, and `url`. Leave the body untouched.
+   `tracker`, `key`, `url`, and `parent` when one was set. Leave the body untouched.
 3. If a ticket set has an `Overview.md`, add the key beside each entry.
 
 ## Guidelines
@@ -120,3 +180,5 @@ Creating a ticket is visible to other people, so confirm first.
 - Keep technical terms where `ticket-writer` placed them (Technical Notes);
   do not move them into business sections.
 - Do not assign people, sprints, or workflow states unless the user asks.
+- Never guess an estimate value or a parent. Use config, observed project
+  practice, or the user's answer.

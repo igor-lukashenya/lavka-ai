@@ -12,10 +12,26 @@ exists.
 |-------------|------|--------------|---------------|--------|
 | Title (`##`) | Summary | Title | Title | Title |
 | Type | Issue type (Story, Task) | Work item type (User Story, Task) | Label | Label |
-| Complexity | Story points, or a size custom field | Story Points / Effort | Label (`size:M`) | Estimate |
+| Complexity | Story Points custom field, else Original Estimate | Story Points, Effort or Size | `size:` label if the project uses them, else omit | Estimate (team scale) |
+| Parent | `parent` (Epic), or Epic Link on older projects | Parent link to Feature or Epic | Sub-issue of a parent issue, or milestone | Parent issue or Project |
 | Labels | Labels | Tags | Labels | Labels |
 | Description, Background, Requirements or Steps, Design, Technical Notes, Notes, Out of Scope | Description | Description | Body | Description |
 | Acceptance Criteria | Acceptance Criteria custom field if the project has one, else last section of Description | Acceptance Criteria field | Last section of body | Last section of Description |
+
+## Estimate Scale
+
+Default mapping, used when neither `destinations.tickets.estimate` nor the
+project's existing tickets define a scale:
+
+| Complexity | Story points |
+|------------|--------------|
+| XS | 1 |
+| S | 2 |
+| M | 3 |
+| L | 5 |
+| XL | 8 (should be split first) |
+
+Bugs usually carry no estimate. Set one only if the project estimates bugs.
 
 ## Bug
 
