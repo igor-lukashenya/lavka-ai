@@ -1,6 +1,6 @@
 {
   "name": "@cr3w/cr3w",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
   "type": "module",
   "exports": {
