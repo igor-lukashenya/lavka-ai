@@ -70,8 +70,8 @@ rules that apply everywhere:
 - **Light tickets** (`ticket-writer`) have only `### Why`, `### What should be
   done`, and `### Acceptance Criteria`, plus any extra section the user asked
   for. Why and What should be done go into the description field with their
-  headings, in that order. There is no Complexity line, so leave the estimate
-  empty unless the user gives one.
+  headings, in that order. Their `Type`, `Complexity`, and `Labels` lines
+  map to tracker fields exactly like detailed tickets.
 - **Description field** (detailed tickets) holds the body content in order: the story sentence or
   Current/Expected behavior, then Background, Requirements (or Steps to
   Reproduce, Evidence, Impact for bugs, or Steps for tasks), Design /

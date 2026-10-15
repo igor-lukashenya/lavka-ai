@@ -12,11 +12,14 @@ exists.
 |-------------|------|--------------|---------------|--------|
 | Title (`##`) | Summary | Title | Title | Title |
 | Type | Issue type (Story, Bug, Task) | Work item type (User Story, Bug, Task) | Label | Label |
+| Complexity | Story Points custom field, else Original Estimate | Story Points, Effort or Size | `size:` label if the project uses them, else omit | Estimate (team scale) |
+| Labels | Labels | Tags | Labels | Labels |
 | Why, What should be done, any user-requested extra section | Description | Description (Repro Steps for bugs when the form has it) | Body | Description |
 | Acceptance Criteria | Acceptance Criteria custom field if present, else last section of Description | Acceptance Criteria field | Last section of body | Last section of Description |
 
-Light tickets carry no Complexity, Labels, Priority, or Environment. Leave
-those tracker fields empty unless the user supplies a value.
+Light tickets carry no Priority or Environment. Leave those tracker fields
+empty unless the user supplies a value. Complexity uses the Estimate Scale
+below.
 
 ## Story and Task (detailed)
 

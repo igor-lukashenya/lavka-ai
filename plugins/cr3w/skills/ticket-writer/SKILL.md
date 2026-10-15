@@ -18,8 +18,8 @@ If the user asks for a detailed, full, or comprehensive ticket, use
 is done.
 
 **Out of scope:** project names, project keys, ticket IDs, board names, tracker
-choice, sprint assignment, workflow states, complexity, and labels. Never
-invent a ticket key such as `ABC-123`.
+choice, sprint assignment, and workflow states. Never invent a ticket key
+such as `ABC-123`.
 
 ## Context Loading
 
@@ -34,6 +34,10 @@ Missing `.cr3w/` config is fine.
 
 ## The Ticket Has Three Sections
 
+Above the sections sit three metadata lines: `Type`, `Complexity` (the
+estimate, see Complexity Guidelines), and `Labels` (a few short, relevant
+labels; bugs include `bug`).
+
 1. **Why** - the problem today or the value of the change, in 1-3 sentences.
    Who is affected and what changes for them.
 2. **What should be done** - short bullets describing the expected behavior
@@ -41,7 +45,7 @@ Missing `.cr3w/` config is fine.
 3. **Acceptance Criteria** - pass/fail bullets someone can check.
 
 Nothing else. Do not add Background, Notes, Out of Scope, Technical Notes,
-Design, Impact, Labels, Complexity, or a user story sentence ("As a ... I want
+Design, Impact, or a user story sentence ("As a ... I want
 ... So that ...").
 
 **Only exception:** if the user explicitly provides extra content (for example
@@ -82,6 +86,8 @@ Add, Update, Remove, Replace, Migrate, Upgrade, Refactor, Investigate.
 ## [Action verb] [what] [where]
 
 **Type**: Story | Bug | Task
+**Complexity**: XS | S | M | L | XL
+**Labels**: [relevant labels]
 
 ### Why
 
@@ -122,8 +128,15 @@ expected behavior.
   bullets.
 - No generic process items ("code reviewed", "tests pass", "docs updated").
 
-If the work clearly takes more than a few days, propose splitting it into
-smaller tickets before writing.
+## Complexity Guidelines
+
+| Size | Time Estimate | Action |
+|------|---------------|--------|
+| XS | <2h | Proceed |
+| S | 2-4h | Proceed |
+| M | 4-8h | Proceed |
+| L | 1-3 days | Consider splitting |
+| XL | 3+ days | Propose splitting into smaller tickets before writing |
 
 ## Output - Save to Repository
 
@@ -142,6 +155,7 @@ smaller tickets before writing.
      - ticket
    generated_by: cr3w
    type: story | bug | task
+   complexity: XS | S | M | L | XL
    date: {YYYY-MM-DD}
    ---
    ```
