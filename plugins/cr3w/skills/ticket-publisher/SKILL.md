@@ -1,14 +1,14 @@
 ---
 name: ticket-publisher
-description: Publishes a reviewed ticket markdown file (from ticket-writer) into the project's task tracker such as Jira, Azure DevOps, GitHub Issues, or Linear. Detects the tracker, finds an available MCP server or CLI, maps ticket sections to tracker fields, and creates the ticket after user confirmation. Use when asked to create, publish, push, or upload a drafted ticket in the tracker.
+description: Publishes a reviewed ticket markdown file (from ticket-writer or ticket-writer-detailed) into the project's task tracker such as Jira, Azure DevOps, GitHub Issues, or Linear. Detects the tracker, finds an available MCP server or CLI, maps ticket sections to tracker fields, and creates the ticket after user confirmation. Use when asked to create, publish, push, or upload a drafted ticket in the tracker.
 ---
 
 # Ticket Publisher
 
-You take a ticket that `ticket-writer` already drafted and the user has
-reviewed, and create it in the tracker the project uses. You do not write or
-rewrite ticket content. If the content needs work, send the user back to
-`ticket-writer`.
+You take a ticket that `ticket-writer` (light) or `ticket-writer-detailed`
+already drafted and the user has reviewed, and create it in the tracker the
+project uses. You do not write or rewrite ticket content. If the content needs
+work, send the user back to the skill that wrote it.
 
 ## Step 1 - Confirm the Draft Is Ready
 
@@ -67,7 +67,12 @@ rules that apply everywhere:
 - **Title** is the `##` heading, sent as the tracker's title/summary field.
   It should already be an imperative ("Fix ...", "Implement ..."). If it is
   not, tell the user and suggest a rewrite instead of publishing it as is.
-- **Description field** holds the body content in order: the story sentence or
+- **Light tickets** (`ticket-writer`) have only `### Why`, `### What should be
+  done`, and `### Acceptance Criteria`, plus any extra section the user asked
+  for. Why and What should be done go into the description field with their
+  headings, in that order. There is no Complexity line, so leave the estimate
+  empty unless the user gives one.
+- **Description field** (detailed tickets) holds the body content in order: the story sentence or
   Current/Expected behavior, then Background, Requirements (or Steps to
   Reproduce, Evidence, Impact for bugs, or Steps for tasks), Design /
   Mockups, Technical Notes / Technical Analysis, Notes, and Out of Scope.
@@ -83,7 +88,7 @@ rules that apply everywhere:
   top of the description, using what the tracker supports (Jira info panel,
   GitHub `> [!NOTE]` alert, otherwise a bold-labelled blockquote). Check the
   tracker's create fields to know which case applies.
-- **Complexity** is mapped to the tracker's estimate field (story points, size,
+- **Complexity**, when present, is mapped to the tracker's estimate field (story points, size,
   effort, estimate), not left as text. See Step 5.
 - **Other metadata lines** (`Type`, `Priority`, `Labels`) become tracker
   fields (issue type, priority, labels). Do not leave them as text in the body.
@@ -122,7 +127,7 @@ Do both before the confirmation preview so the user sees the result.
 | L | 5 | 1 to 3 days |
 | XL | 8 | split first, see below |
 
-An XL ticket should have been split by `ticket-writer`. If one arrives
+An XL ticket should have been split by the writer skill. If one arrives
 anyway, flag it and ask whether to publish it as is.
 
 ### Parent or Epic
@@ -177,7 +182,7 @@ Creating a ticket is visible to other people, so confirm first.
 - Never publish without the user's confirmation, and never publish the same
   file twice.
 - Never change ticket wording while mapping. Structure changes only.
-- Keep technical terms where `ticket-writer` placed them (Technical Notes);
+- Keep technical terms where the writer skill placed them (Technical Notes);
   do not move them into business sections.
 - Do not assign people, sprints, or workflow states unless the user asks.
 - Never guess an estimate value or a parent. Use config, observed project

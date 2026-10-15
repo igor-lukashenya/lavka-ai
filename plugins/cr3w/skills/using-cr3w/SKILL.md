@@ -24,19 +24,22 @@ Load these based on your current task:
 | `react-ui` | Building React frontend components, pages, or hooks |
 | `angular-ui` | Building Angular frontend components, services, or modules |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
-| `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker |
+| `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker - light by default: Why, What should be done, Acceptance Criteria |
+| `ticket-writer-detailed` | Writing a detailed, full-section ticket - only when the user explicitly asks for one |
 | `ticket-publisher` | Creating a reviewed, drafted ticket in the project's tracker (Jira, Azure DevOps, GitHub, Linear) |
 | `workspace-integration` | Understanding multi-repo project structure and config |
 | `weekly-status` | Generating manager-facing weekly status reports |
 
 ### Ticket Writing Notes
 
-`ticket-writer` is tracker-agnostic. It produces the content of a work item -
-description, background, requirements, and acceptance criteria - as plain
-markdown for any platform, and never invents a project name, project key,
-ticket ID, or sprint. Keep business tickets free of technical vocabulary
-outside the Technical Notes section, and end every ticket type with Acceptance
-Criteria. After drafting, suggest the user review the document, then suggest
+`ticket-writer` is tracker-agnostic. By default it writes a light ticket with
+only three sections - Why, What should be done, and Acceptance Criteria - as
+plain markdown for any platform, and never invents a project name, project
+key, ticket ID, or sprint. Use `ticket-writer-detailed` only when the user asks
+for a detailed or full ticket (background, technical notes, notes, out of
+scope, complexity). Keep business tickets free of technical vocabulary, and
+end every ticket with Acceptance Criteria. After drafting, suggest the user
+review the document, then suggest
 `ticket-publisher`, which finds the tracker and an MCP server or CLI for it and
 creates the ticket with each section in the matching field.
 

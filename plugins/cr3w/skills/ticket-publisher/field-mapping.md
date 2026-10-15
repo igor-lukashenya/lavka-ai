@@ -1,12 +1,24 @@
 # Field Mapping by Tracker
 
 Reference for `ticket-publisher`. Section names are the headings produced by
-`ticket-writer`. "Description field" means the main body of the work item.
+`ticket-writer` (light) and `ticket-writer-detailed`. "Description field" means the main body of the work item.
 Field names vary by project configuration, so inspect the tracker's create
 metadata (the MCP tool or CLI usually exposes it) before assuming a field
 exists.
 
-## Story and Task
+## Light Tickets (ticket-writer)
+
+| Ticket part | Jira | Azure DevOps | GitHub Issues | Linear |
+|-------------|------|--------------|---------------|--------|
+| Title (`##`) | Summary | Title | Title | Title |
+| Type | Issue type (Story, Bug, Task) | Work item type (User Story, Bug, Task) | Label | Label |
+| Why, What should be done, any user-requested extra section | Description | Description (Repro Steps for bugs when the form has it) | Body | Description |
+| Acceptance Criteria | Acceptance Criteria custom field if present, else last section of Description | Acceptance Criteria field | Last section of body | Last section of Description |
+
+Light tickets carry no Complexity, Labels, Priority, or Environment. Leave
+those tracker fields empty unless the user supplies a value.
+
+## Story and Task (detailed)
 
 | Ticket part | Jira | Azure DevOps | GitHub Issues | Linear |
 |-------------|------|--------------|---------------|--------|
@@ -33,7 +45,7 @@ project's existing tickets define a scale:
 
 Bugs usually carry no estimate. Set one only if the project estimates bugs.
 
-## Bug
+## Bug (detailed)
 
 | Ticket part | Jira | Azure DevOps | GitHub Issues | Linear |
 |-------------|------|--------------|---------------|--------|
@@ -53,7 +65,8 @@ Medium = medium, Low = low. For Azure DevOps use 1 = Critical through
 - Keep the `###` headings and section order as drafted, except the
   `### Description` heading, which is dropped because the tracker field is
   already called Description.
-- The body starts directly with the user story sentence (`As a / I want to /
+- The body starts directly with `### Why` for light tickets. For detailed
+  tickets it starts with the user story sentence (`As a / I want to /
   So that`) for stories, Current/Expected behavior for bugs, or the task
   summary for tasks.
 - If Environment has no field and is shown as a panel, the panel comes first,

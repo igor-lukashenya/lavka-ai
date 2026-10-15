@@ -15,7 +15,8 @@ Part of the [cr3w marketplace](https://github.com/igor-lukashenya/cr3w).
 | `react-ui` | Building React components, pages, or hooks |
 | `angular-ui` | Building Angular components, services, or modules |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
-| `ticket-writer` | Writing tickets (stories, bugs, tasks) for any tracker |
+| `ticket-writer` | Writing light tickets (stories, bugs, tasks) for any tracker: Why, What should be done, Acceptance Criteria |
+| `ticket-writer-detailed` | Writing detailed, full-section tickets when explicitly requested |
 | `ticket-publisher` | Creating a reviewed ticket in Jira, Azure DevOps, GitHub Issues, or Linear via MCP or CLI |
 | `workspace-integration` | Understanding multi-repo project structure and config |
 | `weekly-status` | Generating manager-facing weekly status reports |
