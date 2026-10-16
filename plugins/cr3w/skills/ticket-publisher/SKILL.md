@@ -67,11 +67,12 @@ rules that apply everywhere:
 - **Title** is the `##` heading, sent as the tracker's title/summary field.
   It should already be an imperative ("Fix ...", "Implement ..."). If it is
   not, tell the user and suggest a rewrite instead of publishing it as is.
-- **Light tickets** (`ticket-writer`) have only `### Why`, `### What should be
-  done`, and `### Acceptance Criteria`, plus any extra section the user asked
-  for. Why and What should be done go into the description field with their
-  headings, in that order. Their `Type`, `Complexity`, and `Labels` lines
-  map to tracker fields exactly like detailed tickets.
+- **Light tickets** (`ticket-writer`) have an opening paragraph, bullets
+  (with a numbered steps list for bugs), and a `### Acceptance Criteria`
+  section, plus any extra section the user asked for. The opening paragraph
+  and bullets go into the description field as is, in that order, with no
+  headings added. Their `Type`, `Complexity`, and `Labels` lines map to
+  tracker fields exactly like detailed tickets.
 - **Description field** (detailed tickets) holds the body content in order: the story sentence or
   Current/Expected behavior, then Background, Requirements (or Steps to
   Reproduce, Evidence, Impact for bugs, or Steps for tasks), Design /
@@ -79,9 +80,16 @@ rules that apply everywhere:
   Keep the `###` headings for every section except Description itself. The
   field is already called Description, so do not add a "Description" heading
   inside it; start directly with the content.
-- **Acceptance Criteria go in the acceptance criteria field**, never mixed into
-  the description, when the tracker has one. If it has no such field, append
-  them as the last `### Acceptance Criteria` section of the description.
+- **Acceptance Criteria always go in their own acceptance criteria field**,
+  never in the description, and never under a heading inside it. Inspect the
+  tracker's create and edit metadata for the field (Jira: a custom field whose
+  name contains "Acceptance Criteria", often not on the default screen; Azure
+  DevOps: Acceptance Criteria). If you cannot find one, search the field list
+  again by name before concluding it is missing. Only if the tracker truly has
+  none, tell the user in the preview and ask how to proceed (for example add
+  the field, or append a final `### Acceptance Criteria` section); do not
+  silently merge it into the description. Check that the description does not
+  contain the criteria before creating.
 - **Environment** goes into the tracker's environment field when the project
   has one (Jira Environment, Azure DevOps System Info). If there is no such
   field, do not bury it in plain text: show it in a highlighted panel at the

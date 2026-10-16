@@ -14,8 +14,8 @@ exists.
 | Type | Issue type (Story, Bug, Task) | Work item type (User Story, Bug, Task) | Label | Label |
 | Complexity | Story Points custom field, else Original Estimate | Story Points, Effort or Size | `size:` label if the project uses them, else omit | Estimate (team scale) |
 | Labels | Labels | Tags | Labels | Labels |
-| Why, What should be done, any user-requested extra section | Description | Description (Repro Steps for bugs when the form has it) | Body | Description |
-| Acceptance Criteria | Acceptance Criteria custom field if present, else last section of Description | Acceptance Criteria field | Last section of body | Last section of Description |
+| Opening paragraph, bullets, any user-requested extra section | Description | Description (Repro Steps for bugs when the form has it) | Body | Description |
+| Acceptance Criteria | Acceptance Criteria custom field (always; if missing, ask the user, never merge silently) | Acceptance Criteria field | Own `### Acceptance Criteria` section at end of body (no field exists) | Own section at end of Description (no field exists) |
 
 Light tickets carry no Priority or Environment. Leave those tracker fields
 empty unless the user supplies a value. Complexity uses the Estimate Scale
@@ -31,7 +31,7 @@ below.
 | Parent | `parent` (Epic), or Epic Link on older projects | Parent link to Feature or Epic | Sub-issue of a parent issue, or milestone | Parent issue or Project |
 | Labels | Labels | Tags | Labels | Labels |
 | Description, Background, Requirements or Steps, Design, Technical Notes, Notes, Out of Scope | Description | Description | Body | Description |
-| Acceptance Criteria | Acceptance Criteria custom field if the project has one, else last section of Description | Acceptance Criteria field | Last section of body | Last section of Description |
+| Acceptance Criteria | Acceptance Criteria custom field (always; if missing, ask the user, never merge silently) | Acceptance Criteria field | Own `### Acceptance Criteria` section at end of body (no field exists) | Own section at end of Description (no field exists) |
 
 ## Estimate Scale
 
@@ -57,7 +57,7 @@ Bugs usually carry no estimate. Set one only if the project estimates bugs.
 | Environment | Environment field if present, else info panel at top of Description | System Info | `> [!NOTE]` alert at top of body | Blockquote at top of Description |
 | Description (current vs expected), Background, Evidence, Impact, Technical Analysis, Notes, Out of Scope | Description | Description | Body | Description |
 | Steps to Reproduce | Section of Description | Repro Steps field | Section of body | Section of Description |
-| Acceptance Criteria | Acceptance Criteria custom field if present, else last section of Description | Acceptance Criteria field if the bug form has one, else last section of Description | Last section of body | Last section of Description |
+| Acceptance Criteria | Acceptance Criteria custom field (always; if missing, ask the user, never merge silently) | Acceptance Criteria field (always; if missing, ask the user) | Own `### Acceptance Criteria` section at end of body (no field exists) | Own section at end of Description (no field exists) |
 
 Priority mapping from the ticket: Critical = highest, High = high,
 Medium = medium, Low = low. For Azure DevOps use 1 = Critical through
@@ -68,7 +68,7 @@ Medium = medium, Low = low. For Azure DevOps use 1 = Critical through
 - Keep the `###` headings and section order as drafted, except the
   `### Description` heading, which is dropped because the tracker field is
   already called Description.
-- The body starts directly with `### Why` for light tickets. For detailed
+- The body of light tickets starts directly with the opening paragraph (no heading). For detailed
   tickets it starts with the user story sentence (`As a / I want to /
   So that`) for stories, Current/Expected behavior for bugs, or the task
   summary for tasks.
@@ -77,8 +77,8 @@ Medium = medium, Low = low. For Azure DevOps use 1 = Critical through
 - Technical Notes stay in the Description, below the business sections, so
   non-technical readers can stop before them.
 - Acceptance Criteria stay as a plain bullet list, one criterion per bullet,
-  so each is independently verifiable. In trackers with a dedicated field, do
-  not repeat them in the Description.
+  so each is independently verifiable. They always go in their own field and
+  are never repeated in the Description.
 - No checkboxes, no em or en dashes, no invented keys or links.
 
 ## Markup Notes

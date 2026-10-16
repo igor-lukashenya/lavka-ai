@@ -24,7 +24,7 @@ Load these based on your current task:
 | `react-ui` | Building React frontend components, pages, or hooks |
 | `angular-ui` | Building Angular frontend components, services, or modules |
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
-| `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker - light by default: Why, What should be done, Acceptance Criteria |
+| `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker - light by default: short why, expected changes, Acceptance Criteria |
 | `ticket-writer-detailed` | Writing a detailed, full-section ticket - only when the user explicitly asks for one |
 | `ticket-publisher` | Creating a reviewed, drafted ticket in the project's tracker (Jira, Azure DevOps, GitHub, Linear) |
 | `workspace-integration` | Understanding multi-repo project structure and config |
@@ -33,7 +33,7 @@ Load these based on your current task:
 ### Ticket Writing Notes
 
 `ticket-writer` is tracker-agnostic. By default it writes a light ticket with
-only three sections - Why, What should be done, and Acceptance Criteria - as
+only a short why, the expected changes, and Acceptance Criteria (no Why or What headings) as
 plain markdown for any platform, and never invents a project name, project
 key, ticket ID, or sprint. Use `ticket-writer-detailed` only when the user asks
 for a detailed or full ticket (background, technical notes, notes, out of

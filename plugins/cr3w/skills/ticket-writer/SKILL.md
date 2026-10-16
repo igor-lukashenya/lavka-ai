@@ -32,17 +32,20 @@ such as `ABC-123`.
 
 Missing `.cr3w/` config is fine.
 
-## The Ticket Has Three Sections
+## Ticket Structure
 
-Above the sections sit three metadata lines: `Type`, `Complexity` (the
+Above the body sit three metadata lines: `Type`, `Complexity` (the
 estimate, see Complexity Guidelines), and `Labels` (a few short, relevant
 labels; bugs include `bug`).
 
-1. **Why** - the problem today or the value of the change, in 1-3 sentences.
-   Who is affected and what changes for them.
-2. **What should be done** - short bullets describing the expected behavior
-   or change. State what, not how.
-3. **Acceptance Criteria** - pass/fail bullets someone can check.
+The body follows this idea, but without "Why" or "What" headings:
+
+1. **Why** - open with 1-3 sentences of plain text: the problem today or the
+   value of the change, who is affected and what changes for them.
+2. **What should be done** - then short bullets describing the expected
+   behavior or change. State what, not how.
+3. **Acceptance Criteria** - the only heading in the body. Pass/fail bullets
+   someone can check.
 
 Nothing else. Do not add Background, Notes, Out of Scope, Technical Notes,
 Design, Impact, or a user story sentence ("As a ... I want
@@ -89,11 +92,7 @@ Add, Update, Remove, Replace, Migrate, Upgrade, Refactor, Investigate.
 **Complexity**: XS | S | M | L | XL
 **Labels**: [relevant labels]
 
-### Why
-
 [1-3 sentences: the problem or value, and who it affects.]
-
-### What should be done
 
 - [Expected behavior or change]
 - [Rule or edge case that matters]
@@ -106,14 +105,18 @@ Add, Update, Remove, Replace, Migrate, Upgrade, Refactor, Investigate.
 
 ### For Bugs
 
-"What should be done" starts with the facts needed to fix it:
+After the opening sentences, the bullets start with the facts needed to fix
+it. Steps to reproduce are a numbered list, not inline text:
 
 ```markdown
-### What should be done
+[1-3 sentences: the problem and who it affects.]
 
 - **Current**: [what happens now]
 - **Expected**: [what should happen]
-- **Steps to reproduce**: [1. ... 2. ... 3. ...]
+- **Steps to reproduce**:
+  1. [First step]
+  2. [Second step]
+  3. [Third step]
 - [Anything else the fix must cover]
 ```
 
