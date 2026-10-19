@@ -8,7 +8,12 @@
     "skills": [
       "./plugins/cr3w/skills",
       "./plugins/nutrient-analysis/skills"
-    ]
+    ],
+    "subagents": {
+      "agents": [
+        "./plugins/cr3w/dev.pi/agents"
+      ]
+    }
   },
   "scripts": {
     "lint": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",

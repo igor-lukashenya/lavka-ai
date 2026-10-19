@@ -247,27 +247,46 @@ To run an agent on a different model, edit one mapping entry and run
 `make agents`. To make it cheaper, change its `tier` in the plugin's
 `agents.json`.
 
+### Supported clients
+
+`make agents` writes one file per agent per client, next to the plugin:
+
+| Client | Output (per plugin) | Reaches the client via |
+|---|---|---|
+| Claude Code | `agents/*.md` | plugin install |
+| Pi.dev | `dev.pi/agents/*.md` | `pi.subagents.agents` in the root `package.json` (generated); needs `pi-subagents` |
+| Copilot CLI | `com.github.copilot/agents/*.agent.md` | `scripts/install.sh` copies to `~/.copilot/agents` |
+| Cursor | `com.cursor/agents/*.md` | `scripts/install.sh` copies to `~/.cursor/agents` |
+| opencode | `opencode/agents/*.md` | `scripts/install.sh` copies to `~/.config/opencode/agents` |
+| Codex | `com.openai.codex/agents/*.toml` | `scripts/install.sh` copies to `~/.codex/agents` |
+
+An agent with no `tools` list inherits every tool the client offers, which a
+skill needs when it calls an MCP server (for example the ticket publisher).
+In Pi, such agents reach MCP servers only when launched with `async: true`.
+
 ### Adding a client
 
-Add a target with that client's output directory, model IDs, and tool names.
-A client whose best model is a GPT model is just a different `models` map - no
-agent definition changes:
+Add a target with a `format` (`claude`, `pi`, `copilot`, `cursor`, `opencode`
+or `codex`), the output directory, model IDs, and tool names (map a tool to
+`null` to drop it). A client whose best model is a GPT model is just a
+different `models` map - no agent definition changes:
 
 ```json
 {
   "targets": {
     "copilot": {
+      "format": "copilot",
       "output": "./com.github.copilot/agents",
-      "models": { "cheap": "gpt-5-mini", "balanced": "gpt-5", "frontier": "gpt-5" },
-      "tools": { "skill": "skill", "read": "read", "write": "write",
-                 "bash": "bash", "grep": "grep", "glob": "glob" }
+      "ext": ".agent.md",
+      "models": { "cheap": "claude-haiku-4.5", "balanced": "claude-sonnet-4.5", "frontier": "claude-opus-4.5" },
+      "tools": { "skill": null, "read": "read", "write": "edit", "bash": "execute" }
     }
   }
 }
 ```
 
-`output` is resolved relative to each plugin's root, so every plugin gets its
-agents in the right place automatically.
+A new `format` needs a renderer in `scripts/generate-agents.mjs`. `output` is
+resolved relative to each plugin's root.
 
 ## Project context
 

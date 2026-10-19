@@ -6,7 +6,48 @@
       "skill": "weekly-status",
       "tier": "balanced",
       "description": "Generates manager-facing weekly status reports for a project. Accepts Jira/Azure DevOps exports or a pasted story list, supplements with git activity, and saves a polished non-technical report. Use when asked to generate a weekly report, weekly status, or manager update.",
-      "tools": ["skill", "read", "write", "bash", "grep", "glob"]
+      "tools": [
+        "skill",
+        "read",
+        "write",
+        "bash",
+        "grep",
+        "glob"
+      ]
+    },
+    {
+      "name": "cr3w-ticket-writer",
+      "skill": "ticket-writer",
+      "tier": "cheap",
+      "description": "Writes short, platform-neutral work item tickets (stories, bugs, tasks) with why, what, and acceptance criteria. Use when asked to create, write, or draft a story, ticket, task, bug, or work item.",
+      "tools": [
+        "skill",
+        "read",
+        "write",
+        "bash",
+        "grep",
+        "glob"
+      ]
+    },
+    {
+      "name": "cr3w-ticket-writer-detailed",
+      "skill": "ticket-writer-detailed",
+      "tier": "cheap",
+      "description": "Writes a detailed, platform-neutral work item ticket with full sections. Use only when the user explicitly asks for a detailed, full, or comprehensive ticket.",
+      "tools": [
+        "skill",
+        "read",
+        "write",
+        "bash",
+        "grep",
+        "glob"
+      ]
+    },
+    {
+      "name": "cr3w-ticket-publisher",
+      "skill": "ticket-publisher",
+      "tier": "cheap",
+      "description": "Publishes a reviewed ticket markdown file into the project's task tracker (Jira, Azure DevOps, GitHub Issues, Linear) after user confirmation. Use when asked to create, publish, push, or upload a drafted ticket in the tracker."
     }
   ]
 }

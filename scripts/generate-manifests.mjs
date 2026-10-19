@@ -27,7 +27,7 @@
 
 import fs from 'fs';
 import {
-  NS, abs, discoverPlugins, displayName, ext, readCatalog, readJson, writeJson, writeText,
+  NS, abs, discoverPlugins, displayName, exists, ext, readCatalog, readJson, writeJson, writeText,
 } from './lib/catalog.mjs';
 
 const check = process.argv.includes('--check');
@@ -194,6 +194,16 @@ record('.agents/plugins/marketplace.json', {
 // Pi.dev has no per-plugin selection, so it gets every plugin's skills dir.
 const pkg = readJson('package.json');
 pkg.pi = { ...pkg.pi, skills: plugins.map(({ source }) => `${source}/skills`) };
+
+// pi-subagents discovers package agents from `pi.subagents.agents`. Only
+// plugins that actually define agents contribute a directory.
+const piTarget = readJson('agent-targets.json').targets.pi;
+const piAgentDirs = piTarget
+  ? plugins
+      .filter(({ source }) => exists(`${source}/agents.json`) && (readJson(`${source}/agents.json`).agents ?? []).length > 0)
+      .map(({ source }) => `${source}/${piTarget.output.replace(/^\.\//, '')}`)
+  : [];
+pkg.pi = { ...pkg.pi, subagents: { ...pkg.pi.subagents, agents: piAgentDirs } };
 record('package.json', pkg);
 
 // ------------------------------------------------------------------ report

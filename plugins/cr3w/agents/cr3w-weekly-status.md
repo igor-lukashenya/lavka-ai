@@ -11,8 +11,8 @@ tools: Skill, Read, Write, Bash, Grep, Glob
 
 Do the work defined by the `weekly-status` skill.
 
-1. Load the `weekly-status` skill. If no skill tool is available, read
-   `skills/weekly-status/SKILL.md` from this plugin's directory instead.
+1. Load the `weekly-status` skill by name. If no skill tool is available,
+   read `skills/weekly-status/SKILL.md` from the installed `cr3w` plugin.
 2. Follow that skill's steps exactly, from the first step through the last.
    The skill is the single source of truth - do not reinterpret or shortcut it.
 3. Report back what you produced, including the path of any file you wrote.

@@ -103,10 +103,10 @@ fi
 
 # Detect the tools to target when --tool was not given.
 if [ "${#tools[@]}" -eq 0 ]; then
-  for candidate in claude copilot codex; do
+  for candidate in claude copilot codex cursor opencode pi; do
     command -v "$candidate" >/dev/null 2>&1 && tools+=("$candidate")
   done
-  [ "${#tools[@]}" -gt 0 ] || die "no supported CLI found (claude, copilot, codex)"
+  [ "${#tools[@]}" -gt 0 ] || die "no supported CLI found (claude, copilot, codex, cursor, opencode, pi)"
 fi
 
 install_claude() {
@@ -131,6 +131,25 @@ install_copilot() {
   for plugin in "${plugins[@]}"; do
     copilot plugin install "$plugin@$marketplace_name"
   done
+  copy_agents com.github.copilot "$HOME/.copilot/agents"
+}
+
+# Copies a plugin's generated agent files (agent-targets.json `output`) into a
+# client's user-level agent directory. Used for clients whose plugin install
+# does not carry agents. Existing files of the same name are overwritten.
+copy_agents() {
+  local source_dir="$1" dest="$2" copied=0 plugin dir
+  for plugin in "${plugins[@]}"; do
+    dir="$REPO_ROOT/plugins/$plugin/$source_dir/agents"
+    [ -d "$dir" ] || dir="$REPO_ROOT/plugins/$plugin/$source_dir"
+    [ -d "$dir" ] || continue
+    mkdir -p "$dest"
+    for file in "$dir"/*; do
+      [ -f "$file" ] || continue
+      cp "$file" "$dest/" && copied=$((copied + 1))
+    done
+  done
+  echo "  copied $copied agent file(s) to $dest"
 }
 
 install_codex() {
@@ -139,6 +158,21 @@ install_codex() {
   for plugin in "${plugins[@]}"; do
     codex plugin install "$plugin"
   done
+  copy_agents com.openai.codex "$HOME/.codex/agents"
+}
+
+install_cursor() {
+  copy_agents com.cursor "$HOME/.cursor/agents"
+}
+
+install_opencode() {
+  copy_agents opencode "$HOME/.config/opencode/agents"
+}
+
+install_pi() {
+  command -v pi >/dev/null 2>&1 || { echo "  pi not installed, skipping"; return; }
+  # Pi installs the whole repo as one package; skills and agents come with it.
+  if [ "$use_local" -eq 1 ]; then pi install "$REPO_ROOT"; else pi install "git:github.com/igor-lukashenya/cr3w"; fi
 }
 
 for tool in "${tools[@]}"; do
@@ -147,7 +181,10 @@ for tool in "${tools[@]}"; do
     claude) install_claude ;;
     copilot) install_copilot ;;
     codex) install_codex ;;
-    *) die "unknown tool: $tool (expected claude, copilot, or codex)" ;;
+    cursor) install_cursor ;;
+    opencode) install_opencode ;;
+    pi) install_pi ;;
+    *) die "unknown tool: $tool (expected claude, copilot, codex, cursor, opencode, or pi)" ;;
   esac
 done
 
@@ -155,10 +192,9 @@ cat <<EOF
 
 Done. Installed: ${plugins[*]}
 
-Tools without a plugin CLI need manual wiring:
+Skills for Cursor and opencode still need their own wiring:
   Cursor     /add-plugin, then search for the plugin name
   opencode   add the loader to opencode.json, then set CR3W_PLUGINS
-  Pi.dev     pi install git:github.com/igor-lukashenya/cr3w
 
 See README.md for those, and \`make list PLUGIN=<name>\` for per-tool commands.
 EOF

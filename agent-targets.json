@@ -1,8 +1,13 @@
 {
-  "$comment": "Per-client mapping for generated agents. Agents are a client extension in Agent Plugins 1.0.0 (section 8), not a portable component type, so each client needs its own output location, model IDs, and tool names. Changing which model writes reports means editing one `models` entry here - no agent file is touched by hand.",
-  "tiers": ["cheap", "balanced", "frontier"],
+  "$comment": "Per-client mapping for generated agents. Agents are a client extension in Agent Plugins 1.0.0 (section 8), not a portable component type, so each client needs its own output location, file format, model IDs, and tool names. A tool mapped to null is dropped (the client has no equivalent). Changing which model runs an agent means editing one `models` entry here - no agent file is touched by hand.",
+  "tiers": [
+    "cheap",
+    "balanced",
+    "frontier"
+  ],
   "targets": {
     "claude-code": {
+      "format": "claude",
       "output": "./agents",
       "docs": "https://code.claude.com/docs/en/sub-agents",
       "models": {
@@ -19,6 +24,78 @@
         "grep": "Grep",
         "glob": "Glob",
         "webfetch": "WebFetch"
+      }
+    },
+    "pi": {
+      "format": "pi",
+      "output": "./dev.pi/agents",
+      "docs": "https://github.com/nicobailon/pi-subagents/blob/main/docs/agents.md",
+      "models": {
+        "cheap": "github-copilot/claude-haiku-4.5",
+        "balanced": "github-copilot/claude-sonnet-5.5",
+        "frontier": "github-copilot/claude-opus-5.5"
+      },
+      "tools": {
+        "skill": null,
+        "read": "read",
+        "write": "write",
+        "edit": "edit",
+        "bash": "bash",
+        "grep": "grep",
+        "glob": "find",
+        "webfetch": null
+      }
+    },
+    "copilot": {
+      "format": "copilot",
+      "output": "./com.github.copilot/agents",
+      "ext": ".agent.md",
+      "docs": "https://docs.github.com/en/copilot/reference/custom-agents-configuration",
+      "models": {
+        "cheap": "claude-haiku-4.5",
+        "balanced": "claude-sonnet-4.5",
+        "frontier": "claude-opus-4.5"
+      },
+      "tools": {
+        "skill": null,
+        "read": "read",
+        "write": "edit",
+        "edit": "edit",
+        "bash": "execute",
+        "grep": "search",
+        "glob": "search",
+        "webfetch": "web"
+      }
+    },
+    "cursor": {
+      "format": "cursor",
+      "output": "./com.cursor/agents",
+      "docs": "https://cursor.com/docs/subagents",
+      "models": {
+        "cheap": "fast",
+        "balanced": "inherit",
+        "frontier": "inherit"
+      }
+    },
+    "opencode": {
+      "format": "opencode",
+      "output": "./opencode/agents",
+      "docs": "https://opencode.ai/docs/agents/",
+      "models": {
+        "cheap": "anthropic/claude-haiku-4-5",
+        "balanced": "anthropic/claude-sonnet-4-5",
+        "frontier": "anthropic/claude-opus-4-5"
+      }
+    },
+    "codex": {
+      "format": "codex",
+      "output": "./com.openai.codex/agents",
+      "ext": ".toml",
+      "docs": "https://developers.openai.com/codex/subagents",
+      "models": {
+        "cheap": "gpt-5.4-mini",
+        "balanced": "gpt-5.4",
+        "frontier": "gpt-5.5"
       }
     }
   }
