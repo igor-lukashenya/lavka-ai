@@ -26,9 +26,10 @@ such as `ABC-123`.
 1. **The user's request** - the primary source. Ask one clarifying question
    when the why or the expected outcome is missing, rather than guessing.
 2. **`.cr3w/context.md`** if present - domain terms and conventions.
-3. **`.cr3w/workspace.yaml`** if present - `destinations.tickets.path`.
-4. **Existing tickets** in the output folder - stay consistent, avoid
-   duplicates.
+3. **`.cr3w/workspace.yaml`** if present - `destinations.tickets.drafts`
+   (where drafts are saved) and `destinations.tickets.path` (approved tickets).
+4. **Existing tickets** in both the tickets folder and the drafts folder -
+   stay consistent, avoid duplicates.
 
 Missing `.cr3w/` config is fine.
 
@@ -148,7 +149,8 @@ expected behavior.
    root. Create the folder if needed. Never write to the tickets folder: a
    draft moves there only after `ticket-approval`.
 2. File name: `Pascal-Case-Title.md` with no number. The `NNN-` number is
-   assigned by `ticket-approval` when the draft is approved.
+   assigned by `ticket-approval` when the draft is approved. Never overwrite
+   an existing draft: if the name is taken, add `-2` (then `-3`, ...).
 3. Frontmatter:
 
    ```yaml

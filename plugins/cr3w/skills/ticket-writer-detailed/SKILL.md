@@ -31,9 +31,10 @@ Before writing, gather context from whatever is available:
 2. **`.cr3w/context.md`** if present - domain knowledge, architecture patterns,
    naming and formatting conventions.
 3. **`.cr3w/workspace.yaml`** if present - repos, tech stacks, shared
-   dependencies, and `destinations.tickets.path` (where to save output).
-4. **Existing tickets** in the output folder - stay consistent with prior
-   tickets and avoid duplicates.
+   dependencies, `destinations.tickets.drafts` (where drafts are saved), and
+   `destinations.tickets.path` (where approved tickets live).
+4. **Existing tickets** in both the tickets folder and the drafts folder -
+   stay consistent with prior tickets and avoid duplicates.
 
 Missing `.cr3w/` config is fine. Write the ticket from the user's request and
 leave technical sections out rather than inventing details.
@@ -310,7 +311,11 @@ Save generated tickets as markdown files in the repository.
      `ticket-approval`.
 
 2. Name files `Pascal-Case-Title.md` with no number. The `NNN-` number is
-   assigned by `ticket-approval` when each draft is approved.
+   assigned by `ticket-approval` when each draft is approved. Never overwrite
+   an existing draft: if the name is taken, add `-2` (then `-3`, ...). This
+   includes `Overview.md`: when one already exists in the drafts folder, name
+   the new one `Overview-<Feature-Name>.md`. The overview lists the ticket
+   files of its set, in order, by file name.
 
 3. Save each ticket as a separate file with frontmatter:
 
