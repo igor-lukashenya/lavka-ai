@@ -7,11 +7,12 @@
 #   ./scripts/install.sh cr3w nutrient-analysis
 #   ./scripts/install.sh --tool claude cr3w   # one tool only
 #   ./scripts/install.sh --local cr3w         # register this working copy
-#   ./scripts/install.sh --https cr3w         # clone over HTTPS instead of SSH
+#   ./scripts/install.sh --ssh cr3w           # clone over SSH instead of HTTPS
 #   ./scripts/install.sh --list
 #
-# Clients clone the marketplace over SSH by default, so this works with a
-# private repo as long as `ssh -T git@github.com` authenticates.
+# Clients clone the marketplace over HTTPS by default. --ssh clones over SSH,
+# which suits a private repo as long as `ssh -T git@github.com` authenticates.
+# --https is accepted and is the same as the default.
 
 set -euo pipefail
 
@@ -27,6 +28,7 @@ SSH_URL_SCHEME="ssh://git@github.com/igor-lukashenya/cr3w.git"
 tools=()
 plugins=()
 use_local=0
+use_ssh=0
 use_https=0
 list_only=0
 
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --tool) shift; [ $# -gt 0 ] || die "--tool needs a value"; tools+=("$1") ;;
     --local) use_local=1 ;;
+    --ssh) use_ssh=1 ;;
     --https) use_https=1 ;;
     --list) list_only=1 ;;
     -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -45,6 +48,8 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+[ "$use_ssh" -eq 1 ] && [ "$use_https" -eq 1 ] && die "--ssh and --https are mutually exclusive"
 
 [ -f "$MARKETPLACE_MANIFEST" ] \
   || die "$MARKETPLACE_MANIFEST is missing - run 'make manifests' first"
@@ -79,15 +84,15 @@ done
 if [ "$use_local" -eq 1 ]; then
   source_claude="$REPO_ROOT"
   source_copilot="$REPO_ROOT"
-elif [ "$use_https" -eq 1 ]; then
-  source_claude="$HTTPS_URL"
-  source_copilot="$HTTPS_URL"
-else
+elif [ "$use_ssh" -eq 1 ]; then
   source_claude="$SSH_URL"
   source_copilot="$SSH_URL_SCHEME"
+else
+  source_claude="$HTTPS_URL"
+  source_copilot="$HTTPS_URL"
 fi
 
-if [ "$use_local" -eq 0 ] && [ "$use_https" -eq 0 ]; then
+if [ "$use_ssh" -eq 1 ] && [ "$use_local" -eq 0 ]; then
   info "Checking SSH access to github.com"
   # `ssh -T git@github.com` always exits 1 (GitHub refuses shell access), so
   # the greeting is the only reliable signal. Captured, not piped, because
@@ -96,7 +101,7 @@ if [ "$use_local" -eq 0 ] && [ "$use_https" -eq 0 ]; then
     -T git@github.com 2>&1 || true)"
   case "$ssh_probe" in
     *"successfully authenticated"*) echo "  ok" ;;
-    *) die "SSH to github.com failed, pass --https instead:
+    *) die "SSH to github.com failed, drop --ssh to use HTTPS (the default):
     $ssh_probe" ;;
   esac
 fi
