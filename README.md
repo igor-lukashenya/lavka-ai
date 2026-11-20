@@ -2,7 +2,8 @@
 
 A plugin marketplace for AI coding tools. Each plugin is a portable library of
 skills that installs from this repo into Claude Code, Copilot CLI, Codex,
-Cursor, opencode, and Pi.dev.
+Cursor, opencode, and Pi.dev. Quickest start: `npx skills add igor-lukashenya/cr3w`
+(see [Installation](#installation)).
 
 ## Plugins
 
@@ -34,13 +35,24 @@ all generated from each plugin's `plugin.json` - see
 
 ## Installation
 
-### Quick install (SSH)
-
-Clone the repo over SSH once, then let the script register the marketplace and
-install the plugins into every AI tool it finds:
+### Quick install (npx skills)
 
 ```bash
-git clone git@github.com:igor-lukashenya/cr3w.git
+npx skills add igor-lukashenya/cr3w                      # every skill
+npx skills add igor-lukashenya/cr3w --skill ticket-writer  # one skill
+```
+
+This installs the skills only, with no agents and no per-client plugin shims.
+Use the full install below for those. A private repo needs git credentials
+(a token or SSH) for this too.
+
+### Full install (plugins and agents)
+
+Clone the repo once, then let the script register the marketplace and install
+the plugins into every AI tool it finds:
+
+```bash
+git clone https://github.com/igor-lukashenya/cr3w.git
 cd cr3w
 ./scripts/install.sh                      # every plugin, every detected tool
 ./scripts/install.sh cr3w                 # just the toolkit
@@ -48,43 +60,56 @@ cd cr3w
 ./scripts/install.sh --list               # what is available
 ```
 
-The clients clone the marketplace over SSH (`git@github.com:...`), so this
-works even if the repo is private, as long as `ssh -T git@github.com`
-authenticates. The script checks that first and tells you to use `--https` if
-it does not.
-
-Other flags: `--https` to fetch over HTTPS instead, and `--local` to register
-this working copy rather than GitHub, which is what you want while developing
-a plugin. `make install-plugins PLUGINS=cr3w TOOL=claude` wraps the same
-script.
+The clients fetch the marketplace over HTTPS by default. Other flags: `--ssh`
+to fetch over SSH instead, and `--local` to register this working copy rather
+than GitHub, which is what you want while developing a plugin.
+`make install-plugins PLUGINS=cr3w TOOL=claude` wraps the same script and
+accepts `SSH=1`.
 
 Re-running it is safe: an already-registered marketplace is refreshed rather
 than re-added, and an already-installed plugin is left alone.
 
+### Using SSH instead
+
+Clone over SSH and pass `--ssh`:
+
+```bash
+git clone git@github.com:igor-lukashenya/cr3w.git
+cd cr3w
+./scripts/install.sh --ssh
+```
+
+The script probes `ssh -T git@github.com` first and tells you to drop `--ssh`
+if it does not authenticate. SSH works for a private repo once that probe
+succeeds.
+
 ### Manual install
 
 Add the marketplace once, then install the plugins you want. Both `claude` and
-`copilot` accept an SSH URL directly, so no clone is needed.
+`copilot` accept HTTPS or SSH URLs directly, so no clone is needed.
 
 #### Claude Code
 
 ```bash
-claude plugin marketplace add git@github.com:igor-lukashenya/cr3w.git
+claude plugin marketplace add https://github.com/igor-lukashenya/cr3w.git
 claude plugin install cr3w@cr3w
 claude plugin install nutrient-analysis@cr3w
 ```
+
+SSH: `claude plugin marketplace add git@github.com:igor-lukashenya/cr3w.git`
 
 The same works in-session as `/plugin marketplace add` and `/plugin install`.
 For a large marketplace, `--sparse .claude-plugin plugins` limits the checkout.
 
 #### Copilot CLI
 
-Copilot needs the `ssh://` URL form rather than the `git@host:path` form:
-
 ```bash
-copilot plugin marketplace add ssh://git@github.com/igor-lukashenya/cr3w.git
+copilot plugin marketplace add https://github.com/igor-lukashenya/cr3w.git
 copilot plugin install cr3w@cr3w
 ```
+
+SSH: `copilot plugin marketplace add ssh://git@github.com/igor-lukashenya/cr3w.git`.
+Copilot needs the `ssh://` URL form rather than the `git@host:path` form.
 
 #### Codex CLI
 
@@ -139,7 +164,7 @@ claude plugin marketplace update cr3w && claude plugin update cr3w
 copilot plugin marketplace update cr3w && copilot plugin update cr3w
 ```
 
-Or just re-run `./scripts/install.sh`.
+Or just re-run `./scripts/install.sh`. If you used npx, run `npx skills update`.
 
 ## Creating a plugin
 
