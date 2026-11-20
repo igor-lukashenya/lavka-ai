@@ -33,10 +33,12 @@
 ### Task 1: Flip install.sh to HTTPS default, add --ssh
 
 **Files:**
+
 - Modify: `scripts/install.sh` (header comment lines 2-15, flag parsing lines 28-42, source selection and probe lines 78-102)
 - Modify: `Makefile:37-43`
 
 **Interfaces:**
+
 - Produces: `install.sh` flags `--ssh` (SSH URLs plus probe), `--https` (accepted, no-op), `--local` (unchanged). Makefile variable `SSH=1` maps to `--ssh`; `HTTPS=1` still maps to `--https`.
 
 - [ ] **Step 1: Build a stub harness to observe behavior**
@@ -64,6 +66,7 @@ Change the comment above it from "cloning over SSH" to "cloning over HTTPS by de
 - [ ] **Step 5: Verify with the stub harness**
 
 Run each and check:
+
 - no flags: output has no `Checking SSH access`, and has `marketplace add https://github.com/igor-lukashenya/cr3w.git`.
 - `--ssh` with the success stub: probe runs, `marketplace add git@github.com:igor-lukashenya/cr3w.git`.
 - `--ssh --tool copilot` : `marketplace add ssh://git@github.com/igor-lukashenya/cr3w.git`.
@@ -87,14 +90,17 @@ git commit -m "feat(install): default to HTTPS, add --ssh"
 ### Task 2: Rewrite the README install section
 
 **Files:**
+
 - Modify: `README.md` (Installation section, currently lines 35-142; also any other "SSH" mentions found by `grep -n -i ssh README.md`, such as the line 4-15 intro and the layout table if they say SSH)
 
 **Interfaces:**
+
 - Consumes: Task 1 flags (`--ssh`, `--https`, `--local`, `SSH=1`).
 
 - [ ] **Step 1: Restructure headings**
 
 New order under `## Installation`:
+
 1. `### Quick install (npx skills)`: `npx skills add igor-lukashenya/cr3w` (all skills) and `npx skills add igor-lukashenya/cr3w --skill ticket-writer` (one skill). One short paragraph: skills only, no agents or per-client plugin shims, use the full install for those; a private repo needs git credentials (token or SSH) for this too.
 2. `### Full install (plugins and agents)`: `git clone https://github.com/igor-lukashenya/cr3w.git`, `cd cr3w`, the existing `install.sh` example block unchanged, then the existing flags paragraph reworded: `--ssh` for SSH, `--local` for a working copy, `make install-plugins ... SSH=1`; keep the re-run-is-safe paragraph.
 3. `### Using SSH instead`: clone with `git@github.com:igor-lukashenya/cr3w.git`, run `./scripts/install.sh --ssh`; explain the probe and that SSH works for a private repo once `ssh -T git@github.com` authenticates.
@@ -107,6 +113,7 @@ Make the plugin table's Install column and the line after it still valid; add a 
 - [ ] **Step 3: Verify**
 
 Run:
+
 - `grep -n -i "quick install (ssh)" README.md` returns nothing.
 - `grep -n -P "[\x{2013}\x{2014}]" README.md docs/superpowers/specs/2026-11-21-https-and-npx-install-design.md docs/superpowers/plans/2026-11-21-https-and-npx-install.md scripts/install.sh Makefile` returns nothing.
 - `make check` passes.
