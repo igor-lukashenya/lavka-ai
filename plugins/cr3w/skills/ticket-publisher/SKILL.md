@@ -18,8 +18,11 @@ work, send the user back to the skill that wrote it.
 2. If its frontmatter says `status: published`, stop and tell the user it was
    already created (show the stored key or URL). Only continue if they
    explicitly want a duplicate.
-3. Ask the user whether they have reviewed the document. Do not publish a draft
-   the user has not looked at.
+3. Check the review state. If `status: approved`, the review is done through
+   `ticket-approval`, so do not ask again (Step 6 still confirms before the
+   ticket is created). If `status: draft`, or the file sits in the drafts
+   folder (`.cr3w/drafts/`), tell the user to run `ticket-approval` first and
+   stop. Do not publish a draft the user has not approved.
 
 ## Step 2 - Detect the Tracker
 
