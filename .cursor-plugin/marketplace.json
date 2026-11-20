@@ -11,7 +11,7 @@
       "name": "cr3w",
       "displayName": "CR3W Toolkit",
       "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
-      "version": "3.5.0",
+      "version": "3.5.1",
       "source": "./plugins/cr3w",
       "author": {
         "name": "Igor Lukashenya",
