@@ -40,10 +40,12 @@ final task is a manual walkthrough of every path.
 ### Task 1: Writers save to drafts
 
 **Files:**
+
 - Modify: `plugins/cr3w/skills/ticket-writer/SKILL.md` (sections "Output - Save to Repository", "After Writing")
 - Modify: `plugins/cr3w/skills/ticket-writer-detailed/SKILL.md` (sections "Output - Save to Repository" at ~line 300, "File Naming Convention", "After Writing - Review, Then Publish" at ~line 348)
 
 **Interfaces:**
+
 - Produces: draft files at `<drafts>/Pascal-Case-Title.md` (no `NNN-` prefix), frontmatter `status: draft`; detailed sets also `<drafts>/Overview.md`. Closing message reports each draft path and names `ticket-approval` as the next step. Consumed by Task 2.
 
 - [ ] **Step 1: Light writer output section.** Replace output steps 1-2 with: output path is the drafts folder (`destinations.tickets.drafts` from `.cr3w/workspace.yaml`, else `.cr3w/drafts/`), create if needed; file name is `Pascal-Case-Title.md` with no number (the number is assigned at approval). Keep the frontmatter block unchanged (`status: draft`). Add one line: never write to the tickets folder.
@@ -60,9 +62,11 @@ git commit -m "feat(cr3w): ticket writers save drafts to scratch folder"
 ### Task 2: ticket-approval skill
 
 **Files:**
+
 - Create: `plugins/cr3w/skills/ticket-approval/SKILL.md`
 
 **Interfaces:**
+
 - Consumes: drafts from Task 1 (`<drafts>/*.md`, `status: draft`).
 - Produces: approved files at `<tickets>/NNN-Pascal-Case-Title.md` with `status: approved` (tickets folder: `destinations.tickets.path`, else `docs/cr3w/tickets/`). Consumed by Task 3.
 
@@ -83,11 +87,13 @@ git commit -m "feat(cr3w): add ticket-approval skill with plannotator gate"
 ### Task 3: Publisher, bootstrap and README
 
 **Files:**
+
 - Modify: `plugins/cr3w/skills/ticket-publisher/SKILL.md` (Step 1, item 3)
 - Modify: `plugins/cr3w/skills/using-cr3w/SKILL.md` (skills table, "Ticket Writing Notes")
 - Modify: `plugins/cr3w/README.md` (skills table)
 
 **Interfaces:**
+
 - Consumes: `status: approved` frontmatter from Task 2.
 
 - [ ] **Step 1: Publisher Step 1.** Item 3 becomes: if `status: approved`, the review is already done, skip the question (Step 6 still confirms before creating); if `status: draft` or the file sits in the drafts folder, tell the user to run `ticket-approval` first. Keep the "already published" check.

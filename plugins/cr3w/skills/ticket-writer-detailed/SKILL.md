@@ -301,17 +301,16 @@ Every ticket type ends with Acceptance Criteria. There is no "Done When",
 
 Save generated tickets as markdown files in the repository.
 
-1. Resolve the output path:
-   - Default: `docs/cr3w/tickets/` in the current repository root.
-   - If `destinations.tickets.path` is set in `.cr3w/workspace.yaml`, use that
+1. Resolve the output path, the drafts folder:
+   - Default: `.cr3w/drafts/` in the current repository root.
+   - If `destinations.tickets.drafts` is set in `.cr3w/workspace.yaml`, use that
      path instead (relative to the repo root).
    - Create the folder if it does not exist.
+   - Never write to the tickets folder: drafts move there only after
+     `ticket-approval`.
 
-2. Determine the next number by listing existing files in that folder:
-   - Files follow the pattern `NNN-Pascal-Case-Title.md`.
-   - Take the highest existing number and increment by 1. Start at `001` if the
-     folder is empty. This number orders local drafts only; it is not a ticket
-     ID from any tracker.
+2. Name files `Pascal-Case-Title.md` with no number. The `NNN-` number is
+   assigned by `ticket-approval` when each draft is approved.
 
 3. Save each ticket as a separate file with frontmatter:
 
@@ -333,7 +332,7 @@ Save generated tickets as markdown files in the repository.
 
 ### File Naming Convention
 
-- Ticket files: `NNN-Pascal-Case-Title.md` (e.g., `001-Setup-Permission-State.md`)
+- Ticket drafts: `Pascal-Case-Title.md` (e.g., `Setup-Permission-State.md`); numbered after approval
 - Overview files: `Overview.md`
 
 ## Guidelines
@@ -347,23 +346,18 @@ Save generated tickets as markdown files in the repository.
 
 ## After Writing - Review, Then Publish
 
-Do not publish the ticket yourself. Close your response with two short
-suggestions, in this order. Phrase them as suggestions, not steps you perform.
+Do not publish or approve the ticket yourself. Report the full draft path of
+each file and say the next step is the `ticket-approval` skill, which opens the
+review gate and saves the tickets into the tickets folder once the user
+approves them. Name what most deserves a second look in that review for this
+specific ticket, such as:
 
-1. **Review the ticket document.** Give the saved path and ask the user to read
-   it and edit anything wrong. Point out what most deserves a second look for
-   this specific ticket, such as:
+- unstated requirements and edge cases the acceptance criteria miss
+- whether the scope is one ticket or should be split
+- assumptions in the background that nobody has validated
+- business sections that picked up technical vocabulary
 
-   - unstated requirements and edge cases the acceptance criteria miss
-   - whether the scope is one ticket or should be split
-   - assumptions in the background that nobody has validated
-   - business sections that picked up technical vocabulary
-
-   If the ticket is still fuzzy, optionally suggest a brainstorming skill such
-   as `superpowers:brainstorming` before the review.
-
-2. **Publish when the review is done.** Suggest the `ticket-publisher` skill,
-   which detects the project's tracker (Jira, Azure DevOps, GitHub Issues,
-   Linear), looks for an available MCP server or CLI, and creates the ticket
-   with each section in the right field, including Acceptance Criteria in its
-   own field.
+If the ticket is still fuzzy, optionally suggest a brainstorming skill such as
+`superpowers:brainstorming` before the review. After approval, the
+`ticket-publisher` skill creates the ticket in the tracker with each section in
+the right field, including Acceptance Criteria in its own field.

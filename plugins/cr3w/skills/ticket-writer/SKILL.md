@@ -143,11 +143,12 @@ expected behavior.
 
 ## Output - Save to Repository
 
-1. Output path: `destinations.tickets.path` from `.cr3w/workspace.yaml` if
-   set, otherwise `docs/cr3w/tickets/` in the repository root. Create the
-   folder if needed.
-2. File name: `NNN-Pascal-Case-Title.md`, where `NNN` is the highest existing
-   number in the folder plus 1 (start at `001`). It orders local drafts only.
+1. Output path: the drafts folder, `destinations.tickets.drafts` from
+   `.cr3w/workspace.yaml` if set, otherwise `.cr3w/drafts/` in the repository
+   root. Create the folder if needed. Never write to the tickets folder: a
+   draft moves there only after `ticket-approval`.
+2. File name: `Pascal-Case-Title.md` with no number. The `NNN-` number is
+   assigned by `ticket-approval` when the draft is approved.
 3. Frontmatter:
 
    ```yaml
@@ -167,9 +168,9 @@ expected behavior.
 
 ## After Writing
 
-Do not publish the ticket yourself. Close with two short suggestions:
-
-1. **Review the ticket** at the saved path, pointing out the one or two things
-   most worth a second look (for example a missing edge case in the
-   acceptance criteria).
-2. **Publish when ready** with the `ticket-publisher` skill.
+Do not publish the ticket yourself, and do not approve it yourself. Report the
+full draft path and say the next step is the `ticket-approval` skill, which
+opens the review gate and saves the ticket into the tickets folder once the
+user approves it. Publishing with `ticket-publisher` comes after approval.
+Point out the one or two things most worth a second look in review (for
+example a missing edge case in the acceptance criteria).
