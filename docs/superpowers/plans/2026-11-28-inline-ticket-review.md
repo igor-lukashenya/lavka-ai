@@ -32,10 +32,12 @@
 ### Task 1: Move the review into `ticket-writer`
 
 **Files:**
+
 - Modify: `plugins/cr3w/skills/ticket-writer/SKILL.md` (Output section lines ~146-170, "After Writing" lines ~172-end)
 - Read first: `plugins/cr3w/skills/ticket-approval/SKILL.md` (still present in this task)
 
 **Interfaces:**
+
 - Produces: a `## Review and Save` section (heading text exact) that Task 2 mirrors, containing sub-headings `### Open the Gate` and `### Act on the Decision`.
 
 - [ ] **Step 1: Confirm the failing check**
@@ -50,6 +52,7 @@ In the "Output - Save to Repository" list, change "a draft moves there only afte
 - [ ] **Step 3: Replace the "After Writing" section with `## Review and Save`**
 
 Carry over from `ticket-approval` Steps 2 and 3 (Open the Gate: plannotator tool, then CLI, then chat question; Act on the Decision: approved, annotated, dismissed), word for word except these adaptations:
+
 - Add the opening rule: run in the main session, never in a subagent (keep the reason sentence).
 - Drop "Find the Draft": the draft is the file you just saved.
 - Before opening the gate, tell the user in one or two lines what most deserves a second look (for example a missing edge case in the acceptance criteria).
@@ -72,9 +75,11 @@ git commit -m "feat(ticket-writer): run the review gate inline"
 ### Task 2: Move the review into `ticket-writer-detailed`
 
 **Files:**
+
 - Modify: `plugins/cr3w/skills/ticket-writer-detailed/SKILL.md` (Output lines ~300-335, "After Writing - Review, Then Publish" lines ~351-end)
 
 **Interfaces:**
+
 - Consumes: the `## Review and Save` section from Task 1 (copy its text).
 
 - [ ] **Step 1: Confirm the failing check**
@@ -89,6 +94,7 @@ Replace the three `ticket-approval` mentions (lines ~311, ~314, ~340 area) with 
 - [ ] **Step 3: Replace "After Writing - Review, Then Publish" with `## Review and Save`**
 
 Use the Task 1 section with these additions for sets:
+
 - The set is the overview plus the ticket files it lists; one review, one decision for all.
 - On approval, number ticket files in the order the overview lists them; the overview is not numbered and keeps its name unless taken (then `Overview-<Feature>.md` from frontmatter `feature`, or `-2`); afterwards rewrite each overview entry to the new file name.
 - Keep the existing "second look" bullets (unstated requirements, split, unvalidated assumptions, technical vocabulary in business sections) and the optional `superpowers:brainstorming` hint, both placed before opening the gate.
@@ -108,6 +114,7 @@ git commit -m "feat(ticket-writer-detailed): run the review gate inline"
 ### Task 3: Remove `ticket-approval` and the writer agents, fix references
 
 **Files:**
+
 - Delete: `plugins/cr3w/skills/ticket-approval/`
 - Modify: `plugins/cr3w/agents.json` (remove the `cr3w-ticket-writer` and `cr3w-ticket-writer-detailed` entries)
 - Modify: `plugins/cr3w/skills/ticket-publisher/SKILL.md:22-29` (review-state bullets)
