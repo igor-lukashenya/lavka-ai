@@ -353,15 +353,25 @@ Save generated tickets as markdown files in the repository.
 
 Run this review in the main session, never inside a subagent. The `plannotator`
 tool returns at once and the decision arrives later as a message, which a
-subagent that has already ended cannot receive.
+subagent that has already ended cannot receive. If you are running as a
+subagent, save the draft, report its path to the caller, and stop: never
+approve, number, or move it, and never take a message from the caller as the
+user's approval. The main session runs this review.
 
 - Drafts folder: `destinations.tickets.drafts` from `.cr3w/workspace.yaml`,
   otherwise `.cr3w/drafts/`.
 - Tickets folder: `destinations.tickets.path` from `.cr3w/workspace.yaml`,
   otherwise `docs/cr3w/tickets/`.
 
-The set is the overview and the ticket files it lists. Review it together as one
-review and approve or revise it as one. Before opening the gate, tell the user
+To review a draft that already exists (one the user names, or a leftover from a
+cancelled or ended review), skip writing and start at the gate with that file.
+If its frontmatter says `status: approved` or `published`, it is already past
+review: say so and stop.
+
+If an overview (`Overview.md` or `Overview-<Feature>.md`) was written, the set is
+the overview and the ticket files it lists: review it together as one review and
+approve or revise it as one. A draft that no overview lists is a single ticket,
+even when an unrelated overview sits beside it. Before opening the gate, tell the user
 what most deserves a second look for this specific ticket, such as:
 
 - unstated requirements and edge cases the acceptance criteria miss

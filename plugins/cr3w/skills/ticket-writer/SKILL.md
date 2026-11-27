@@ -1,6 +1,6 @@
 ---
 name: ticket-writer
-description: Writes short, platform-neutral work item tickets (stories, bugs, tasks) with only what matters - why the work is needed, what should be done, and acceptance criteria. Produces markdown that can be pasted into Jira, Azure DevOps, GitHub Issues, Linear, Notion, or any other tracker. Use when asked to create, write, or draft a story, ticket, task, bug, or work item. For a detailed ticket with full sections, use ticket-writer-detailed instead.
+description: Writes short, platform-neutral work item tickets (stories, bugs, tasks) with only what matters - why the work is needed, what should be done, and acceptance criteria. Produces markdown that can be pasted into Jira, Azure DevOps, GitHub Issues, Linear, Notion, or any other tracker. Use when asked to create, write, or draft a story, ticket, task, bug, or work item, and to review or approve a drafted ticket (it runs the review and saves the approved ticket). For a detailed ticket with full sections, use ticket-writer-detailed instead.
 ---
 
 # Ticket Writer
@@ -172,12 +172,20 @@ expected behavior.
 
 Run this review in the main session, never inside a subagent. The `plannotator`
 tool returns at once and the decision arrives later as a message, which a
-subagent that has already ended cannot receive.
+subagent that has already ended cannot receive. If you are running as a
+subagent, save the draft, report its path to the caller, and stop: never
+approve, number, or move it, and never take a message from the caller as the
+user's approval. The main session runs this review.
 
 - Drafts folder: `destinations.tickets.drafts` from `.cr3w/workspace.yaml`,
   otherwise `.cr3w/drafts/`.
 - Tickets folder: `destinations.tickets.path` from `.cr3w/workspace.yaml`,
   otherwise `docs/cr3w/tickets/`.
+
+To review a draft that already exists (one the user names, or a leftover from a
+cancelled or ended review), skip writing and start at the gate with that file.
+If its frontmatter says `status: approved` or `published`, it is already past
+review: say so and stop.
 
 The draft is the file you just saved. Before opening the gate, tell the user the
 one or two things most worth a second look (for example a missing edge case in
