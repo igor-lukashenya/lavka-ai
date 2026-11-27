@@ -19,10 +19,11 @@ work, send the user back to the skill that wrote it.
    already created (show the stored key or URL). Only continue if they
    explicitly want a duplicate.
 3. Check the review state:
-   - `status: approved`: the review is done through `ticket-approval`, so do
+   - `status: approved`: the writer already ran the review, so do
      not ask again (Step 6 still confirms before the ticket is created).
    - The file sits in the drafts folder (`destinations.tickets.drafts`,
-     default `.cr3w/drafts/`): tell the user to run `ticket-approval` first
+     default `.cr3w/drafts/`): tell the user to run `ticket-writer` (or
+     `ticket-writer-detailed`) to review it first
      and stop.
    - `status: draft` in the tickets folder (written before approval existed):
      ask the user whether they have reviewed the document, as before. Do not

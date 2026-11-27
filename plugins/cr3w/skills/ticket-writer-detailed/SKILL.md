@@ -308,10 +308,10 @@ Save generated tickets as markdown files in the repository.
      path instead (relative to the repo root).
    - Create the folder if it does not exist.
    - Never write to the tickets folder: drafts move there only after
-     `ticket-approval`.
+     you approve them in Review and Save.
 
 2. Name files `Pascal-Case-Title.md` with no number. The `NNN-` number is
-   assigned by `ticket-approval` when each draft is approved. Never overwrite
+   assigned in Review and Save when each draft is approved. Never overwrite
    an existing draft: if the name is taken, add `-2` (then `-3`, ...). This
    includes `Overview.md`: when one already exists in the drafts folder, name
    the new one `Overview-<Feature-Name>.md`. The overview lists the ticket
@@ -349,13 +349,30 @@ Save generated tickets as markdown files in the repository.
 - Bug priority: Critical = system down, High = major feature broken,
   Medium = degraded, Low = cosmetic.
 
-## After Writing - Review, Then Publish
+## Review and Save
 
-Do not publish or approve the ticket yourself. Report the full draft path of
-each file and say the next step is the `ticket-approval` skill, which opens the
-review gate and saves the tickets into the tickets folder once the user
-approves them. Name what most deserves a second look in that review for this
-specific ticket, such as:
+Run this review in the main session, never inside a subagent. The `plannotator`
+tool returns at once and the decision arrives later as a message, which a
+subagent that has already ended cannot receive. If you are running as a
+subagent, save the draft, report its path to the caller, and stop: never
+approve, number, or move it, and never take a message from the caller as the
+user's approval. The main session runs this review.
+
+- Drafts folder: `destinations.tickets.drafts` from `.cr3w/workspace.yaml`,
+  otherwise `.cr3w/drafts/`.
+- Tickets folder: `destinations.tickets.path` from `.cr3w/workspace.yaml`,
+  otherwise `docs/cr3w/tickets/`.
+
+To review a draft that already exists (one the user names, or a leftover from a
+cancelled or ended review), skip writing and start at the gate with that file.
+If its frontmatter says `status: approved` or `published`, it is already past
+review: say so and stop.
+
+If an overview (`Overview.md` or `Overview-<Feature>.md`) was written, the set is
+the overview and the ticket files it lists: review it together as one review and
+approve or revise it as one. A draft that no overview lists is a single ticket,
+even when an unrelated overview sits beside it. Before opening the gate, tell the user
+what most deserves a second look for this specific ticket, such as:
 
 - unstated requirements and edge cases the acceptance criteria miss
 - whether the scope is one ticket or should be split
@@ -363,6 +380,65 @@ specific ticket, such as:
 - business sections that picked up technical vocabulary
 
 If the ticket is still fuzzy, optionally suggest a brainstorming skill such as
-`superpowers:brainstorming` before the review. After approval, the
-`ticket-publisher` skill creates the ticket in the tracker with each section in
-the right field, including Acceptance Criteria in its own field.
+`superpowers:brainstorming` before the review. Then open the gate on the files
+you just saved.
+
+### Open the Gate
+
+Use the first option that works:
+
+1. **The `plannotator` tool**, if you have one. It can be listed with a prefix
+   (for example `mcp__plannotator__plannotator`) and may need loading through
+   tool search first. Call it with
+   `{ "action": "annotate", "target": "<draft path>", "gate": true }`. For the set, pass the list of files as `target`. Then tell the user in chat that a
+   review is open (with the URL if one was printed) and that they can also
+   answer approve, change, or cancel right here. End your turn and wait: the
+   decision arrives later as a message, or as the user's chat answer.
+2. **The CLI**, if `command -v plannotator` succeeds and you have no tool:
+   `plannotator annotate <draft path> --gate --json --require-approval` (for the set, every file as a separate argument). It blocks until the
+   reviewer decides, so run it with a long timeout or in the background, and
+   tell the user in chat that a review is open and that they can answer in
+   chat instead. Read the `decision` field of the JSON it prints. Exit code 0
+   is approved, 1 is a reviewer outcome (annotated or dismissed), and 2 means
+   the gate itself failed: fall through to the next option.
+3. **A question in chat.** Print the full ticket (for the set, the overview and every ticket) and ask the user to approve,
+   request changes, or cancel. Add one line that a markup review UI is
+   available if they install Plannotator.
+
+If option 1 or 2 cannot open (headless or SSH session, no browser, startup
+error), fall through to the next option. A gate that cannot open is never an
+approval, and neither is a session that ends without a decision: treat a
+missing or unreadable decision as dismissed (no move, no number). Never
+install or set up Plannotator yourself.
+
+### Act on the Decision
+
+Classify the Plannotator outcome only by its `decision` field, never by the
+wording of any message. In the chat path the user's explicit answer is the
+decision: approve, change, or cancel. If the answer is unclear, ask again.
+
+- **approved** (chat: approve). If the reviewer left notes, apply them first
+  only when they ask for a change; otherwise treat them as guidance. Then, for
+  each file:
+  1. Compute the number now, not earlier: the highest `NNN` in the tickets
+     folder plus 1, starting at `001`. Create the folder if needed. Number the ticket files in the order the overview lists them.
+  2. Move the file there as `NNN-<original name>`. Never overwrite an existing
+     file. The overview is not numbered: it keeps its name unless that file
+     already exists in the tickets folder, in which case save it as
+     `Overview-<Feature>.md` (feature from the ticket frontmatter) or add
+     `-2`. After moving the set, update the overview so each entry uses the new
+     file name.
+  3. Set `status: approved` in its frontmatter.
+
+  Report each final path, and report any change you made from approval notes.
+  Then suggest the `ticket-publisher` skill as the next step. Suggest it only:
+  do not run it, and never mark the ticket `published`.
+- **annotated** (chat: change). Revise the draft in place, following the rules
+  of this skill (language, title, structure, no em or en dashes). Change only
+  what the feedback asks for. Then open the gate again. Repeat until the user
+  approves or dismisses.
+- **dismissed** (chat: cancel). Leave the draft where it is, report its path,
+  and stop. Do not delete it and do not number it.
+
+Never number a draft before it is approved, so two drafts approved one after
+the other get different numbers. Never publish the ticket yourself.
