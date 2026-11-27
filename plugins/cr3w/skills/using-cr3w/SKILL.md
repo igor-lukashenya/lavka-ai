@@ -26,7 +26,6 @@ Load these based on your current task:
 | `dotnet-testing` | Writing .NET tests (xUnit, NSubstitute, FluentAssertions) |
 | `ticket-writer` | Writing tickets (user stories, bugs, tasks) for any tracker - light by default: short why, expected changes, Acceptance Criteria |
 | `ticket-writer-detailed` | Writing a detailed, full-section ticket - only when the user explicitly asks for one |
-| `ticket-approval` | Reviewing and approving a drafted ticket before it is saved to the tickets folder (Plannotator when available) |
 | `ticket-publisher` | Creating a reviewed, drafted ticket in the project's tracker (Jira, Azure DevOps, GitHub, Linear) |
 | `workspace-integration` | Understanding multi-repo project structure and config |
 | `weekly-status` | Generating manager-facing weekly status reports |
@@ -39,10 +38,10 @@ plain markdown for any platform, and never invents a project name, project
 key, ticket ID, or sprint. Use `ticket-writer-detailed` only when the user asks
 for a detailed or full ticket (background, technical notes, notes, out of
 scope, complexity). Keep business tickets free of technical vocabulary, and
-end every ticket with Acceptance Criteria. Writers save drafts to a scratch
-folder (`.cr3w/drafts/`). `ticket-approval` then opens a review gate (Plannotator
-when available, a chat prompt otherwise) and saves the ticket into the tickets
-folder once approved. Last, `ticket-publisher` finds the tracker and an MCP
+end every ticket with Acceptance Criteria. Writers save a draft to a scratch
+folder (`.cr3w/drafts/`), then run the review themselves (Plannotator when
+available, a chat prompt otherwise) and save the ticket into the tickets folder
+once approved. Last, `ticket-publisher` finds the tracker and an MCP
 server or CLI for it and creates the ticket with each section in the matching
 field.
 

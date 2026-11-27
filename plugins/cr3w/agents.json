@@ -16,34 +16,6 @@
       ]
     },
     {
-      "name": "cr3w-ticket-writer",
-      "skill": "ticket-writer",
-      "tier": "cheap",
-      "description": "Writes short, platform-neutral work item tickets (stories, bugs, tasks) with why, what, and acceptance criteria. Use when asked to create, write, or draft a story, ticket, task, bug, or work item.",
-      "tools": [
-        "skill",
-        "read",
-        "write",
-        "bash",
-        "grep",
-        "glob"
-      ]
-    },
-    {
-      "name": "cr3w-ticket-writer-detailed",
-      "skill": "ticket-writer-detailed",
-      "tier": "cheap",
-      "description": "Writes a detailed, platform-neutral work item ticket with full sections. Use only when the user explicitly asks for a detailed, full, or comprehensive ticket.",
-      "tools": [
-        "skill",
-        "read",
-        "write",
-        "bash",
-        "grep",
-        "glob"
-      ]
-    },
-    {
       "name": "cr3w-ticket-publisher",
       "skill": "ticket-publisher",
       "tier": "cheap",
