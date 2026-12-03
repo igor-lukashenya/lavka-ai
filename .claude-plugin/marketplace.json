@@ -1,11 +1,11 @@
 {
-  "name": "cr3w",
+  "name": "lavka-ai",
   "owner": {
     "name": "Igor Lukashenya",
     "url": "https://github.com/igor-lukashenya"
   },
   "metadata": {
-    "description": "Igor Lukashenya's plugin marketplace for AI coding tools",
+    "description": "Lavka - Library of Agents, Vault & Kits for AI",
     "version": "3.0.0"
   },
   "plugins": [

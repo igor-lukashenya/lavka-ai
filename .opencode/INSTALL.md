@@ -1,9 +1,9 @@
-# Installing cr3w plugins for OpenCode
+# Installing Lavka plugins for OpenCode
 
 On OpenCode v2, skip this guide and install one plugin at a time:
 
 ```bash
-opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/cr3w'
+opencode plugin add 'github:igor-lukashenya/lavka-ai::path:plugins/cr3w'
 ```
 
 The rest of this guide covers the v1 git-backed loader.
@@ -19,7 +19,7 @@ Add the cr3w loader to the `plugin` array in your `opencode.json` (global at
 
 ```json
 {
-  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git"]
+  "plugin": ["@lavka-ai/toolkit@git+https://github.com/igor-lukashenya/lavka-ai.git"]
 }
 ```
 
@@ -73,7 +73,7 @@ pins the whole package to that commit:
 
 ```json
 {
-  "plugin": ["@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git#cr3w-v2.3.0"]
+  "plugin": ["@lavka-ai/toolkit@git+https://github.com/igor-lukashenya/lavka-ai.git#cr3w-v2.3.0"]
 }
 ```
 
@@ -92,14 +92,14 @@ not finding `git.exe`, cache path issues). If OpenCode cannot install the
 plugin, install it with system npm and point OpenCode at the local package:
 
 ```powershell
-npm install "@cr3w/toolkit@git+https://github.com/igor-lukashenya/cr3w.git" --prefix "$HOME\.config\opencode"
+npm install "@lavka-ai/toolkit@git+https://github.com/igor-lukashenya/lavka-ai.git" --prefix "$HOME\.config\opencode"
 ```
 
 Then reference the installed package in `opencode.json`:
 
 ```json
 {
-  "plugin": ["~/.config/opencode/node_modules/@cr3w/toolkit"]
+  "plugin": ["~/.config/opencode/node_modules/@lavka-ai/toolkit"]
 }
 ```
 

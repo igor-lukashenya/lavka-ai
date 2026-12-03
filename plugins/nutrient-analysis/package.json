@@ -1,5 +1,5 @@
 {
-  "name": "@cr3w/nutrient-analysis",
+  "name": "@lavka-ai/nutrient-analysis",
   "version": "0.1.0",
   "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
   "type": "module",

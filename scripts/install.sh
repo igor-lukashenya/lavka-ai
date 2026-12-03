@@ -19,11 +19,11 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MARKETPLACE_MANIFEST="$REPO_ROOT/.claude-plugin/marketplace.json"
 
-SSH_URL="git@github.com:igor-lukashenya/cr3w.git"
-HTTPS_URL="https://github.com/igor-lukashenya/cr3w.git"
+SSH_URL="git@github.com:igor-lukashenya/lavka-ai.git"
+HTTPS_URL="https://github.com/igor-lukashenya/lavka-ai.git"
 
 # Copilot only accepts the ssh:// URL form, not the scp-like git@host:path form.
-SSH_URL_SCHEME="ssh://git@github.com/igor-lukashenya/cr3w.git"
+SSH_URL_SCHEME="ssh://git@github.com/igor-lukashenya/lavka-ai.git"
 
 tools=()
 plugins=()
@@ -177,7 +177,7 @@ install_opencode() {
 install_pi() {
   command -v pi >/dev/null 2>&1 || { echo "  pi not installed, skipping"; return; }
   # Pi installs the whole repo as one package; skills and agents come with it.
-  if [ "$use_local" -eq 1 ]; then pi install "$REPO_ROOT"; else pi install "git:github.com/igor-lukashenya/cr3w"; fi
+  if [ "$use_local" -eq 1 ]; then pi install "$REPO_ROOT"; else pi install "git:github.com/igor-lukashenya/lavka-ai"; fi
 }
 
 for tool in "${tools[@]}"; do

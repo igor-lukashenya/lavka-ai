@@ -1,15 +1,16 @@
-# cr3w
+# Lavka
 
-A plugin marketplace for AI coding tools. Each plugin is a portable library of
+Lavka - Library of Agents, Vault & Kits for AI. A plugin marketplace for AI
+coding tools. Each plugin is a portable library of
 skills that installs from this repo into Claude Code, Copilot CLI, Codex,
-Cursor, opencode, and Pi.dev. Quickest start: `npx skills add igor-lukashenya/cr3w`
+Cursor, opencode, and Pi.dev. Quickest start: `npx skills add igor-lukashenya/lavka-ai`
 (see [Installation](#installation)).
 
 ## Plugins
 
 | Plugin | What it is | Install |
 |--------|-----------|---------|
-| `cr3w` | General-purpose toolkit: CQRS .NET, service-layer .NET, React, Angular, xUnit testing, ticket writing, weekly status | `/plugin install cr3w@cr3w` |
+| `cr3w` | General-purpose toolkit: CQRS .NET, service-layer .NET, React, Angular, xUnit testing, ticket writing, weekly status | `/plugin install cr3w@lavka-ai` |
 | `nutrient-analysis` | Project skills for Nutrient Analysis (search index, domain conventions) | `/plugin install nutrient-analysis@cr3w` |
 
 Run `make list` for the live catalog, or `make list PLUGIN=<name>` for that
@@ -38,8 +39,8 @@ all generated from each plugin's `plugin.json` - see
 ### Quick install (npx skills)
 
 ```bash
-npx skills add igor-lukashenya/cr3w                      # every skill
-npx skills add igor-lukashenya/cr3w --skill ticket-writer  # one skill
+npx skills add igor-lukashenya/lavka-ai                      # every skill
+npx skills add igor-lukashenya/lavka-ai --skill ticket-writer  # one skill
 ```
 
 This installs the skills only, with no agents and no per-client plugin shims.
@@ -52,8 +53,8 @@ Clone the repo once, then let the script register the marketplace and install
 the plugins into every AI tool it finds:
 
 ```bash
-git clone https://github.com/igor-lukashenya/cr3w.git
-cd cr3w
+git clone https://github.com/igor-lukashenya/lavka-ai.git
+cd lavka-ai
 ./scripts/install.sh                      # every plugin, every detected tool
 ./scripts/install.sh cr3w                 # just the toolkit
 ./scripts/install.sh --tool claude cr3w   # one tool
@@ -74,8 +75,8 @@ than re-added, and an already-installed plugin is left alone.
 Clone over SSH and pass `--ssh`:
 
 ```bash
-git clone git@github.com:igor-lukashenya/cr3w.git
-cd cr3w
+git clone git@github.com:igor-lukashenya/lavka-ai.git
+cd lavka-ai
 ./scripts/install.sh --ssh
 ```
 
@@ -91,12 +92,12 @@ Add the marketplace once, then install the plugins you want. Both `claude` and
 #### Claude Code
 
 ```bash
-claude plugin marketplace add https://github.com/igor-lukashenya/cr3w.git
-claude plugin install cr3w@cr3w
+claude plugin marketplace add https://github.com/igor-lukashenya/lavka-ai.git
+claude plugin install cr3w@lavka-ai
 claude plugin install nutrient-analysis@cr3w
 ```
 
-SSH: `claude plugin marketplace add git@github.com:igor-lukashenya/cr3w.git`
+SSH: `claude plugin marketplace add git@github.com:igor-lukashenya/lavka-ai.git`
 
 The same works in-session as `/plugin marketplace add` and `/plugin install`.
 For a large marketplace, `--sparse .claude-plugin plugins` limits the checkout.
@@ -104,17 +105,17 @@ For a large marketplace, `--sparse .claude-plugin plugins` limits the checkout.
 #### Copilot CLI
 
 ```bash
-copilot plugin marketplace add https://github.com/igor-lukashenya/cr3w.git
-copilot plugin install cr3w@cr3w
+copilot plugin marketplace add https://github.com/igor-lukashenya/lavka-ai.git
+copilot plugin install cr3w@lavka-ai
 ```
 
-SSH: `copilot plugin marketplace add ssh://git@github.com/igor-lukashenya/cr3w.git`.
+SSH: `copilot plugin marketplace add ssh://git@github.com/igor-lukashenya/lavka-ai.git`.
 Copilot needs the `ssh://` URL form rather than the `git@host:path` form.
 
 #### Codex CLI
 
 ```bash
-codex plugin marketplace add igor-lukashenya/cr3w
+codex plugin marketplace add igor-lukashenya/lavka-ai
 codex plugin install cr3w
 ```
 
@@ -124,7 +125,7 @@ Or run `/plugins`, search for the plugin, and select Install.
 
 Run `/add-plugin` and search for the plugin name. On Teams/Enterprise, add it
 under **Dashboard -> Settings -> Plugins -> Team Marketplaces -> Import** by
-pasting `https://github.com/igor-lukashenya/cr3w`.
+pasting `https://github.com/igor-lukashenya/lavka-ai`.
 
 #### opencode
 
@@ -132,13 +133,13 @@ opencode v2 installs plugins as packages. Each plugin in this repo is one, so
 select it with the `::path:` subdirectory selector:
 
 ```bash
-opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/cr3w'
-opencode plugin add 'github:igor-lukashenya/cr3w::path:plugins/nutrient-analysis'
+opencode plugin add 'github:igor-lukashenya/lavka-ai::path:plugins/cr3w'
+opencode plugin add 'github:igor-lukashenya/lavka-ai::path:plugins/nutrient-analysis'
 ```
 
 Add `#<tag>` before `::path:` to pin a release, for example
-`github:igor-lukashenya/cr3w#cr3w-v3.0.0::path:plugins/cr3w`. For SSH, use
-`git+ssh://git@github.com/igor-lukashenya/cr3w.git#main::path:plugins/cr3w`.
+`github:igor-lukashenya/lavka-ai#cr3w-v3.0.0::path:plugins/cr3w`. For SSH, use
+`git+ssh://git@github.com/igor-lukashenya/lavka-ai.git#main::path:plugins/cr3w`.
 
 Each plugin registers its skills and injects its `using-*` bootstrap into the
 session context. Use `opencode plugin list`, `update`, and `remove` to manage
@@ -151,7 +152,7 @@ plugins with `CR3W_PLUGINS`.
 #### Pi.dev
 
 ```bash
-pi install git:github.com/igor-lukashenya/cr3w
+pi install git:github.com/igor-lukashenya/lavka-ai
 ```
 
 Pi has no per-plugin selection, so it loads the skills of every plugin in the
@@ -160,8 +161,8 @@ repo from the package's `pi.skills` entry.
 ### Updating
 
 ```bash
-claude plugin marketplace update cr3w && claude plugin update cr3w
-copilot plugin marketplace update cr3w && copilot plugin update cr3w
+claude plugin marketplace update lavka-ai && claude plugin update cr3w
+copilot plugin marketplace update lavka-ai && copilot plugin update cr3w
 ```
 
 Or just re-run `./scripts/install.sh`. If you used npx, run `npx skills update`.
@@ -219,7 +220,7 @@ plugin.
 ## Repository layout
 
 ```text
-cr3w/
+lavka-ai/
 ├── catalog.json                       # catalog identity + externally hosted plugins
 ├── agent-targets.json                 # tier -> model mapping per client
 ├── plugins/<name>/
@@ -231,7 +232,7 @@ cr3w/
 ├── .claude-plugin/marketplace.json    # generated (Claude Code, Copilot CLI)
 ├── .cursor-plugin/marketplace.json    # generated
 ├── .agents/plugins/marketplace.json   # generated (Codex)
-├── .opencode/plugins/cr3w.js          # opencode v1 loader, reads CR3W_PLUGINS
+├── .opencode/plugins/lavka-ai.js          # opencode v1 loader, reads CR3W_PLUGINS
 └── scripts/                           # validator, generators, scaffolder, bump, list, install
 ```
 

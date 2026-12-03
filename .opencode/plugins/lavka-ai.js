@@ -1,5 +1,5 @@
 /**
- * cr3w marketplace plugin for OpenCode.ai
+ * Lavka marketplace plugin for OpenCode.ai
  *
  * OpenCode installs this repo as a single git-backed package, so unlike the
  * marketplace clients it cannot install one plugin out of the monorepo. This
