@@ -97,7 +97,7 @@ for (const { rel, manifest } of plugins) {
   // package.json and an entry module. `opencode plugin add
   // 'github:<owner>/<repo>::path:plugins/<name>'` then installs just this one.
   record(`${rel}/package.json`, {
-    name: `@cr3w/${manifest.name}`,
+    name: `@lavka-ai/${manifest.name}`,
     version: manifest.version,
     description: manifest.description,
     type: 'module',

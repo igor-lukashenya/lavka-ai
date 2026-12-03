@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the cr3w marketplace.
+ * shared helpers for the Lavka marketplace.
  *
  * The repo root is a marketplace, not a plugin: every plugin is a directory
  * under `plugins/` rooted at its own `plugin.json`, as Agent Plugins 1.0.0

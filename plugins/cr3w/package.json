@@ -1,5 +1,5 @@
 {
-  "name": "@cr3w/cr3w",
+  "name": "@lavka-ai/cr3w",
   "version": "3.6.0",
   "description": "Domain-specific development toolkit: CQRS, React, Angular, .NET testing patterns and project workflows",
   "type": "module",

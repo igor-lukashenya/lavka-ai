@@ -1,9 +1,9 @@
 {
-  "name": "@cr3w/toolkit",
+  "name": "@lavka-ai/toolkit",
   "version": "3.0.0",
-  "description": "cr3w marketplace - plugins of portable domain skills for AI coding tools (Claude Code, Copilot CLI, Codex, Cursor, opencode, Pi.dev)",
+  "description": "Lavka - Library of Agents, Vault & Kits for AI (portable skills, agents and kits for Claude Code, Copilot CLI, Codex, Cursor, opencode, Pi.dev)",
   "type": "module",
-  "main": ".opencode/plugins/cr3w.js",
+  "main": ".opencode/plugins/lavka-ai.js",
   "pi": {
     "skills": [
       "./plugins/cr3w/skills",

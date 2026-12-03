@@ -1,6 +1,6 @@
-# cr3w Marketplace
+# Lavka Marketplace
 
-cr3w (read as "crew") is a **plugin marketplace** for AI coding tools. The repo
+Lavka (Library of Agents, Vault & Kits for AI) is a **plugin marketplace** for AI coding tools. The repo
 root is a catalog, not a plugin. Each plugin under `plugins/<name>/` is an
 [Agent Plugins 1.0.0](https://github.com/agentplugins/agent-plugins-spec)
 package - a `plugin.json` at the plugin root plus **skills** (reusable
@@ -18,7 +18,7 @@ Cursor, opencode, and Pi.dev.
 ## Repository Structure
 
 ```text
-cr3w/
+lavka-ai/
 ├── catalog.json                       # catalog identity + externally hosted plugins
 ├── agent-targets.json                 # tier -> model mapping per client
 ├── plugins/                           # one directory per plugin
