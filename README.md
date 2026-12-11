@@ -49,8 +49,31 @@ Use the full install below for those. A private repo needs git credentials
 
 ### Full install (plugins and agents)
 
-Clone the repo once, then let the script register the marketplace and install
-the plugins into every AI tool it finds:
+One command, no clone. It registers the marketplace and installs the plugins
+into every AI tool it finds:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh
+```
+
+Pass options after `sh -s --`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh -s -- cr3w                 # just the toolkit
+curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh -s -- --tool claude cr3w   # one tool
+curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh -s -- --ssh                # fetch over SSH
+curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh -s -- --list               # what is available
+```
+
+It needs `bash`, `node`, `curl`, and `tar`. It downloads the repo into a
+temporary folder, runs `scripts/install.sh`, and removes the folder. Set
+`LAVKA_REF=<branch-or-tag>` before `sh` to install from a branch or a release
+tag, for example `curl ... | LAVKA_REF=cr3w-v3.6.0 sh`.
+
+#### From a clone
+
+Contributors, or anyone who wants `--local`, can run the same script from a
+clone:
 
 ```bash
 git clone https://github.com/igor-lukashenya/lavka-ai.git

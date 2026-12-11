@@ -10,6 +10,9 @@
 #   ./scripts/install.sh --ssh cr3w           # clone over SSH instead of HTTPS
 #   ./scripts/install.sh --list
 #
+# Without a clone, the root install.sh runs this script for you:
+#   curl -fsSL https://raw.githubusercontent.com/igor-lukashenya/lavka-ai/main/install.sh | sh
+#
 # Clients clone the marketplace over HTTPS by default. --ssh clones over SSH,
 # which suits a private repo as long as `ssh -T git@github.com` authenticates.
 # --https is accepted and is the same as the default.
