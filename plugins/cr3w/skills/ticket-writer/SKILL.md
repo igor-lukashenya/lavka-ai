@@ -146,6 +146,9 @@ expected behavior.
 | L | 1-3 days | Consider splitting |
 | XL | 3+ days | Propose splitting into smaller tickets before writing |
 
+As a subagent, do not stop to propose a split: write the ticket and report the
+proposed split as an assumption.
+
 ## Output - Save to Repository
 
 1. Output path: the drafts folder, `destinations.tickets.drafts` from

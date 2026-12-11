@@ -290,10 +290,12 @@ An agent with no `tools` list inherits every tool the client offers, which a
 skill needs when it calls an MCP server (for example the ticket publisher).
 In Pi, such agents reach MCP servers only when launched with `async: true`.
 
-Copilot gives user-level agents precedence over plugin agents, so a file of the
-same name in `~/.copilot/agents/` hides the plugin's agent. Older versions of
-`scripts/install.sh` copied agents there; the script now warns about such
-files and leaves them for you to delete.
+Copilot namespaces plugin agents by plugin, for example
+`cr3w:cr3w-ticket-writer`. Older versions of `scripts/install.sh` also copied
+the agents into `~/.copilot/agents/`, where they show up as stale,
+un-namespaced duplicates (`cr3w-ticket-writer`) with old models and
+instructions. The script now warns about such files and leaves them for you to
+delete.
 
 ### Ticket agents
 
@@ -320,7 +322,7 @@ use a different model on your own machine, use the client's own mechanism:
 | Client | Local override |
 |---|---|
 | Claude Code | an agent of the same name in `~/.claude/agents/` (replaces the whole agent) |
-| Copilot CLI | an agent of the same name in `~/.copilot/agents/` (replaces the whole agent) |
+| Copilot CLI | `/subagents` sets a model per subagent (`subagents.agents.<name>` in Copilot config) |
 | opencode | `"agents": { "<name>": { "model": "provider/model" } }` in `opencode.json` |
 | Codex, Cursor | edit the copied file; re-running `scripts/install.sh` overwrites it |
 

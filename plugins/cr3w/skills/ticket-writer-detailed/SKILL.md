@@ -347,8 +347,11 @@ Save generated tickets as markdown files in the repository.
 ## Guidelines
 
 - Write the ticket so someone outside the conversation can act on it.
-- Prefer asking one clarifying question over inventing a requirement.
+- Prefer asking one clarifying question over inventing a requirement. As a
+  subagent, do not ask: state the assumption in your report instead.
 - If a story comes out XL, propose a split into smaller tickets before writing.
+  As a subagent, write it as one ticket and report the proposed split as an
+  assumption.
 - Reference existing tickets and `.cr3w/context.md` notes for continuity.
 - Bug priority: Critical = system down, High = major feature broken,
   Medium = degraded, Low = cosmetic.
