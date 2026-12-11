@@ -1,7 +1,7 @@
 ---
 name: cr3w-ticket-writer-detailed
 description: "Drafts a detailed, platform-neutral ticket with full sections and saves it to the drafts folder, then returns the draft path and any assumptions so the main session can run the review. Use only when the user asks for a detailed, full, or comprehensive ticket."
-model: claude-opus-4.5
+model: claude-opus-5.5
 tools: ["read", "edit", "execute", "search"]
 ---
 
@@ -18,5 +18,5 @@ Do the work defined by the `ticket-writer-detailed` skill.
 3. Report back what you produced, including the path of any file you wrote.
 
 This agent runs on the `frontier` model tier, which target
-`copilot` maps to `claude-opus-4.5`. Change the mapping in
+`copilot` maps to `claude-opus-5.5`. Change the mapping in
 `agent-targets.json`, not in this file.
