@@ -1,4 +1,4 @@
-.PHONY: help validate agents agents-check manifests manifests-check check lint lint-fix install install-plugins list new-plugin bump
+.PHONY: help validate agents agents-check manifests manifests-check check lint lint-fix install install-plugins list new-plugin bump test-install
 
 # Show the available targets
 help:
@@ -23,7 +23,10 @@ manifests-check: ## Fail if the generated manifests are out of date
 	node scripts/generate-manifests.mjs --check
 
 # Validate, verify nothing generated has drifted, then lint markdown
-check: validate manifests-check agents-check lint ## Run every check
+check: validate manifests-check agents-check lint test-install ## Run every check
+
+test-install: ## Test the curl bootstrap installer (install.sh)
+	bash scripts/test-bootstrap.sh
 
 lint: ## Lint all markdown files
 	npx markdownlint-cli2 "**/*.md" "#node_modules"
