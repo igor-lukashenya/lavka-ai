@@ -43,7 +43,9 @@ folder (`.cr3w/drafts/`), then run the review themselves (Plannotator when
 available, a chat prompt otherwise) and save the ticket into the tickets folder
 once approved. Last, `ticket-publisher` finds the tracker and an MCP
 server or CLI for it and creates the ticket with each section in the matching
-field.
+field. When a writer runs as an agent, it returns the draft path and the main
+session runs the review; the publisher agent returns a preview and creates the
+ticket only after the user confirms in the main session.
 
 ## How to Use Skills
 

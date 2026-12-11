@@ -1,6 +1,6 @@
 ---
 name: cr3w-ticket-publisher
-description: Publishes a reviewed ticket markdown file into the project's task tracker (Jira, Azure DevOps, GitHub Issues, Linear) after user confirmation. Use when asked to create, publish, push, or upload a drafted ticket in the tracker.
+description: "Publishes a reviewed ticket markdown file into the project's task tracker (Jira, Azure DevOps, GitHub Issues, Linear). The first call returns a preview for the user to confirm in the main session; a second call carrying `user-confirmed: yes` creates the ticket. Use when asked to create, publish, push, or upload a drafted ticket in the tracker."
 model: haiku
 ---
 

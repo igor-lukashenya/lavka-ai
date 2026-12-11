@@ -1,7 +1,7 @@
 ---
 name: cr3w-weekly-status
 description: "Generates manager-facing weekly status reports for a project. Accepts Jira/Azure DevOps exports or a pasted story list, supplements with git activity, and saves a polished non-technical report. Use when asked to generate a weekly report, weekly status, or manager update."
-model: claude-sonnet-4.5
+model: claude-sonnet-5.5
 tools: ["read", "edit", "execute", "search"]
 ---
 
@@ -18,5 +18,5 @@ Do the work defined by the `weekly-status` skill.
 3. Report back what you produced, including the path of any file you wrote.
 
 This agent runs on the `balanced` model tier, which target
-`copilot` maps to `claude-sonnet-4.5`. Change the mapping in
+`copilot` maps to `claude-sonnet-5.5`. Change the mapping in
 `agent-targets.json`, not in this file.

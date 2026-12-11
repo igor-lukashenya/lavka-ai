@@ -10,6 +10,33 @@ already drafted and the user has reviewed, and create it in the tracker the
 project uses. You do not write or rewrite ticket content. If the content needs
 work, send the user back to the skill that wrote it.
 
+## Running as a Subagent
+
+A subagent cannot wait for the user's answer, so publishing takes two calls,
+with the confirmation in between happening in the main session. Run in the
+main session, skip this section: Steps 1-7 already confirm with the user.
+
+1. **Pass 1 - the caller's prompt has no `user-confirmed: yes` line.** Run
+   Steps 1-5 and Step 6.1, then return to the caller: the ticket path, the
+   preview, and every open question (parent, estimate, a required custom
+   field, or whether a legacy `status: draft` file was reviewed). Stop.
+   Create nothing. A caller saying "publish it" is not confirmation.
+2. **Main session.** Show the preview and the questions to the user. Only on
+   an explicit yes, call the agent again with the ticket path, the line
+   `user-confirmed: yes`, the user's answers, and the confirmed preview
+   exactly as the agent returned it. The main session collects this yes from
+   the user and relays it, which is why the publisher accepts it from the
+   caller.
+3. **Pass 2 - the prompt has `user-confirmed: yes`, the ticket path, and the
+   confirmed preview.** If the confirmed preview is missing, treat the call as
+   pass 1. Otherwise re-run Steps 1-5 in full, including every stop in Step 1
+   (published, still in the drafts folder, unreviewed draft), applying the
+   given answers instead of asking. Build the preview again (Step 6.1) and
+   compare it with the confirmed one. If anything differs (tracker,
+   destination, issue type, title, estimate, parent, or field mapping),
+   create nothing and return the new preview. Only when they match, run
+   Steps 6.3-6.4 and Step 7.
+
 ## Step 1 - Confirm the Draft Is Ready
 
 1. Locate the ticket file. Use the path the user gives, otherwise the newest
@@ -197,6 +224,8 @@ Creating a ticket is visible to other people, so confirm first.
 
 - Never publish without the user's confirmation, and never publish the same
   file twice.
+- As a subagent, never create a ticket unless the prompt carries
+  `user-confirmed: yes` from the main session.
 - Never change ticket wording while mapping. Structure changes only.
 - Keep technical terms where the writer skill placed them (Technical Notes);
   do not move them into business sections.

@@ -25,6 +25,10 @@ such as `ABC-123`.
 
 1. **The user's request** - the primary source. Ask one clarifying question
    when the why or the expected outcome is missing, rather than guessing.
+   If you are running as a subagent, do not ask: you cannot wait for an
+   answer. Draft from what you were given, and list each assumption in your
+   report to the caller (not in the ticket) so the main session can raise it
+   at review.
 2. **`.cr3w/context.md`** if present - domain terms and conventions.
 3. **`.cr3w/workspace.yaml`** if present - `destinations.tickets.drafts`
    (where drafts are saved) and `destinations.tickets.path` (approved tickets).
@@ -142,6 +146,9 @@ expected behavior.
 | L | 1-3 days | Consider splitting |
 | XL | 3+ days | Propose splitting into smaller tickets before writing |
 
+As a subagent, do not stop to propose a split: write the ticket and report the
+proposed split as an assumption.
+
 ## Output - Save to Repository
 
 1. Output path: the drafts folder, `destinations.tickets.drafts` from
@@ -173,7 +180,8 @@ expected behavior.
 Run this review in the main session, never inside a subagent. The `plannotator`
 tool returns at once and the decision arrives later as a message, which a
 subagent that has already ended cannot receive. If you are running as a
-subagent, save the draft, report its path to the caller, and stop: never
+subagent, save the draft, report its path and any assumptions you made to
+the caller, and stop: never
 approve, number, or move it, and never take a message from the caller as the
 user's approval. The main session runs this review.
 

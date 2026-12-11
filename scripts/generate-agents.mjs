@@ -71,7 +71,7 @@ const formats = {
   claude: ({ agent, model, tools, text }) => [
     '---',
     `name: ${agent.name}`,
-    `description: ${agent.description}`,
+    `description: ${q(agent.description)}`,
     `model: ${model}`,
     ...(tools ? [`tools: ${tools.join(', ')}`] : []),
     '---',

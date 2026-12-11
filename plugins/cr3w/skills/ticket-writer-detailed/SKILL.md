@@ -28,6 +28,10 @@ Before writing, gather context from whatever is available:
 1. **The user's request** - the primary source. Ask for missing essentials
    (who the user is, what problem is being solved, what "done" looks like)
    rather than guessing.
+   If you are running as a subagent, do not ask: you cannot wait for an
+   answer. Draft from what you were given, and list each assumption in your
+   report to the caller (not in the ticket) so the main session can raise it
+   at review.
 2. **`.cr3w/context.md`** if present - domain knowledge, architecture patterns,
    naming and formatting conventions.
 3. **`.cr3w/workspace.yaml`** if present - repos, tech stacks, shared
@@ -343,8 +347,11 @@ Save generated tickets as markdown files in the repository.
 ## Guidelines
 
 - Write the ticket so someone outside the conversation can act on it.
-- Prefer asking one clarifying question over inventing a requirement.
+- Prefer asking one clarifying question over inventing a requirement. As a
+  subagent, do not ask: state the assumption in your report instead.
 - If a story comes out XL, propose a split into smaller tickets before writing.
+  As a subagent, write it as one ticket and report the proposed split as an
+  assumption.
 - Reference existing tickets and `.cr3w/context.md` notes for continuity.
 - Bug priority: Critical = system down, High = major feature broken,
   Medium = degraded, Low = cosmetic.
@@ -354,7 +361,8 @@ Save generated tickets as markdown files in the repository.
 Run this review in the main session, never inside a subagent. The `plannotator`
 tool returns at once and the decision arrives later as a message, which a
 subagent that has already ended cannot receive. If you are running as a
-subagent, save the draft, report its path to the caller, and stop: never
+subagent, save the draft, report its path and any assumptions you made to
+the caller, and stop: never
 approve, number, or move it, and never take a message from the caller as the
 user's approval. The main session runs this review.
 

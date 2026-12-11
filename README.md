@@ -281,7 +281,7 @@ To run an agent on a different model, edit one mapping entry and run
 |---|---|---|
 | Claude Code | `agents/*.md` | plugin install |
 | Pi.dev | `dev.pi/agents/*.md` | `pi.subagents.agents` in the root `package.json` (generated); needs `pi-subagents` |
-| Copilot CLI | `com.github.copilot/agents/*.agent.md` | `scripts/install.sh` copies to `~/.copilot/agents` |
+| Copilot CLI | `com.github.copilot/agents/*.agent.md` | plugin install (Agent Plugins 1.0 location); `model` is honored |
 | Cursor | `com.cursor/agents/*.md` | `scripts/install.sh` copies to `~/.cursor/agents` |
 | opencode | `opencode/agents/*.md` | `scripts/install.sh` copies to `~/.config/opencode/agents` |
 | Codex | `com.openai.codex/agents/*.toml` | `scripts/install.sh` copies to `~/.codex/agents` |
@@ -289,6 +289,42 @@ To run an agent on a different model, edit one mapping entry and run
 An agent with no `tools` list inherits every tool the client offers, which a
 skill needs when it calls an MCP server (for example the ticket publisher).
 In Pi, such agents reach MCP servers only when launched with `async: true`.
+
+Copilot namespaces plugin agents by plugin, for example
+`cr3w:cr3w-ticket-writer`. Older versions of `scripts/install.sh` also copied
+the agents into `~/.copilot/agents/`, where they show up as stale,
+un-namespaced duplicates (`cr3w-ticket-writer`) with old models and
+instructions. The script now warns about such files and leaves them for you to
+delete.
+
+### Ticket agents
+
+The ticket flow is generate, approve, publish, each step on a model priced for
+it:
+
+| Agent | Tier | Claude Code |
+|---|---|---|
+| `cr3w-ticket-writer` | `balanced` | sonnet |
+| `cr3w-ticket-writer-detailed` | `frontier` | opus |
+| `cr3w-ticket-publisher` | `cheap` | haiku |
+
+A writer agent saves the draft and returns its path and any assumptions; the
+main session then runs the review and, on approval, numbers and files the
+ticket. The publisher agent runs twice: the first call returns a preview, the
+main session asks the user, and only a second call carrying
+`user-confirmed: yes` creates the ticket.
+
+### Overriding a model locally
+
+The repo's mapping is the default for everyone who installs the plugin. To
+use a different model on your own machine, use the client's own mechanism:
+
+| Client | Local override |
+|---|---|
+| Claude Code | an agent of the same name in `~/.claude/agents/` (replaces the whole agent) |
+| Copilot CLI | `/subagents` sets a model per subagent (`subagents.agents.<name>` in Copilot config) |
+| opencode | `"agents": { "<name>": { "model": "provider/model" } }` in `opencode.json` |
+| Codex, Cursor | edit the copied file; re-running `scripts/install.sh` overwrites it |
 
 ### Adding a client
 
@@ -304,7 +340,7 @@ different `models` map - no agent definition changes:
       "format": "copilot",
       "output": "./com.github.copilot/agents",
       "ext": ".agent.md",
-      "models": { "cheap": "claude-haiku-4.5", "balanced": "claude-sonnet-4.5", "frontier": "claude-opus-4.5" },
+      "models": { "cheap": "claude-haiku-4.5", "balanced": "claude-sonnet-5.5", "frontier": "claude-opus-5.5" },
       "tools": { "skill": null, "read": "read", "write": "edit", "bash": "execute" }
     }
   }

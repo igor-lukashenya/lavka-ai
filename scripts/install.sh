@@ -136,12 +136,28 @@ install_copilot() {
   for plugin in "${plugins[@]}"; do
     copilot plugin install "$plugin@$marketplace_name"
   done
-  copy_agents com.github.copilot "$HOME/.copilot/agents"
+  # The Copilot plugin install carries com.github.copilot/agents/ (as
+  # <plugin>:<agent>), so nothing is copied. Copies an older version of this
+  # script left in ~/.copilot/agents/ are stale duplicates, so point them out.
+  warn_stale_agents com.github.copilot "$HOME/.copilot/agents"
+}
+
+# Warns about user-level agent files that duplicate a plugin's generated agents.
+# Never deletes them: the user decides.
+warn_stale_agents() {
+  local source_dir="$1" dest="$2" plugin file
+  for plugin in "${plugins[@]}"; do
+    for file in "$REPO_ROOT/plugins/$plugin/$source_dir/agents"/*; do
+      [ -f "$file" ] || continue
+      [ -f "$dest/$(basename "$file")" ] || continue
+      echo "  warning: $dest/$(basename "$file") is a stale copy of the $plugin plugin's agent; delete it"
+    done
+  done
 }
 
 # Copies a plugin's generated agent files (agent-targets.json `output`) into a
 # client's user-level agent directory. Used for clients whose plugin install
-# does not carry agents. Existing files of the same name are overwritten.
+# does not carry agents (Codex, Cursor, opencode). Existing files of the same name are overwritten.
 copy_agents() {
   local source_dir="$1" dest="$2" copied=0 plugin dir
   for plugin in "${plugins[@]}"; do
