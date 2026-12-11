@@ -26,6 +26,9 @@ Part of the [cr3w marketplace](https://github.com/igor-lukashenya/cr3w).
 | Agent | Delegates to | Tier |
 |-------|--------------|------|
 | `cr3w-weekly-status` | `weekly-status` skill | `balanced` |
+| `cr3w-ticket-writer` | `ticket-writer` skill | `balanced` |
+| `cr3w-ticket-writer-detailed` | `ticket-writer-detailed` skill | `frontier` |
+| `cr3w-ticket-publisher` | `ticket-publisher` skill | `cheap` |
 
 ## Install
 
