@@ -1,6 +1,6 @@
 ---
 name: cr3w-weekly-status
-description: Generates manager-facing weekly status reports for a project. Accepts Jira/Azure DevOps exports or a pasted story list, supplements with git activity, and saves a polished non-technical report. Use when asked to generate a weekly report, weekly status, or manager update.
+description: "Generates manager-facing weekly status reports for a project. Accepts Jira/Azure DevOps exports or a pasted story list, supplements with git activity, and saves a polished non-technical report. Use when asked to generate a weekly report, weekly status, or manager update."
 model: sonnet
 tools: Skill, Read, Write, Bash, Grep, Glob
 ---

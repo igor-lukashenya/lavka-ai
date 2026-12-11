@@ -1,6 +1,6 @@
 ---
 name: cr3w-ticket-writer
-description: Drafts a short, platform-neutral ticket (story, bug, or task) and saves it to the drafts folder, then returns the draft path and any assumptions so the main session can run the review. Use for ordinary requests to create, write, or draft a ticket.
+description: "Drafts a short, platform-neutral ticket (story, bug, or task) and saves it to the drafts folder, then returns the draft path and any assumptions so the main session can run the review. Use for ordinary requests to create, write, or draft a ticket."
 model: sonnet
 tools: Skill, Read, Write, Edit, Bash, Grep, Glob
 ---

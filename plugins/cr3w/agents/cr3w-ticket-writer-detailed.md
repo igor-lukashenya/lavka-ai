@@ -1,6 +1,6 @@
 ---
 name: cr3w-ticket-writer-detailed
-description: Drafts a detailed, platform-neutral ticket with full sections and saves it to the drafts folder, then returns the draft path and any assumptions so the main session can run the review. Use only when the user asks for a detailed, full, or comprehensive ticket.
+description: "Drafts a detailed, platform-neutral ticket with full sections and saves it to the drafts folder, then returns the draft path and any assumptions so the main session can run the review. Use only when the user asks for a detailed, full, or comprehensive ticket."
 model: opus
 tools: Skill, Read, Write, Edit, Bash, Grep, Glob
 ---
