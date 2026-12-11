@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Tests the root install.sh (the curl one-liner bootstrap) under dash, a
-# strict POSIX sh. Runs against a `git archive` of HEAD via LAVKA_ARCHIVE, so
-# it needs no network; the bad-ref case is skipped when GitHub is unreachable.
+# strict POSIX sh (or sh when dash is not installed). Runs against a
+# `git archive` of HEAD via LAVKA_ARCHIVE, so it needs no network; the bad-ref
+# case is skipped when GitHub is unreachable.
 #
 #   bash scripts/test-bootstrap.sh     # or: make test-install
 
@@ -10,8 +11,13 @@ set -u
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BOOTSTRAP="$REPO_ROOT/install.sh"
+# dash is the strictest common POSIX sh; fall back to sh where it is absent
+# (macOS ships without dash), so `make check` still runs there.
 DASH="$(command -v dash || true)"
-[ -n "$DASH" ] || { echo "dash is required to run these tests" >&2; exit 1; }
+if [ -z "$DASH" ]; then
+  DASH="$(command -v sh)"
+  echo "note: dash not found, testing with $DASH instead" >&2
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
