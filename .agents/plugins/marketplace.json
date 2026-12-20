@@ -16,19 +16,6 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools"
-    },
-    {
-      "name": "nutrient-analysis",
-      "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
-      "source": {
-        "source": "url",
-        "url": "./plugins/nutrient-analysis"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Project Skills"
     }
   ]
 }
