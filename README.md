@@ -11,12 +11,11 @@ Cursor, opencode, and Pi.dev. Quickest start: `npx skills add igor-lukashenya/la
 | Plugin | What it is | Install |
 |--------|-----------|---------|
 | `cr3w` | General-purpose toolkit: CQRS .NET, service-layer .NET, React, Angular, xUnit testing, ticket writing, weekly status | `/plugin install cr3w@lavka-ai` |
-| `nutrient-analysis` | Project skills for Nutrient Analysis (search index, domain conventions) | `/plugin install nutrient-analysis@cr3w` |
 
 Run `make list` for the live catalog, or `make list PLUGIN=<name>` for that
 plugin's install command in every supported tool.
 
-Plugins install independently, so a project-specific plugin stays out of
+Plugins install independently, so a plugin for one project stays out of
 sessions that have nothing to do with that project.
 
 ## Standards
@@ -94,7 +93,6 @@ Add the marketplace once, then install the plugins you want. Both `claude` and
 ```bash
 claude plugin marketplace add https://github.com/igor-lukashenya/lavka-ai.git
 claude plugin install cr3w@lavka-ai
-claude plugin install nutrient-analysis@cr3w
 ```
 
 SSH: `claude plugin marketplace add git@github.com:igor-lukashenya/lavka-ai.git`
@@ -134,7 +132,6 @@ select it with the `::path:` subdirectory selector:
 
 ```bash
 opencode plugin add 'github:igor-lukashenya/lavka-ai::path:plugins/cr3w'
-opencode plugin add 'github:igor-lukashenya/lavka-ai::path:plugins/nutrient-analysis'
 ```
 
 Add `#<tag>` before `::path:` to pin a release, for example

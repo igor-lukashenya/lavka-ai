@@ -37,11 +37,11 @@ handles that with the `CR3W_PLUGINS` environment variable:
 | Value | Loads |
 |-------|-------|
 | unset | `cr3w` only (the general-purpose toolkit) |
-| `cr3w,nutrient-analysis` | those two plugins |
+| a comma-separated list, e.g. `cr3w` | those plugins |
 | `*` | every plugin in the repo |
 
 ```bash
-CR3W_PLUGINS=cr3w,nutrient-analysis opencode
+CR3W_PLUGINS=cr3w opencode
 ```
 
 Set it per project rather than globally, so a project-specific plugin stays out
@@ -68,7 +68,7 @@ OpenCode and Bun versions pin in a lockfile or cache. If a new commit does not
 show up after restart, clear OpenCode's package cache or reinstall the plugin.
 
 To pin a specific version, use a tag. Plugins version independently, so the
-tags are per plugin (`cr3w-v2.3.0`, `nutrient-analysis-v0.1.0`) and pinning one
+tags are per plugin (`cr3w-v2.3.0`) and pinning one
 pins the whole package to that commit:
 
 ```json

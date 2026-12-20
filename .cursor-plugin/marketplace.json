@@ -17,17 +17,6 @@
         "name": "Igor Lukashenya",
         "url": "https://github.com/igor-lukashenya"
       }
-    },
-    {
-      "name": "nutrient-analysis",
-      "displayName": "Nutrient Analysis",
-      "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
-      "version": "0.1.0",
-      "source": "./plugins/nutrient-analysis",
-      "author": {
-        "name": "Igor Lukashenya",
-        "url": "https://github.com/igor-lukashenya"
-      }
     }
   ]
 }

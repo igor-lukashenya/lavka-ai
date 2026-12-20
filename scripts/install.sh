@@ -4,7 +4,7 @@
 #
 #   ./scripts/install.sh                      # every plugin, every detected tool
 #   ./scripts/install.sh cr3w                 # just the toolkit
-#   ./scripts/install.sh cr3w nutrient-analysis
+#   ./scripts/install.sh cr3w
 #   ./scripts/install.sh --tool claude cr3w   # one tool only
 #   ./scripts/install.sh --local cr3w         # register this working copy
 #   ./scripts/install.sh --ssh cr3w           # clone over SSH instead of HTTPS

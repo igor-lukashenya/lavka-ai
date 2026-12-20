@@ -16,14 +16,6 @@
       "version": "3.6.0",
       "category": "Developer Tools",
       "strict": true
-    },
-    {
-      "name": "nutrient-analysis",
-      "source": "./plugins/nutrient-analysis",
-      "description": "Project skills for Nutrient Analysis: search index structure, query patterns, and domain conventions",
-      "version": "0.1.0",
-      "category": "Project Skills",
-      "strict": true
     }
   ]
 }

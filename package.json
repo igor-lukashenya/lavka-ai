@@ -6,8 +6,7 @@
   "main": ".opencode/plugins/lavka-ai.js",
   "pi": {
     "skills": [
-      "./plugins/cr3w/skills",
-      "./plugins/nutrient-analysis/skills"
+      "./plugins/cr3w/skills"
     ],
     "subagents": {
       "agents": [

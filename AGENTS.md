@@ -22,14 +22,13 @@ lavka-ai/
 ├── catalog.json                       # catalog identity + externally hosted plugins
 ├── agent-targets.json                 # tier -> model mapping per client
 ├── plugins/                           # one directory per plugin
-│   ├── cr3w/                          # general-purpose toolkit
-│   │   ├── plugin.json                # canonical manifest, owns the version
-│   │   ├── agents.json                # agent definitions for this plugin
-│   │   ├── skills/<skill>/SKILL.md    # the product
-│   │   ├── agents/                    # GENERATED
-│   │   ├── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # GENERATED
-│   │   └── package.json, opencode/index.js   # GENERATED (opencode v2)
-│   └── nutrient-analysis/             # project-specific plugin, same shape
+│   └── cr3w/                          # general-purpose toolkit
+│       ├── plugin.json                # canonical manifest, owns the version
+│       ├── agents.json                # agent definitions for this plugin
+│       ├── skills/<skill>/SKILL.md    # the product
+│       ├── agents/                    # GENERATED
+│       ├── .claude-plugin|.codex-plugin|.cursor-plugin/plugin.json   # GENERATED
+│       └── package.json, opencode/index.js   # GENERATED (opencode v2)
 ├── .claude-plugin/marketplace.json    # GENERATED (Claude Code, Copilot CLI)
 ├── .cursor-plugin/marketplace.json    # GENERATED
 ├── .agents/plugins/marketplace.json   # GENERATED (Codex)
